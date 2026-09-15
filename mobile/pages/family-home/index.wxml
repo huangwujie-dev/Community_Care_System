@@ -1,0 +1,83 @@
+<!-- 家属关怀页 -->
+<view class="page">
+  <!-- 自定义导航栏 -->
+  <navigation-bar title="家属关怀" background="#ffffff" color="#1c1917" back="{{true}}" />
+
+  <scroll-view class="elderly-scroll" scroll-y enable-flex show-scrollbar="{{false}}">
+    <!-- 空状态 -->
+    <view class="empty-state" wx:if="{{!loading && elderlyList.length === 0}}">
+      <text>暂未绑定老人，请先在"我的"中绑定亲属</text>
+    </view>
+
+    <block wx:for="{{elderlyList}}" wx:key="id" wx:for-item="elderly" wx:for-index="idx">
+      <!-- 老人信息卡片 -->
+      <view class="elderly-card">
+        <view class="elderly-avatar">
+          <image class="avatar-img" src="/images/default-avatar.png" mode="aspectFill"></image>
+        </view>
+        <view class="elderly-info">
+          <view class="elderly-name">{{elderly.name}}</view>
+          <view class="elderly-age" wx:if="{{elderly.age || elderly.gender}}">{{elderly.age ? elderly.age + '岁' : ''}}{{elderly.age && elderly.gender ? ' · ' : ''}}{{elderly.gender}}</view>
+        </view>
+        <view class="elderly-status status-normal">{{elderly.status}}</view>
+      </view>
+
+      <!-- 健康摘要 -->
+      <view class="summary-card">
+        <view class="summary-row">
+          <view class="summary-item">
+            <view class="summary-label">血压</view>
+            <view class="summary-value">{{elderly.summary.bloodPressure}}</view>
+          </view>
+          <view class="summary-divider"></view>
+          <view class="summary-item">
+            <view class="summary-label">血糖</view>
+            <view class="summary-value">{{elderly.summary.bloodSugar}}</view>
+          </view>
+          <view class="summary-divider"></view>
+          <view class="summary-item">
+            <view class="summary-label">心率</view>
+            <view class="summary-value">{{elderly.summary.heartRate}}</view>
+          </view>
+        </view>
+        <view class="summary-time">最近更新：{{elderly.summary.updateTime}}</view>
+      </view>
+
+      <!-- 快捷入口 -->
+      <view class="shortcuts">
+        <view class="shortcut-item" bindtap="onProxyOrder" data-id="{{elderly.id}}" hover-class="shortcut-hover">
+          <view class="shortcut-icon shortcut-icon-service"></view>
+          <view class="shortcut-label">代叫服务</view>
+        </view>
+        <view class="shortcut-item" bindtap="onNavigateToHealthData" data-id="{{elderly.id}}" hover-class="shortcut-hover">
+          <view class="shortcut-icon shortcut-icon-health"></view>
+          <view class="shortcut-label">健康数据</view>
+        </view>
+      </view>
+
+      <!-- 最近工单 -->
+      <view class="section">
+        <view class="section-header">
+          <view class="section-title">最近服务</view>
+        </view>
+        <view class="records-list">
+          <block wx:for="{{elderly.recentOrders}}" wx:key="id">
+            <view class="record-item" bindtap="onOrderDetail" data-id="{{item.id}}">
+              <view class="record-dot"></view>
+              <view class="record-content">
+                <view class="record-title">{{item.title}}</view>
+                <view class="record-desc" wx:if="{{item.desc}}">{{item.desc}}</view>
+                <view class="record-time">{{item.time}}</view>
+              </view>
+            </view>
+          </block>
+          <view class="record-empty" wx:if="{{elderly.recentOrders.length === 0}}">
+            <text>暂无服务记录</text>
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <view class="bottom-placeholder"></view>
+  </scroll-view>
+</view>

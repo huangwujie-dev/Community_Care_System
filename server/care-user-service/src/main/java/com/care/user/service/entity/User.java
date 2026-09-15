@@ -1,0 +1,58 @@
+package com.care.user.service.entity;
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
+import com.care.common.BaseEntity;
+
+/**
+ * 用户表 实体类
+ */
+@Data
+@EqualsAndHashCode(callSuper = false)
+@TableName("care_user")
+public class User extends BaseEntity implements java.io.Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    /** 用户ID */
+    @TableId(value = "id", type = IdType.AUTO)
+    private Long id;
+
+    /** 手机号（登录账号） */
+    @TableField(value = "phone")
+    private String phone;
+
+    /** 登录密码 */
+    @TableField(value = "password_hash")
+    private String passwordHash;
+
+    /** 真实姓名 */
+    @TableField(value = "real_name")
+    private String realName;
+
+    /** 头像URL */
+    @TableField(value = "avatar")
+    private String avatar;
+
+    /** 身份证号 */
+    @TableField(value = "id_card")
+    private String idCard;
+
+    /** 角色：1老人 2家属 3服务商管理员 4服务人员 9平台管理员 */
+    @TableField(value = "role")
+    private Integer role;
+
+    /** 状态：0禁用 1正常 2待认证 */
+    @TableField(value = "status")
+    private Integer status;
+
+    /** 所属社区ID */
+    @TableField(value = "community_id")
+    private Integer communityId;
+
+}

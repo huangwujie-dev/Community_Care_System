@@ -1,0 +1,102 @@
+<!-- 服务详情页 -->
+<view class="page">
+  <!-- 自定义导航栏 -->
+  <navigation-bar title="服务详情" background="#ffffff" color="#1c1917" showBack="{{true}}" />
+
+  <scroll-view class="detail-body" scroll-y enable-flex show-scrollbar="{{false}}">
+    <!-- 服务图标 -->
+    <view class="detail-icon">
+      <text class="detail-emoji">🛎</text>
+    </view>
+
+    <!-- 服务名称 -->
+    <text class="detail-name">{{serviceDetail.name}}</text>
+
+    <!-- 价格 -->
+    <text class="detail-price">{{serviceDetail.price}}</text>
+
+    <!-- 分割线 -->
+    <view class="divider"></view>
+
+    <!-- 服务描述 -->
+    <view class="section">
+      <text class="section-title">服务介绍</text>
+      <text class="section-desc">{{serviceDetail.description}}</text>
+    </view>
+
+    <!-- 服务商信息 -->
+    <view class="section" wx:if="{{serviceDetail.providerName}}">
+      <text class="section-title">服务提供商</text>
+      <text class="section-desc">{{serviceDetail.providerName}}</text>
+    </view>
+
+    <!-- 底部占位 -->
+    <view class="bottom-placeholder"></view>
+  </scroll-view>
+
+  <!-- 底部固定按钮 -->
+  <view class="bottom-bar">
+    <view class="btn-book" bindtap="openBooking">
+      <text>预约服务</text>
+    </view>
+  </view>
+
+  <!-- 预约表单弹层 -->
+  <view class="booking-mask" wx:if="{{showBooking}}" bindtap="closeBooking"></view>
+  <view class="booking-panel" wx:if="{{showBooking}}">
+    <view class="booking-header">
+      <text class="booking-title">预约服务</text>
+      <text class="booking-close" bindtap="closeBooking">×</text>
+    </view>
+
+    <view class="booking-form">
+      <!-- 预约日期 -->
+      <view class="form-item">
+        <text class="form-label">预约日期</text>
+        <picker mode="date" value="{{bookingForm.appointmentDate}}" start="{{today}}" bindchange="onDateChange">
+          <view class="form-value {{bookingForm.appointmentDate ? '' : 'form-placeholder'}}">
+            {{bookingForm.appointmentDate || '请选择日期'}}
+          </view>
+        </picker>
+      </view>
+
+      <!-- 预约时间 -->
+      <view class="form-item">
+        <text class="form-label">预约时间</text>
+        <picker mode="time" value="{{bookingForm.appointmentTime}}" bindchange="onTimeChange">
+          <view class="form-value {{bookingForm.appointmentTime ? '' : 'form-placeholder'}}">
+            {{bookingForm.appointmentTime || '请选择时间'}}
+          </view>
+        </picker>
+      </view>
+
+      <!-- 地址 -->
+      <view class="form-item">
+        <text class="form-label">服务地址</text>
+        <input
+          class="form-input"
+          value="{{bookingForm.address}}"
+          placeholder="请输入详细地址"
+          placeholder-class="form-placeholder"
+          bindinput="onAddressInput"
+        />
+      </view>
+
+      <!-- 备注 -->
+      <view class="form-item">
+        <text class="form-label">备注</text>
+        <textarea
+          class="form-textarea"
+          value="{{bookingForm.remark}}"
+          placeholder="如有特殊需求请备注（选填）"
+          placeholder-class="form-placeholder"
+          bindinput="onRemarkInput"
+        />
+      </view>
+    </view>
+
+    <view class="booking-submit" bindtap="submitBooking">
+      <text>确认预约</text>
+    </view>
+  </view>
+</view>

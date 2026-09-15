@@ -1,0 +1,79 @@
+<!-- 首页滚动容器 -->
+<scroll-view scroll-y class="page-scroll" show-scrollbar="{{false}}">
+  <!-- 顶部导航栏 -->
+  <navigation-bar title="首页" background="#ffffff" color="#1c1917" back="{{false}}">
+    <view slot="left" class="navbar-dots">
+      <view class="dot"></view>
+      <view class="dot"></view>
+    </view>
+  </navigation-bar>
+
+  <!-- 问候卡片 -->
+  <view class="greeting-card">
+    <view class="greeting-left">
+      <view class="greeting-text">{{greeting}}，{{userInfo.name}}</view>
+      <view class="greeting-community" wx:if="{{communityName}}">所在社区：{{communityName}}</view>
+      <view class="greeting-date">{{dateText}}</view>
+    </view>
+    <view class="greeting-right">
+      <text class="weather-icon">☀</text>
+      <text class="weather-temp">24°C</text>
+    </view>
+  </view>
+
+  <!-- 一键 SOS 紧急求助 -->
+  <view class="sos-btn" bindtap="onSOS">
+    <text class="sos-text">一键 SOS 紧急求助</text>
+  </view>
+
+  <!-- 快捷服务 -->
+  <view class="quick-services">
+    <view
+      class="quick-item"
+      wx:for="{{quickServices}}"
+      wx:key="id"
+      data-id="{{item.id}}"
+      bindtap="onQuickService"
+    >
+      <view class="quick-icon-box">
+        <text class="quick-icon">{{item.icon}}</text>
+      </view>
+      <text class="quick-label">{{item.name}}</text>
+    </view>
+  </view>
+
+  <!-- 服务分类 -->
+  <view class="section">
+    <view class="section-title">服务分类</view>
+    <view class="service-grid">
+      <view class="service-card" wx:for="{{serviceList}}" wx:key="id" bindtap="onServiceDetail" data-id="{{item.id}}">
+        <text class="service-icon">{{item.icon}}</text>
+        <text class="service-name">{{item.name}}</text>
+        <text class="service-desc">{{item.desc}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 社区公告 -->
+  <view class="section">
+    <view class="section-title">社区公告</view>
+    <view class="announcement-list">
+      <view class="announcement-item" wx:for="{{announcements}}" wx:key="id">
+        <text class="announcement-tag">{{item.tag}}</text>
+        <view class="announcement-content">
+          <text class="announcement-title">{{item.title}}</text>
+          <text class="announcement-time">{{item.time}}</text>
+        </view>
+      </view>
+      <view class="announcement-empty" wx:if="{{announcements.length === 0}}">
+        <text>暂无公告</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部留白（避开固定 tab-bar） -->
+  <view class="bottom-placeholder"></view>
+</scroll-view>
+
+<!-- 底部自定义 tabBar -->
+<tab-bar current="home" />

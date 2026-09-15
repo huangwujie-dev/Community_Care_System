@@ -1,0 +1,75 @@
+/* 全局样式与品牌 token 覆盖 */
+:root {
+  /* 品牌主色：温暖青绿 */
+  --care-primary: #0d9488;
+  --care-primary-light: #14b8a6;
+  --care-primary-lighter: #ccfbf1;
+  --care-primary-dark: #0f766e;
+  --care-bg: #fafaf9;
+  --care-card: #ffffff;
+  --care-border: #e7e5e4;
+  --care-text: #1c1917;
+  --care-text-secondary: #78716c;
+
+  /* 覆盖 Element Plus 主色，保持温暖青绿 */
+  --el-color-primary: var(--care-primary);
+  --el-color-primary-light-3: var(--care-primary-light);
+  --el-color-primary-light-5: #2dd4bf;
+  --el-color-primary-light-7: #5eead4;
+  --el-color-primary-light-8: #99f6e4;
+  --el-color-primary-light-9: var(--care-primary-lighter);
+  --el-color-primary-dark-2: var(--care-primary-dark);
+
+  font-family: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  color: var(--care-text);
+  background-color: var(--care-bg);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body, #app {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  background-color: var(--care-bg);
+  color: var(--care-text);
+}
+
+/* 统一页面标题、卡片等间距 */
+.page-wrapper {
+  min-height: 100%;
+}
+
+.page-header-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--care-text);
+}
+
+/* 让表格状态标签更紧凑 */
+.el-tag {
+  --el-tag-border-radius: 999px;
+}
+
+/* 侧边栏菜单样式微调 */
+.el-menu {
+  border-right: none !important;
+}
+
+/* 滚动条统一样式 */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background-color: #d6d3d1;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-track {
+  background-color: transparent;
+}

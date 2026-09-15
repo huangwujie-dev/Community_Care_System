@@ -1,0 +1,61 @@
+<!-- 健康档案页 -->
+<view class="page">
+  <!-- 自定义导航栏 -->
+  <navigation-bar title="健康档案" background="#ffffff" color="#1c1917" back="{{true}}" />
+
+  <!-- 用户信息卡片 -->
+  <view class="user-card">
+    <view class="user-avatar">
+      <image class="avatar-img" src="/images/default-avatar.png" mode="aspectFill"></image>
+    </view>
+    <view class="user-info">
+      <view class="user-name">{{userInfo.name}}</view>
+      <view class="user-meta">{{userInfo.age}}岁 · {{userInfo.gender}}</view>
+    </view>
+  </view>
+
+  <!-- 健康指标卡片（3列） -->
+  <view class="metrics-row">
+    <view class="metric-card">
+      <view class="metric-label">血压</view>
+      <view class="metric-value">125/82</view>
+      <view class="metric-unit">mmHg</view>
+    </view>
+    <view class="metric-card">
+      <view class="metric-label">血糖</view>
+      <view class="metric-value">6.2</view>
+      <view class="metric-unit">mmol/L</view>
+    </view>
+    <view class="metric-card">
+      <view class="metric-label">心率</view>
+      <view class="metric-value">78</view>
+      <view class="metric-unit">bpm</view>
+    </view>
+  </view>
+
+  <!-- 健康记录时间线 -->
+  <view class="section">
+    <view class="section-title">健康记录</view>
+    <view class="timeline">
+      <block wx:for="{{healthRecords}}" wx:key="id">
+        <view class="timeline-item">
+          <view class="timeline-dot"></view>
+          <view class="timeline-line" wx:if="{{index < healthRecords.length - 1}}"></view>
+          <view class="timeline-content">
+            <view class="timeline-date">{{item.date}}</view>
+            <view class="timeline-metrics">{{item.metrics}}</view>
+            <view class="timeline-note" wx:if="{{item.note}}">{{item.note}}</view>
+          </view>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <!-- 底部按钮 -->
+  <view class="bottom-bar">
+    <button class="btn-add" bindtap="onAddRecord">添加记录</button>
+  </view>
+
+  <!-- 底部自定义 tabBar -->
+  <tab-bar current="health" />
+</view>

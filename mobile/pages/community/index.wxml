@@ -1,0 +1,53 @@
+<!-- 我的社区页 -->
+<view class="page">
+  <!-- 自定义导航栏 -->
+  <navigation-bar title="我的社区" background="#ffffff" color="#1c1917" showBack="{{true}}" />
+
+  <scroll-view class="community-body" scroll-y enable-flex show-scrollbar="{{false}}">
+    <!-- 当前社区信息 -->
+    <view class="current-card" wx:if="{{currentCommunity.id}}">
+      <view class="current-label">当前所在社区</view>
+      <view class="current-name">{{currentCommunity.name}}</view>
+      <view class="current-row" wx:if="{{currentCommunity.district}}">
+        <text class="current-key">所属片区：</text>
+        <text class="current-val">{{currentCommunity.district}}</text>
+      </view>
+      <view class="current-row" wx:if="{{currentCommunity.address}}">
+        <text class="current-key">社区地址：</text>
+        <text class="current-val">{{currentCommunity.address}}</text>
+      </view>
+    </view>
+
+    <view class="current-card current-card--empty" wx:else>
+      <view class="current-name">尚未选择社区</view>
+      <view class="current-val">请在下方选择您所在的社区</view>
+    </view>
+
+    <!-- 可选社区列表 -->
+    <view class="section-title">可选社区</view>
+    <view class="community-list">
+      <view
+        wx:for="{{communityList}}"
+        wx:key="id"
+        class="community-item {{currentCommunity.id === item.id ? 'community-item--active' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="onSelectCommunity"
+      >
+        <view class="community-item__main">
+          <view class="community-item__name">{{item.name}}</view>
+          <view class="community-item__row" wx:if="{{item.district}}">
+            <text class="community-item__key">片区：</text>
+            <text class="community-item__val">{{item.district}}</text>
+          </view>
+          <view class="community-item__row" wx:if="{{item.address}}">
+            <text class="community-item__key">地址：</text>
+            <text class="community-item__val">{{item.address}}</text>
+          </view>
+        </view>
+        <view class="community-item__tag" wx:if="{{currentCommunity.id === item.id}}">当前</view>
+      </view>
+    </view>
+
+    <view class="bottom-placeholder"></view>
+  </scroll-view>
+</view>

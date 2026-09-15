@@ -1,0 +1,181 @@
+/* 健康档案页样式 */
+page {
+  background-color: #fafaf9;
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+}
+
+.page {
+  padding-bottom: 300rpx;
+}
+
+/* 用户信息卡片 */
+.user-card {
+  display: flex;
+  align-items: center;
+  background: #ffffff;
+  margin: 32rpx 32rpx;
+  padding: 32rpx;
+  border-radius: 20rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+}
+
+.user-avatar {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #e7e5e4;
+  margin-right: 24rpx;
+}
+
+.avatar-img {
+  width: 100%;
+  height: 100%;
+}
+
+.user-info {
+  flex: 1;
+}
+
+.user-name {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #1c1917;
+  margin-bottom: 8rpx;
+}
+
+.user-meta {
+  font-size: 26rpx;
+  color: #78716c;
+}
+
+/* 健康指标三列 */
+.metrics-row {
+  display: flex;
+  margin: 0 32rpx 24rpx;
+  gap: 16rpx;
+}
+
+.metric-card {
+  flex: 1;
+  background: #ffffff;
+  border-radius: 20rpx;
+  padding: 28rpx 16rpx;
+  text-align: center;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+}
+
+.metric-label {
+  font-size: 24rpx;
+  color: #78716c;
+  margin-bottom: 12rpx;
+}
+
+.metric-value {
+  font-size: 44rpx;
+  font-weight: 700;
+  color: #0d9488;
+  margin-bottom: 6rpx;
+}
+
+.metric-unit {
+  font-size: 20rpx;
+  color: #a8a29e;
+}
+
+/* 分区标题 */
+.section {
+  margin: 0 32rpx 24rpx;
+}
+
+.section-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #1c1917;
+  margin-bottom: 20rpx;
+}
+
+/* 时间线 */
+.timeline {
+  padding: 0 0 0 20rpx;
+}
+
+.timeline-item {
+  position: relative;
+  padding-left: 40rpx;
+  padding-bottom: 32rpx;
+}
+
+.timeline-dot {
+  position: absolute;
+  left: 0;
+  top: 6rpx;
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 50%;
+  background: #0d9488;
+  border: 4rpx solid #ccfbf1;
+}
+
+.timeline-line {
+  position: absolute;
+  left: 6rpx;
+  top: 28rpx;
+  width: 4rpx;
+  bottom: 0;
+  background: #e7e5e4;
+  height: calc(100% - 12rpx);
+}
+
+.timeline-content {
+  background: #ffffff;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.03);
+}
+
+.timeline-date {
+  font-size: 24rpx;
+  color: #a8a29e;
+  margin-bottom: 8rpx;
+}
+
+.timeline-metrics {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #1c1917;
+  margin-bottom: 6rpx;
+}
+
+.timeline-note {
+  font-size: 24rpx;
+  color: #78716c;
+  line-height: 1.6;
+}
+
+/* 底部按钮 */
+.bottom-bar {
+  position: fixed;
+  bottom: calc(120rpx + env(safe-area-inset-bottom));
+  left: 0;
+  right: 0;
+  padding: 20rpx 32rpx;
+  background: #fafaf9;
+}
+
+.btn-add {
+  width: 100%;
+  height: 88rpx;
+  line-height: 88rpx;
+  background: #0d9488;
+  color: #ffffff;
+  font-size: 32rpx;
+  font-weight: 600;
+  border-radius: 44rpx;
+  border: none;
+  text-align: center;
+}
+
+.btn-add::after {
+  border: none;
+}

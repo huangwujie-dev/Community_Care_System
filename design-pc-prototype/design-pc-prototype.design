@@ -1,0 +1,1424 @@
+{
+  "data": [
+    {
+      "id": "page-admin-dashboard",
+      "title": "数据看板",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1788852567968,
+      "devMetadata": {
+        "htmlSrc": "pages/admin-dashboard.html",
+        "interactions": [
+          {
+            "domId": "dashboard",
+            "targetPageId": "page-admin-dashboard",
+            "hideEdge": true,
+            "transitionLabel": "数据看板"
+          },
+          {
+            "domId": "user-management",
+            "targetPageId": "page-user-management",
+            "hideEdge": true,
+            "transitionLabel": "用户管理"
+          },
+          {
+            "domId": "provider-audit",
+            "targetPageId": "page-provider-audit",
+            "hideEdge": true,
+            "transitionLabel": "服务商审核"
+          },
+          {
+            "domId": "quality-supervision",
+            "targetPageId": "page-quality-supervision",
+            "hideEdge": true,
+            "transitionLabel": "质量监管"
+          },
+          {
+            "domId": "workorder-list",
+            "targetPageId": "page-workorder-list",
+            "hideEdge": true,
+            "transitionLabel": "工单管理"
+          },
+          {
+            "domId": "staff-schedule",
+            "targetPageId": "page-staff-schedule",
+            "hideEdge": true,
+            "transitionLabel": "人员调度"
+          },
+          {
+            "domId": "evaluation-management",
+            "targetPageId": "page-evaluation-management",
+            "hideEdge": true,
+            "transitionLabel": "评价管理"
+          },
+          {
+            "domId": "settings",
+            "targetPageId": "page-settings",
+            "hideEdge": true,
+            "transitionLabel": "系统设置"
+          },
+          {
+            "domId": "provider-dashboard",
+            "targetPageId": "page-provider-dashboard",
+            "hideEdge": true,
+            "transitionLabel": "服务商首页"
+          },
+          {
+            "domId": "provider-services",
+            "targetPageId": "page-provider-services",
+            "hideEdge": true,
+            "transitionLabel": "服务管理"
+          },
+          {
+            "domId": "provider-workorders",
+            "targetPageId": "page-provider-workorders",
+            "hideEdge": true,
+            "transitionLabel": "我的工单"
+          },
+          {
+            "domId": "provider-staff",
+            "targetPageId": "page-provider-staff",
+            "hideEdge": true,
+            "transitionLabel": "人员排班"
+          },
+          {
+            "domId": "provider-evaluations",
+            "targetPageId": "page-provider-evaluations",
+            "hideEdge": true,
+            "transitionLabel": "评价查看"
+          },
+          {
+            "domId": "provider-account",
+            "targetPageId": "page-provider-account",
+            "hideEdge": true,
+            "transitionLabel": "账户信息"
+          }
+        ]
+      },
+      "canvasData": {
+        "x": 0,
+        "y": 0,
+        "group": 0
+      }
+    },
+    {
+      "id": "page-user-management",
+      "title": "用户管理",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1788852567968,
+      "devMetadata": {
+        "htmlSrc": "pages/user-management.html",
+        "interactions": [
+          {
+            "domId": "dashboard",
+            "targetPageId": "page-admin-dashboard",
+            "hideEdge": true,
+            "transitionLabel": "数据看板"
+          },
+          {
+            "domId": "user-management",
+            "targetPageId": "page-user-management",
+            "hideEdge": true,
+            "transitionLabel": "用户管理"
+          },
+          {
+            "domId": "provider-audit",
+            "targetPageId": "page-provider-audit",
+            "hideEdge": true,
+            "transitionLabel": "服务商审核"
+          },
+          {
+            "domId": "quality-supervision",
+            "targetPageId": "page-quality-supervision",
+            "hideEdge": true,
+            "transitionLabel": "质量监管"
+          },
+          {
+            "domId": "workorder-list",
+            "targetPageId": "page-workorder-list",
+            "hideEdge": true,
+            "transitionLabel": "工单管理"
+          },
+          {
+            "domId": "staff-schedule",
+            "targetPageId": "page-staff-schedule",
+            "hideEdge": true,
+            "transitionLabel": "人员调度"
+          },
+          {
+            "domId": "evaluation-management",
+            "targetPageId": "page-evaluation-management",
+            "hideEdge": true,
+            "transitionLabel": "评价管理"
+          },
+          {
+            "domId": "settings",
+            "targetPageId": "page-settings",
+            "hideEdge": true,
+            "transitionLabel": "系统设置"
+          },
+          {
+            "domId": "provider-dashboard",
+            "targetPageId": "page-provider-dashboard",
+            "hideEdge": true,
+            "transitionLabel": "服务商首页"
+          },
+          {
+            "domId": "provider-services",
+            "targetPageId": "page-provider-services",
+            "hideEdge": true,
+            "transitionLabel": "服务管理"
+          },
+          {
+            "domId": "provider-workorders",
+            "targetPageId": "page-provider-workorders",
+            "hideEdge": true,
+            "transitionLabel": "我的工单"
+          },
+          {
+            "domId": "provider-staff",
+            "targetPageId": "page-provider-staff",
+            "hideEdge": true,
+            "transitionLabel": "人员排班"
+          },
+          {
+            "domId": "provider-evaluations",
+            "targetPageId": "page-provider-evaluations",
+            "hideEdge": true,
+            "transitionLabel": "评价查看"
+          },
+          {
+            "domId": "provider-account",
+            "targetPageId": "page-provider-account",
+            "hideEdge": true,
+            "transitionLabel": "账户信息"
+          }
+        ]
+      },
+      "canvasData": {
+        "x": 320,
+        "y": 0,
+        "group": 0
+      }
+    },
+    {
+      "id": "page-provider-audit",
+      "title": "服务商审核",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1788852567968,
+      "devMetadata": {
+        "htmlSrc": "pages/provider-audit.html",
+        "interactions": [
+          {
+            "domId": "dashboard",
+            "targetPageId": "page-admin-dashboard",
+            "hideEdge": true,
+            "transitionLabel": "数据看板"
+          },
+          {
+            "domId": "user-management",
+            "targetPageId": "page-user-management",
+            "hideEdge": true,
+            "transitionLabel": "用户管理"
+          },
+          {
+            "domId": "provider-audit",
+            "targetPageId": "page-provider-audit",
+            "hideEdge": true,
+            "transitionLabel": "服务商审核"
+          },
+          {
+            "domId": "quality-supervision",
+            "targetPageId": "page-quality-supervision",
+            "hideEdge": true,
+            "transitionLabel": "质量监管"
+          },
+          {
+            "domId": "workorder-list",
+            "targetPageId": "page-workorder-list",
+            "hideEdge": true,
+            "transitionLabel": "工单管理"
+          },
+          {
+            "domId": "staff-schedule",
+            "targetPageId": "page-staff-schedule",
+            "hideEdge": true,
+            "transitionLabel": "人员调度"
+          },
+          {
+            "domId": "evaluation-management",
+            "targetPageId": "page-evaluation-management",
+            "hideEdge": true,
+            "transitionLabel": "评价管理"
+          },
+          {
+            "domId": "settings",
+            "targetPageId": "page-settings",
+            "hideEdge": true,
+            "transitionLabel": "系统设置"
+          },
+          {
+            "domId": "provider-dashboard",
+            "targetPageId": "page-provider-dashboard",
+            "hideEdge": true,
+            "transitionLabel": "服务商首页"
+          },
+          {
+            "domId": "provider-services",
+            "targetPageId": "page-provider-services",
+            "hideEdge": true,
+            "transitionLabel": "服务管理"
+          },
+          {
+            "domId": "provider-workorders",
+            "targetPageId": "page-provider-workorders",
+            "hideEdge": true,
+            "transitionLabel": "我的工单"
+          },
+          {
+            "domId": "provider-staff",
+            "targetPageId": "page-provider-staff",
+            "hideEdge": true,
+            "transitionLabel": "人员排班"
+          },
+          {
+            "domId": "provider-evaluations",
+            "targetPageId": "page-provider-evaluations",
+            "hideEdge": true,
+            "transitionLabel": "评价查看"
+          },
+          {
+            "domId": "provider-account",
+            "targetPageId": "page-provider-account",
+            "hideEdge": true,
+            "transitionLabel": "账户信息"
+          }
+        ]
+      },
+      "canvasData": {
+        "x": 640,
+        "y": 0,
+        "group": 0
+      }
+    },
+    {
+      "id": "page-quality-supervision",
+      "title": "质量监管",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1788852567968,
+      "devMetadata": {
+        "htmlSrc": "pages/quality-supervision.html",
+        "interactions": [
+          {
+            "domId": "dashboard",
+            "targetPageId": "page-admin-dashboard",
+            "hideEdge": true,
+            "transitionLabel": "数据看板"
+          },
+          {
+            "domId": "user-management",
+            "targetPageId": "page-user-management",
+            "hideEdge": true,
+            "transitionLabel": "用户管理"
+          },
+          {
+            "domId": "provider-audit",
+            "targetPageId": "page-provider-audit",
+            "hideEdge": true,
+            "transitionLabel": "服务商审核"
+          },
+          {
+            "domId": "quality-supervision",
+            "targetPageId": "page-quality-supervision",
+            "hideEdge": true,
+            "transitionLabel": "质量监管"
+          },
+          {
+            "domId": "workorder-list",
+            "targetPageId": "page-workorder-list",
+            "hideEdge": true,
+            "transitionLabel": "工单管理"
+          },
+          {
+            "domId": "staff-schedule",
+            "targetPageId": "page-staff-schedule",
+            "hideEdge": true,
+            "transitionLabel": "人员调度"
+          },
+          {
+            "domId": "evaluation-management",
+            "targetPageId": "page-evaluation-management",
+            "hideEdge": true,
+            "transitionLabel": "评价管理"
+          },
+          {
+            "domId": "settings",
+            "targetPageId": "page-settings",
+            "hideEdge": true,
+            "transitionLabel": "系统设置"
+          },
+          {
+            "domId": "provider-dashboard",
+            "targetPageId": "page-provider-dashboard",
+            "hideEdge": true,
+            "transitionLabel": "服务商首页"
+          },
+          {
+            "domId": "provider-services",
+            "targetPageId": "page-provider-services",
+            "hideEdge": true,
+            "transitionLabel": "服务管理"
+          },
+          {
+            "domId": "provider-workorders",
+            "targetPageId": "page-provider-workorders",
+            "hideEdge": true,
+            "transitionLabel": "我的工单"
+          },
+          {
+            "domId": "provider-staff",
+            "targetPageId": "page-provider-staff",
+            "hideEdge": true,
+            "transitionLabel": "人员排班"
+          },
+          {
+            "domId": "provider-evaluations",
+            "targetPageId": "page-provider-evaluations",
+            "hideEdge": true,
+            "transitionLabel": "评价查看"
+          },
+          {
+            "domId": "provider-account",
+            "targetPageId": "page-provider-account",
+            "hideEdge": true,
+            "transitionLabel": "账户信息"
+          }
+        ]
+      },
+      "canvasData": {
+        "x": 960,
+        "y": 0,
+        "group": 0
+      }
+    },
+    {
+      "id": "page-workorder-list",
+      "title": "工单管理",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1788852567968,
+      "devMetadata": {
+        "htmlSrc": "pages/workorder-list.html",
+        "interactions": [
+          {
+            "domId": "dashboard",
+            "targetPageId": "page-admin-dashboard",
+            "hideEdge": true,
+            "transitionLabel": "数据看板"
+          },
+          {
+            "domId": "user-management",
+            "targetPageId": "page-user-management",
+            "hideEdge": true,
+            "transitionLabel": "用户管理"
+          },
+          {
+            "domId": "provider-audit",
+            "targetPageId": "page-provider-audit",
+            "hideEdge": true,
+            "transitionLabel": "服务商审核"
+          },
+          {
+            "domId": "quality-supervision",
+            "targetPageId": "page-quality-supervision",
+            "hideEdge": true,
+            "transitionLabel": "质量监管"
+          },
+          {
+            "domId": "workorder-list",
+            "targetPageId": "page-workorder-list",
+            "hideEdge": true,
+            "transitionLabel": "工单管理"
+          },
+          {
+            "domId": "staff-schedule",
+            "targetPageId": "page-staff-schedule",
+            "hideEdge": true,
+            "transitionLabel": "人员调度"
+          },
+          {
+            "domId": "evaluation-management",
+            "targetPageId": "page-evaluation-management",
+            "hideEdge": true,
+            "transitionLabel": "评价管理"
+          },
+          {
+            "domId": "settings",
+            "targetPageId": "page-settings",
+            "hideEdge": true,
+            "transitionLabel": "系统设置"
+          },
+          {
+            "domId": "provider-dashboard",
+            "targetPageId": "page-provider-dashboard",
+            "hideEdge": true,
+            "transitionLabel": "服务商首页"
+          },
+          {
+            "domId": "provider-services",
+            "targetPageId": "page-provider-services",
+            "hideEdge": true,
+            "transitionLabel": "服务管理"
+          },
+          {
+            "domId": "provider-workorders",
+            "targetPageId": "page-provider-workorders",
+            "hideEdge": true,
+            "transitionLabel": "我的工单"
+          },
+          {
+            "domId": "provider-staff",
+            "targetPageId": "page-provider-staff",
+            "hideEdge": true,
+            "transitionLabel": "人员排班"
+          },
+          {
+            "domId": "provider-evaluations",
+            "targetPageId": "page-provider-evaluations",
+            "hideEdge": true,
+            "transitionLabel": "评价查看"
+          },
+          {
+            "domId": "provider-account",
+            "targetPageId": "page-provider-account",
+            "hideEdge": true,
+            "transitionLabel": "账户信息"
+          }
+        ]
+      },
+      "canvasData": {
+        "x": 0,
+        "y": 240,
+        "group": 0
+      }
+    },
+    {
+      "id": "page-staff-schedule",
+      "title": "人员调度",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1788852567968,
+      "devMetadata": {
+        "htmlSrc": "pages/staff-schedule.html",
+        "interactions": [
+          {
+            "domId": "dashboard",
+            "targetPageId": "page-admin-dashboard",
+            "hideEdge": true,
+            "transitionLabel": "数据看板"
+          },
+          {
+            "domId": "user-management",
+            "targetPageId": "page-user-management",
+            "hideEdge": true,
+            "transitionLabel": "用户管理"
+          },
+          {
+            "domId": "provider-audit",
+            "targetPageId": "page-provider-audit",
+            "hideEdge": true,
+            "transitionLabel": "服务商审核"
+          },
+          {
+            "domId": "quality-supervision",
+            "targetPageId": "page-quality-supervision",
+            "hideEdge": true,
+            "transitionLabel": "质量监管"
+          },
+          {
+            "domId": "workorder-list",
+            "targetPageId": "page-workorder-list",
+            "hideEdge": true,
+            "transitionLabel": "工单管理"
+          },
+          {
+            "domId": "staff-schedule",
+            "targetPageId": "page-staff-schedule",
+            "hideEdge": true,
+            "transitionLabel": "人员调度"
+          },
+          {
+            "domId": "evaluation-management",
+            "targetPageId": "page-evaluation-management",
+            "hideEdge": true,
+            "transitionLabel": "评价管理"
+          },
+          {
+            "domId": "settings",
+            "targetPageId": "page-settings",
+            "hideEdge": true,
+            "transitionLabel": "系统设置"
+          },
+          {
+            "domId": "provider-dashboard",
+            "targetPageId": "page-provider-dashboard",
+            "hideEdge": true,
+            "transitionLabel": "服务商首页"
+          },
+          {
+            "domId": "provider-services",
+            "targetPageId": "page-provider-services",
+            "hideEdge": true,
+            "transitionLabel": "服务管理"
+          },
+          {
+            "domId": "provider-workorders",
+            "targetPageId": "page-provider-workorders",
+            "hideEdge": true,
+            "transitionLabel": "我的工单"
+          },
+          {
+            "domId": "provider-staff",
+            "targetPageId": "page-provider-staff",
+            "hideEdge": true,
+            "transitionLabel": "人员排班"
+          },
+          {
+            "domId": "provider-evaluations",
+            "targetPageId": "page-provider-evaluations",
+            "hideEdge": true,
+            "transitionLabel": "评价查看"
+          },
+          {
+            "domId": "provider-account",
+            "targetPageId": "page-provider-account",
+            "hideEdge": true,
+            "transitionLabel": "账户信息"
+          }
+        ]
+      },
+      "canvasData": {
+        "x": 320,
+        "y": 240,
+        "group": 0
+      }
+    },
+    {
+      "id": "page-evaluation-management",
+      "title": "评价管理",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1788852567968,
+      "devMetadata": {
+        "htmlSrc": "pages/evaluation-management.html",
+        "interactions": [
+          {
+            "domId": "dashboard",
+            "targetPageId": "page-admin-dashboard",
+            "hideEdge": true,
+            "transitionLabel": "数据看板"
+          },
+          {
+            "domId": "user-management",
+            "targetPageId": "page-user-management",
+            "hideEdge": true,
+            "transitionLabel": "用户管理"
+          },
+          {
+            "domId": "provider-audit",
+            "targetPageId": "page-provider-audit",
+            "hideEdge": true,
+            "transitionLabel": "服务商审核"
+          },
+          {
+            "domId": "quality-supervision",
+            "targetPageId": "page-quality-supervision",
+            "hideEdge": true,
+            "transitionLabel": "质量监管"
+          },
+          {
+            "domId": "workorder-list",
+            "targetPageId": "page-workorder-list",
+            "hideEdge": true,
+            "transitionLabel": "工单管理"
+          },
+          {
+            "domId": "staff-schedule",
+            "targetPageId": "page-staff-schedule",
+            "hideEdge": true,
+            "transitionLabel": "人员调度"
+          },
+          {
+            "domId": "evaluation-management",
+            "targetPageId": "page-evaluation-management",
+            "hideEdge": true,
+            "transitionLabel": "评价管理"
+          },
+          {
+            "domId": "settings",
+            "targetPageId": "page-settings",
+            "hideEdge": true,
+            "transitionLabel": "系统设置"
+          },
+          {
+            "domId": "provider-dashboard",
+            "targetPageId": "page-provider-dashboard",
+            "hideEdge": true,
+            "transitionLabel": "服务商首页"
+          },
+          {
+            "domId": "provider-services",
+            "targetPageId": "page-provider-services",
+            "hideEdge": true,
+            "transitionLabel": "服务管理"
+          },
+          {
+            "domId": "provider-workorders",
+            "targetPageId": "page-provider-workorders",
+            "hideEdge": true,
+            "transitionLabel": "我的工单"
+          },
+          {
+            "domId": "provider-staff",
+            "targetPageId": "page-provider-staff",
+            "hideEdge": true,
+            "transitionLabel": "人员排班"
+          },
+          {
+            "domId": "provider-evaluations",
+            "targetPageId": "page-provider-evaluations",
+            "hideEdge": true,
+            "transitionLabel": "评价查看"
+          },
+          {
+            "domId": "provider-account",
+            "targetPageId": "page-provider-account",
+            "hideEdge": true,
+            "transitionLabel": "账户信息"
+          }
+        ]
+      },
+      "canvasData": {
+        "x": 640,
+        "y": 240,
+        "group": 0
+      }
+    },
+    {
+      "id": "page-settings",
+      "title": "系统设置",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1788852567968,
+      "devMetadata": {
+        "htmlSrc": "pages/settings.html",
+        "interactions": [
+          {
+            "domId": "dashboard",
+            "targetPageId": "page-admin-dashboard",
+            "hideEdge": true,
+            "transitionLabel": "数据看板"
+          },
+          {
+            "domId": "user-management",
+            "targetPageId": "page-user-management",
+            "hideEdge": true,
+            "transitionLabel": "用户管理"
+          },
+          {
+            "domId": "provider-audit",
+            "targetPageId": "page-provider-audit",
+            "hideEdge": true,
+            "transitionLabel": "服务商审核"
+          },
+          {
+            "domId": "quality-supervision",
+            "targetPageId": "page-quality-supervision",
+            "hideEdge": true,
+            "transitionLabel": "质量监管"
+          },
+          {
+            "domId": "workorder-list",
+            "targetPageId": "page-workorder-list",
+            "hideEdge": true,
+            "transitionLabel": "工单管理"
+          },
+          {
+            "domId": "staff-schedule",
+            "targetPageId": "page-staff-schedule",
+            "hideEdge": true,
+            "transitionLabel": "人员调度"
+          },
+          {
+            "domId": "evaluation-management",
+            "targetPageId": "page-evaluation-management",
+            "hideEdge": true,
+            "transitionLabel": "评价管理"
+          },
+          {
+            "domId": "settings",
+            "targetPageId": "page-settings",
+            "hideEdge": true,
+            "transitionLabel": "系统设置"
+          },
+          {
+            "domId": "provider-dashboard",
+            "targetPageId": "page-provider-dashboard",
+            "hideEdge": true,
+            "transitionLabel": "服务商首页"
+          },
+          {
+            "domId": "provider-services",
+            "targetPageId": "page-provider-services",
+            "hideEdge": true,
+            "transitionLabel": "服务管理"
+          },
+          {
+            "domId": "provider-workorders",
+            "targetPageId": "page-provider-workorders",
+            "hideEdge": true,
+            "transitionLabel": "我的工单"
+          },
+          {
+            "domId": "provider-staff",
+            "targetPageId": "page-provider-staff",
+            "hideEdge": true,
+            "transitionLabel": "人员排班"
+          },
+          {
+            "domId": "provider-evaluations",
+            "targetPageId": "page-provider-evaluations",
+            "hideEdge": true,
+            "transitionLabel": "评价查看"
+          },
+          {
+            "domId": "provider-account",
+            "targetPageId": "page-provider-account",
+            "hideEdge": true,
+            "transitionLabel": "账户信息"
+          }
+        ]
+      },
+      "canvasData": {
+        "x": 960,
+        "y": 240,
+        "group": 0
+      }
+    },
+    {
+      "id": "page-provider-dashboard",
+      "title": "服务商首页",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1788852567968,
+      "devMetadata": {
+        "htmlSrc": "pages/provider-dashboard.html",
+        "interactions": [
+          {
+            "domId": "dashboard",
+            "targetPageId": "page-admin-dashboard",
+            "hideEdge": true,
+            "transitionLabel": "数据看板"
+          },
+          {
+            "domId": "user-management",
+            "targetPageId": "page-user-management",
+            "hideEdge": true,
+            "transitionLabel": "用户管理"
+          },
+          {
+            "domId": "provider-audit",
+            "targetPageId": "page-provider-audit",
+            "hideEdge": true,
+            "transitionLabel": "服务商审核"
+          },
+          {
+            "domId": "quality-supervision",
+            "targetPageId": "page-quality-supervision",
+            "hideEdge": true,
+            "transitionLabel": "质量监管"
+          },
+          {
+            "domId": "workorder-list",
+            "targetPageId": "page-workorder-list",
+            "hideEdge": true,
+            "transitionLabel": "工单管理"
+          },
+          {
+            "domId": "staff-schedule",
+            "targetPageId": "page-staff-schedule",
+            "hideEdge": true,
+            "transitionLabel": "人员调度"
+          },
+          {
+            "domId": "evaluation-management",
+            "targetPageId": "page-evaluation-management",
+            "hideEdge": true,
+            "transitionLabel": "评价管理"
+          },
+          {
+            "domId": "settings",
+            "targetPageId": "page-settings",
+            "hideEdge": true,
+            "transitionLabel": "系统设置"
+          },
+          {
+            "domId": "provider-dashboard",
+            "targetPageId": "page-provider-dashboard",
+            "hideEdge": true,
+            "transitionLabel": "服务商首页"
+          },
+          {
+            "domId": "provider-services",
+            "targetPageId": "page-provider-services",
+            "hideEdge": true,
+            "transitionLabel": "服务管理"
+          },
+          {
+            "domId": "provider-workorders",
+            "targetPageId": "page-provider-workorders",
+            "hideEdge": true,
+            "transitionLabel": "我的工单"
+          },
+          {
+            "domId": "provider-staff",
+            "targetPageId": "page-provider-staff",
+            "hideEdge": true,
+            "transitionLabel": "人员排班"
+          },
+          {
+            "domId": "provider-evaluations",
+            "targetPageId": "page-provider-evaluations",
+            "hideEdge": true,
+            "transitionLabel": "评价查看"
+          },
+          {
+            "domId": "provider-account",
+            "targetPageId": "page-provider-account",
+            "hideEdge": true,
+            "transitionLabel": "账户信息"
+          }
+        ]
+      },
+      "canvasData": {
+        "x": 0,
+        "y": 480,
+        "group": 0
+      }
+    },
+    {
+      "id": "page-provider-services",
+      "title": "服务管理",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1788852567968,
+      "devMetadata": {
+        "htmlSrc": "pages/provider-services.html",
+        "interactions": [
+          {
+            "domId": "dashboard",
+            "targetPageId": "page-admin-dashboard",
+            "hideEdge": true,
+            "transitionLabel": "数据看板"
+          },
+          {
+            "domId": "user-management",
+            "targetPageId": "page-user-management",
+            "hideEdge": true,
+            "transitionLabel": "用户管理"
+          },
+          {
+            "domId": "provider-audit",
+            "targetPageId": "page-provider-audit",
+            "hideEdge": true,
+            "transitionLabel": "服务商审核"
+          },
+          {
+            "domId": "quality-supervision",
+            "targetPageId": "page-quality-supervision",
+            "hideEdge": true,
+            "transitionLabel": "质量监管"
+          },
+          {
+            "domId": "workorder-list",
+            "targetPageId": "page-workorder-list",
+            "hideEdge": true,
+            "transitionLabel": "工单管理"
+          },
+          {
+            "domId": "staff-schedule",
+            "targetPageId": "page-staff-schedule",
+            "hideEdge": true,
+            "transitionLabel": "人员调度"
+          },
+          {
+            "domId": "evaluation-management",
+            "targetPageId": "page-evaluation-management",
+            "hideEdge": true,
+            "transitionLabel": "评价管理"
+          },
+          {
+            "domId": "settings",
+            "targetPageId": "page-settings",
+            "hideEdge": true,
+            "transitionLabel": "系统设置"
+          },
+          {
+            "domId": "provider-dashboard",
+            "targetPageId": "page-provider-dashboard",
+            "hideEdge": true,
+            "transitionLabel": "服务商首页"
+          },
+          {
+            "domId": "provider-services",
+            "targetPageId": "page-provider-services",
+            "hideEdge": true,
+            "transitionLabel": "服务管理"
+          },
+          {
+            "domId": "provider-workorders",
+            "targetPageId": "page-provider-workorders",
+            "hideEdge": true,
+            "transitionLabel": "我的工单"
+          },
+          {
+            "domId": "provider-staff",
+            "targetPageId": "page-provider-staff",
+            "hideEdge": true,
+            "transitionLabel": "人员排班"
+          },
+          {
+            "domId": "provider-evaluations",
+            "targetPageId": "page-provider-evaluations",
+            "hideEdge": true,
+            "transitionLabel": "评价查看"
+          },
+          {
+            "domId": "provider-account",
+            "targetPageId": "page-provider-account",
+            "hideEdge": true,
+            "transitionLabel": "账户信息"
+          }
+        ]
+      },
+      "canvasData": {
+        "x": 320,
+        "y": 480,
+        "group": 0
+      }
+    },
+    {
+      "id": "page-provider-workorders",
+      "title": "我的工单",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1788852567968,
+      "devMetadata": {
+        "htmlSrc": "pages/provider-workorders.html",
+        "interactions": [
+          {
+            "domId": "dashboard",
+            "targetPageId": "page-admin-dashboard",
+            "hideEdge": true,
+            "transitionLabel": "数据看板"
+          },
+          {
+            "domId": "user-management",
+            "targetPageId": "page-user-management",
+            "hideEdge": true,
+            "transitionLabel": "用户管理"
+          },
+          {
+            "domId": "provider-audit",
+            "targetPageId": "page-provider-audit",
+            "hideEdge": true,
+            "transitionLabel": "服务商审核"
+          },
+          {
+            "domId": "quality-supervision",
+            "targetPageId": "page-quality-supervision",
+            "hideEdge": true,
+            "transitionLabel": "质量监管"
+          },
+          {
+            "domId": "workorder-list",
+            "targetPageId": "page-workorder-list",
+            "hideEdge": true,
+            "transitionLabel": "工单管理"
+          },
+          {
+            "domId": "staff-schedule",
+            "targetPageId": "page-staff-schedule",
+            "hideEdge": true,
+            "transitionLabel": "人员调度"
+          },
+          {
+            "domId": "evaluation-management",
+            "targetPageId": "page-evaluation-management",
+            "hideEdge": true,
+            "transitionLabel": "评价管理"
+          },
+          {
+            "domId": "settings",
+            "targetPageId": "page-settings",
+            "hideEdge": true,
+            "transitionLabel": "系统设置"
+          },
+          {
+            "domId": "provider-dashboard",
+            "targetPageId": "page-provider-dashboard",
+            "hideEdge": true,
+            "transitionLabel": "服务商首页"
+          },
+          {
+            "domId": "provider-services",
+            "targetPageId": "page-provider-services",
+            "hideEdge": true,
+            "transitionLabel": "服务管理"
+          },
+          {
+            "domId": "provider-workorders",
+            "targetPageId": "page-provider-workorders",
+            "hideEdge": true,
+            "transitionLabel": "我的工单"
+          },
+          {
+            "domId": "provider-staff",
+            "targetPageId": "page-provider-staff",
+            "hideEdge": true,
+            "transitionLabel": "人员排班"
+          },
+          {
+            "domId": "provider-evaluations",
+            "targetPageId": "page-provider-evaluations",
+            "hideEdge": true,
+            "transitionLabel": "评价查看"
+          },
+          {
+            "domId": "provider-account",
+            "targetPageId": "page-provider-account",
+            "hideEdge": true,
+            "transitionLabel": "账户信息"
+          }
+        ]
+      },
+      "canvasData": {
+        "x": 640,
+        "y": 480,
+        "group": 0
+      }
+    },
+    {
+      "id": "page-provider-staff",
+      "title": "人员排班",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1788852567968,
+      "devMetadata": {
+        "htmlSrc": "pages/provider-staff.html",
+        "interactions": [
+          {
+            "domId": "dashboard",
+            "targetPageId": "page-admin-dashboard",
+            "hideEdge": true,
+            "transitionLabel": "数据看板"
+          },
+          {
+            "domId": "user-management",
+            "targetPageId": "page-user-management",
+            "hideEdge": true,
+            "transitionLabel": "用户管理"
+          },
+          {
+            "domId": "provider-audit",
+            "targetPageId": "page-provider-audit",
+            "hideEdge": true,
+            "transitionLabel": "服务商审核"
+          },
+          {
+            "domId": "quality-supervision",
+            "targetPageId": "page-quality-supervision",
+            "hideEdge": true,
+            "transitionLabel": "质量监管"
+          },
+          {
+            "domId": "workorder-list",
+            "targetPageId": "page-workorder-list",
+            "hideEdge": true,
+            "transitionLabel": "工单管理"
+          },
+          {
+            "domId": "staff-schedule",
+            "targetPageId": "page-staff-schedule",
+            "hideEdge": true,
+            "transitionLabel": "人员调度"
+          },
+          {
+            "domId": "evaluation-management",
+            "targetPageId": "page-evaluation-management",
+            "hideEdge": true,
+            "transitionLabel": "评价管理"
+          },
+          {
+            "domId": "settings",
+            "targetPageId": "page-settings",
+            "hideEdge": true,
+            "transitionLabel": "系统设置"
+          },
+          {
+            "domId": "provider-dashboard",
+            "targetPageId": "page-provider-dashboard",
+            "hideEdge": true,
+            "transitionLabel": "服务商首页"
+          },
+          {
+            "domId": "provider-services",
+            "targetPageId": "page-provider-services",
+            "hideEdge": true,
+            "transitionLabel": "服务管理"
+          },
+          {
+            "domId": "provider-workorders",
+            "targetPageId": "page-provider-workorders",
+            "hideEdge": true,
+            "transitionLabel": "我的工单"
+          },
+          {
+            "domId": "provider-staff",
+            "targetPageId": "page-provider-staff",
+            "hideEdge": true,
+            "transitionLabel": "人员排班"
+          },
+          {
+            "domId": "provider-evaluations",
+            "targetPageId": "page-provider-evaluations",
+            "hideEdge": true,
+            "transitionLabel": "评价查看"
+          },
+          {
+            "domId": "provider-account",
+            "targetPageId": "page-provider-account",
+            "hideEdge": true,
+            "transitionLabel": "账户信息"
+          }
+        ]
+      },
+      "canvasData": {
+        "x": 960,
+        "y": 480,
+        "group": 0
+      }
+    },
+    {
+      "id": "page-provider-evaluations",
+      "title": "评价查看",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1788852567968,
+      "devMetadata": {
+        "htmlSrc": "pages/provider-evaluations.html",
+        "interactions": [
+          {
+            "domId": "dashboard",
+            "targetPageId": "page-admin-dashboard",
+            "hideEdge": true,
+            "transitionLabel": "数据看板"
+          },
+          {
+            "domId": "user-management",
+            "targetPageId": "page-user-management",
+            "hideEdge": true,
+            "transitionLabel": "用户管理"
+          },
+          {
+            "domId": "provider-audit",
+            "targetPageId": "page-provider-audit",
+            "hideEdge": true,
+            "transitionLabel": "服务商审核"
+          },
+          {
+            "domId": "quality-supervision",
+            "targetPageId": "page-quality-supervision",
+            "hideEdge": true,
+            "transitionLabel": "质量监管"
+          },
+          {
+            "domId": "workorder-list",
+            "targetPageId": "page-workorder-list",
+            "hideEdge": true,
+            "transitionLabel": "工单管理"
+          },
+          {
+            "domId": "staff-schedule",
+            "targetPageId": "page-staff-schedule",
+            "hideEdge": true,
+            "transitionLabel": "人员调度"
+          },
+          {
+            "domId": "evaluation-management",
+            "targetPageId": "page-evaluation-management",
+            "hideEdge": true,
+            "transitionLabel": "评价管理"
+          },
+          {
+            "domId": "settings",
+            "targetPageId": "page-settings",
+            "hideEdge": true,
+            "transitionLabel": "系统设置"
+          },
+          {
+            "domId": "provider-dashboard",
+            "targetPageId": "page-provider-dashboard",
+            "hideEdge": true,
+            "transitionLabel": "服务商首页"
+          },
+          {
+            "domId": "provider-services",
+            "targetPageId": "page-provider-services",
+            "hideEdge": true,
+            "transitionLabel": "服务管理"
+          },
+          {
+            "domId": "provider-workorders",
+            "targetPageId": "page-provider-workorders",
+            "hideEdge": true,
+            "transitionLabel": "我的工单"
+          },
+          {
+            "domId": "provider-staff",
+            "targetPageId": "page-provider-staff",
+            "hideEdge": true,
+            "transitionLabel": "人员排班"
+          },
+          {
+            "domId": "provider-evaluations",
+            "targetPageId": "page-provider-evaluations",
+            "hideEdge": true,
+            "transitionLabel": "评价查看"
+          },
+          {
+            "domId": "provider-account",
+            "targetPageId": "page-provider-account",
+            "hideEdge": true,
+            "transitionLabel": "账户信息"
+          }
+        ]
+      },
+      "canvasData": {
+        "x": 0,
+        "y": 720,
+        "group": 0
+      }
+    },
+    {
+      "id": "page-provider-account",
+      "title": "账户信息",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1788852567968,
+      "devMetadata": {
+        "htmlSrc": "pages/provider-account.html",
+        "interactions": [
+          {
+            "domId": "dashboard",
+            "targetPageId": "page-admin-dashboard",
+            "hideEdge": true,
+            "transitionLabel": "数据看板"
+          },
+          {
+            "domId": "user-management",
+            "targetPageId": "page-user-management",
+            "hideEdge": true,
+            "transitionLabel": "用户管理"
+          },
+          {
+            "domId": "provider-audit",
+            "targetPageId": "page-provider-audit",
+            "hideEdge": true,
+            "transitionLabel": "服务商审核"
+          },
+          {
+            "domId": "quality-supervision",
+            "targetPageId": "page-quality-supervision",
+            "hideEdge": true,
+            "transitionLabel": "质量监管"
+          },
+          {
+            "domId": "workorder-list",
+            "targetPageId": "page-workorder-list",
+            "hideEdge": true,
+            "transitionLabel": "工单管理"
+          },
+          {
+            "domId": "staff-schedule",
+            "targetPageId": "page-staff-schedule",
+            "hideEdge": true,
+            "transitionLabel": "人员调度"
+          },
+          {
+            "domId": "evaluation-management",
+            "targetPageId": "page-evaluation-management",
+            "hideEdge": true,
+            "transitionLabel": "评价管理"
+          },
+          {
+            "domId": "settings",
+            "targetPageId": "page-settings",
+            "hideEdge": true,
+            "transitionLabel": "系统设置"
+          },
+          {
+            "domId": "provider-dashboard",
+            "targetPageId": "page-provider-dashboard",
+            "hideEdge": true,
+            "transitionLabel": "服务商首页"
+          },
+          {
+            "domId": "provider-services",
+            "targetPageId": "page-provider-services",
+            "hideEdge": true,
+            "transitionLabel": "服务管理"
+          },
+          {
+            "domId": "provider-workorders",
+            "targetPageId": "page-provider-workorders",
+            "hideEdge": true,
+            "transitionLabel": "我的工单"
+          },
+          {
+            "domId": "provider-staff",
+            "targetPageId": "page-provider-staff",
+            "hideEdge": true,
+            "transitionLabel": "人员排班"
+          },
+          {
+            "domId": "provider-evaluations",
+            "targetPageId": "page-provider-evaluations",
+            "hideEdge": true,
+            "transitionLabel": "评价查看"
+          },
+          {
+            "domId": "provider-account",
+            "targetPageId": "page-provider-account",
+            "hideEdge": true,
+            "transitionLabel": "账户信息"
+          }
+        ]
+      },
+      "canvasData": {
+        "x": 320,
+        "y": 720,
+        "group": 0
+      }
+    }
+  ],
+  "config": {
+    "autoLayout": true,
+    "deviceType": "desktop",
+    "projectName": "社区智慧养老-PC管理后台原型",
+    "designLibrary": null
+  }
+}

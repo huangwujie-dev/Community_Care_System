@@ -1,0 +1,637 @@
+{
+  "data": [
+    {
+      "id": "page-index",
+      "title": "首页",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1788849600000,
+      "canvasData": {
+        "x": 229,
+        "y": 0,
+        "group": 0,
+        "layoutSnapshot": {
+          "version": 1,
+          "contentHeight": 1004,
+          "viewportWidth": 375,
+          "sourceHash": "fnv1a-7f695455",
+          "measuredAt": 1788876621886
+        }
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/index.html",
+        "interactions": [
+          {
+            "domId": "btn-emergency",
+            "targetPageId": "page-emergency",
+            "transitionLabel": "紧急求助"
+          },
+          {
+            "domId": "quick-services",
+            "targetPageId": "page-services",
+            "transitionLabel": "服务预约"
+          },
+          {
+            "domId": "quick-orders",
+            "targetPageId": "page-orders",
+            "transitionLabel": "订单查询"
+          },
+          {
+            "domId": "quick-health",
+            "targetPageId": "page-health",
+            "transitionLabel": "健康档案"
+          },
+          {
+            "domId": "service-meal",
+            "targetPageId": "page-services",
+            "transitionLabel": "助餐服务"
+          },
+          {
+            "domId": "service-bath",
+            "targetPageId": "page-services",
+            "transitionLabel": "助浴服务"
+          },
+          {
+            "domId": "service-medical",
+            "targetPageId": "page-services",
+            "transitionLabel": "助医服务"
+          },
+          {
+            "domId": "service-cleaning",
+            "targetPageId": "page-services",
+            "transitionLabel": "家政清洁"
+          },
+          {
+            "domId": "nav-services",
+            "targetPageId": "page-services",
+            "hideEdge": true,
+            "transitionLabel": "服务"
+          },
+          {
+            "domId": "nav-orders",
+            "targetPageId": "page-orders",
+            "hideEdge": true,
+            "transitionLabel": "订单"
+          },
+          {
+            "domId": "nav-health",
+            "targetPageId": "page-health",
+            "hideEdge": true,
+            "transitionLabel": "健康"
+          },
+          {
+            "domId": "nav-profile",
+            "targetPageId": "page-profile",
+            "hideEdge": true,
+            "transitionLabel": "我的"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-services",
+      "title": "服务预约",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1788849600000,
+      "canvasData": {
+        "x": 60,
+        "y": 377,
+        "group": 0,
+        "layoutSnapshot": {
+          "version": 1,
+          "contentHeight": 1028,
+          "viewportWidth": 375,
+          "sourceHash": "fnv1a-70890bfc",
+          "measuredAt": 1788876621886
+        }
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/services.html",
+        "interactions": [
+          {
+            "domId": "service-1",
+            "targetPageId": "page-service-detail",
+            "transitionLabel": "服务详情"
+          },
+          {
+            "domId": "service-2",
+            "targetPageId": "page-service-detail",
+            "transitionLabel": "服务详情"
+          },
+          {
+            "domId": "service-3",
+            "targetPageId": "page-service-detail",
+            "transitionLabel": "服务详情"
+          },
+          {
+            "domId": "service-4",
+            "targetPageId": "page-service-detail",
+            "transitionLabel": "服务详情"
+          },
+          {
+            "domId": "nav-home",
+            "targetPageId": "page-index",
+            "hideEdge": true,
+            "transitionLabel": "首页"
+          },
+          {
+            "domId": "nav-orders",
+            "targetPageId": "page-orders",
+            "hideEdge": true,
+            "transitionLabel": "订单"
+          },
+          {
+            "domId": "nav-health",
+            "targetPageId": "page-health",
+            "hideEdge": true,
+            "transitionLabel": "健康"
+          },
+          {
+            "domId": "nav-profile",
+            "targetPageId": "page-profile",
+            "hideEdge": true,
+            "transitionLabel": "我的"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-service-detail",
+      "title": "服务详情",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1788849600000,
+      "canvasData": {
+        "x": 229,
+        "y": 402,
+        "group": 0,
+        "layoutSnapshot": {
+          "version": 1,
+          "contentHeight": 1308,
+          "viewportWidth": 375,
+          "sourceHash": "fnv1a-b3541ca3",
+          "measuredAt": 1788876621886
+        }
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/service-detail.html",
+        "interactions": [
+          {
+            "domId": "back-services",
+            "targetPageId": "page-services",
+            "hideEdge": true,
+            "transitionLabel": "返回"
+          },
+          {
+            "domId": "btn-book",
+            "targetPageId": "page-orders",
+            "transitionLabel": "立即预约"
+          },
+          {
+            "domId": "nav-home",
+            "targetPageId": "page-index",
+            "hideEdge": true,
+            "transitionLabel": "首页"
+          },
+          {
+            "domId": "nav-orders",
+            "targetPageId": "page-orders",
+            "hideEdge": true,
+            "transitionLabel": "订单"
+          },
+          {
+            "domId": "nav-health",
+            "targetPageId": "page-health",
+            "hideEdge": true,
+            "transitionLabel": "健康"
+          },
+          {
+            "domId": "nav-profile",
+            "targetPageId": "page-profile",
+            "hideEdge": true,
+            "transitionLabel": "我的"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-orders",
+      "title": "订单列表",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1788849600000,
+      "canvasData": {
+        "x": 398,
+        "y": 0,
+        "group": 0,
+        "layoutSnapshot": {
+          "version": 1,
+          "contentHeight": 900,
+          "viewportWidth": 375,
+          "sourceHash": "fnv1a-d4d680f2",
+          "measuredAt": 1788876621886
+        }
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/orders.html",
+        "interactions": [
+          {
+            "domId": "order-1",
+            "targetPageId": "page-order-detail",
+            "transitionLabel": "订单详情"
+          },
+          {
+            "domId": "order-2",
+            "targetPageId": "page-order-detail",
+            "transitionLabel": "订单详情"
+          },
+          {
+            "domId": "order-3",
+            "targetPageId": "page-order-detail",
+            "transitionLabel": "订单详情"
+          },
+          {
+            "domId": "nav-home",
+            "targetPageId": "page-index",
+            "hideEdge": true,
+            "transitionLabel": "首页"
+          },
+          {
+            "domId": "nav-services",
+            "targetPageId": "page-services",
+            "hideEdge": true,
+            "transitionLabel": "服务"
+          },
+          {
+            "domId": "nav-health",
+            "targetPageId": "page-health",
+            "hideEdge": true,
+            "transitionLabel": "健康"
+          },
+          {
+            "domId": "nav-profile",
+            "targetPageId": "page-profile",
+            "hideEdge": true,
+            "transitionLabel": "我的"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-order-detail",
+      "title": "订单详情",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1788849600000,
+      "canvasData": {
+        "x": 567,
+        "y": 0,
+        "group": 0,
+        "layoutSnapshot": {
+          "version": 1,
+          "contentHeight": 1152,
+          "viewportWidth": 375,
+          "sourceHash": "fnv1a-c34ac723",
+          "measuredAt": 1788876621886
+        }
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/order-detail.html",
+        "interactions": [
+          {
+            "domId": "back-orders",
+            "targetPageId": "page-orders",
+            "hideEdge": true,
+            "transitionLabel": "返回"
+          },
+          {
+            "domId": "nav-home",
+            "targetPageId": "page-index",
+            "hideEdge": true,
+            "transitionLabel": "首页"
+          },
+          {
+            "domId": "nav-services",
+            "targetPageId": "page-services",
+            "hideEdge": true,
+            "transitionLabel": "服务"
+          },
+          {
+            "domId": "nav-health",
+            "targetPageId": "page-health",
+            "hideEdge": true,
+            "transitionLabel": "健康"
+          },
+          {
+            "domId": "nav-profile",
+            "targetPageId": "page-profile",
+            "hideEdge": true,
+            "transitionLabel": "我的"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-health",
+      "title": "健康档案",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1788849600000,
+      "canvasData": {
+        "x": 60,
+        "y": 786,
+        "group": 0,
+        "layoutSnapshot": {
+          "version": 1,
+          "contentHeight": 1144,
+          "viewportWidth": 375,
+          "sourceHash": "fnv1a-bc55763b",
+          "measuredAt": 1788876621886
+        }
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/health.html",
+        "interactions": [
+          {
+            "domId": "nav-home",
+            "targetPageId": "page-index",
+            "hideEdge": true,
+            "transitionLabel": "首页"
+          },
+          {
+            "domId": "nav-services",
+            "targetPageId": "page-services",
+            "hideEdge": true,
+            "transitionLabel": "服务"
+          },
+          {
+            "domId": "nav-orders",
+            "targetPageId": "page-orders",
+            "hideEdge": true,
+            "transitionLabel": "订单"
+          },
+          {
+            "domId": "nav-profile",
+            "targetPageId": "page-profile",
+            "hideEdge": true,
+            "transitionLabel": "我的"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-emergency",
+      "title": "紧急求助",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1788849600000,
+      "canvasData": {
+        "x": 60,
+        "y": 0,
+        "group": 0,
+        "layoutSnapshot": {
+          "version": 1,
+          "contentHeight": 919,
+          "viewportWidth": 375,
+          "sourceHash": "fnv1a-fff8ee22",
+          "measuredAt": 1788876621886
+        }
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/emergency.html",
+        "interactions": [
+          {
+            "domId": "back-home",
+            "targetPageId": "page-index",
+            "hideEdge": true,
+            "transitionLabel": "返回"
+          },
+          {
+            "domId": "btn-sos-call",
+            "targetPageId": "page-index",
+            "transitionLabel": "呼叫完成"
+          },
+          {
+            "domId": "nav-home",
+            "targetPageId": "page-index",
+            "hideEdge": true,
+            "transitionLabel": "首页"
+          },
+          {
+            "domId": "nav-services",
+            "targetPageId": "page-services",
+            "hideEdge": true,
+            "transitionLabel": "服务"
+          },
+          {
+            "domId": "nav-orders",
+            "targetPageId": "page-orders",
+            "hideEdge": true,
+            "transitionLabel": "订单"
+          },
+          {
+            "domId": "nav-health",
+            "targetPageId": "page-health",
+            "hideEdge": true,
+            "transitionLabel": "健康"
+          },
+          {
+            "domId": "nav-profile",
+            "targetPageId": "page-profile",
+            "hideEdge": true,
+            "transitionLabel": "我的"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-profile",
+      "title": "我的",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1788849600000,
+      "canvasData": {
+        "x": 0,
+        "y": 1733,
+        "group": 0,
+        "layoutSnapshot": {
+          "version": 1,
+          "contentHeight": 900,
+          "viewportWidth": 375,
+          "sourceHash": "fnv1a-43b07340",
+          "measuredAt": 1788876621886
+        }
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/profile.html",
+        "interactions": [
+          {
+            "domId": "nav-home",
+            "targetPageId": "page-index",
+            "hideEdge": true,
+            "transitionLabel": "首页"
+          },
+          {
+            "domId": "nav-services",
+            "targetPageId": "page-services",
+            "hideEdge": true,
+            "transitionLabel": "服务"
+          },
+          {
+            "domId": "nav-orders",
+            "targetPageId": "page-orders",
+            "hideEdge": true,
+            "transitionLabel": "订单"
+          },
+          {
+            "domId": "nav-health",
+            "targetPageId": "page-health",
+            "hideEdge": true,
+            "transitionLabel": "健康"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-family-home",
+      "title": "家属首页",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1788849600000,
+      "canvasData": {
+        "x": 0,
+        "y": 1229,
+        "group": 0,
+        "layoutSnapshot": {
+          "version": 1,
+          "contentHeight": 900,
+          "viewportWidth": 375,
+          "sourceHash": "fnv1a-6c5c42bd",
+          "measuredAt": 1788876621886
+        }
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/family-home.html",
+        "interactions": [
+          {
+            "domId": "quick-records",
+            "targetPageId": "page-family-health",
+            "transitionLabel": "服务记录"
+          },
+          {
+            "domId": "quick-health",
+            "targetPageId": "page-family-health",
+            "transitionLabel": "健康数据"
+          },
+          {
+            "domId": "quick-expenses",
+            "targetPageId": "page-family-health",
+            "transitionLabel": "费用明细"
+          },
+          {
+            "domId": "quick-emergency",
+            "targetPageId": "page-family-health",
+            "transitionLabel": "紧急事件"
+          },
+          {
+            "domId": "nav-home",
+            "targetPageId": "page-index",
+            "hideEdge": true,
+            "transitionLabel": "首页"
+          },
+          {
+            "domId": "nav-services",
+            "targetPageId": "page-services",
+            "hideEdge": true,
+            "transitionLabel": "服务"
+          },
+          {
+            "domId": "nav-orders",
+            "targetPageId": "page-orders",
+            "hideEdge": true,
+            "transitionLabel": "订单"
+          },
+          {
+            "domId": "nav-health",
+            "targetPageId": "page-health",
+            "hideEdge": true,
+            "transitionLabel": "健康"
+          },
+          {
+            "domId": "nav-profile",
+            "targetPageId": "page-profile",
+            "hideEdge": true,
+            "transitionLabel": "我的"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-family-health",
+      "title": "家属-健康数据",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1788849600000,
+      "canvasData": {
+        "x": 169,
+        "y": 1229,
+        "group": 0,
+        "layoutSnapshot": {
+          "version": 1,
+          "contentHeight": 1354,
+          "viewportWidth": 375,
+          "sourceHash": "fnv1a-91c411bd",
+          "measuredAt": 1788876621886
+        }
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/family-health.html",
+        "interactions": [
+          {
+            "domId": "back-family-home",
+            "targetPageId": "page-family-home",
+            "hideEdge": true,
+            "transitionLabel": "返回"
+          },
+          {
+            "domId": "nav-home",
+            "targetPageId": "page-index",
+            "hideEdge": true,
+            "transitionLabel": "首页"
+          },
+          {
+            "domId": "nav-services",
+            "targetPageId": "page-services",
+            "hideEdge": true,
+            "transitionLabel": "服务"
+          },
+          {
+            "domId": "nav-orders",
+            "targetPageId": "page-orders",
+            "hideEdge": true,
+            "transitionLabel": "订单"
+          },
+          {
+            "domId": "nav-health",
+            "targetPageId": "page-health",
+            "hideEdge": true,
+            "transitionLabel": "健康"
+          },
+          {
+            "domId": "nav-profile",
+            "targetPageId": "page-profile",
+            "hideEdge": true,
+            "transitionLabel": "我的"
+          }
+        ]
+      }
+    }
+  ],
+  "config": {
+    "autoLayout": false,
+    "deviceType": "mobile",
+    "projectName": "社区智慧养老-小程序原型",
+    "designLibrary": null
+  }
+}

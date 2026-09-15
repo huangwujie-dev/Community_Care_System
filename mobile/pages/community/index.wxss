@@ -1,0 +1,143 @@
+/* 我的社区页样式 */
+page {
+  background-color: #fafaf9;
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: #fafaf9;
+}
+
+.community-body {
+  flex: 1;
+  padding: 16rpx 32rpx 0;
+}
+
+/* 当前社区卡片 */
+.current-card {
+  background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%);
+  border-radius: 20rpx;
+  padding: 32rpx;
+  margin: 16rpx 0 32rpx;
+  box-shadow: 0 4rpx 20rpx rgba(13, 148, 136, 0.25);
+}
+
+.current-card--empty {
+  background: #ffffff;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+}
+
+.current-label {
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.8);
+  margin-bottom: 12rpx;
+}
+
+.current-card--empty .current-label {
+  color: #a8a29e;
+}
+
+.current-name {
+  font-size: 38rpx;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 16rpx;
+}
+
+.current-card--empty .current-name {
+  color: #1c1917;
+}
+
+.current-row {
+  display: flex;
+  margin-bottom: 8rpx;
+}
+
+.current-key {
+  font-size: 26rpx;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.current-val {
+  font-size: 26rpx;
+  color: rgba(255, 255, 255, 0.95);
+  flex: 1;
+}
+
+.current-card--empty .current-key,
+.current-card--empty .current-val {
+  color: #78716c;
+}
+
+/* 区块标题 */
+.section-title {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #1c1917;
+  margin-bottom: 20rpx;
+}
+
+/* 社区列表 */
+.community-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.community-item {
+  display: flex;
+  align-items: center;
+  background: #ffffff;
+  border-radius: 16rpx;
+  padding: 28rpx 24rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.05);
+  border: 2rpx solid transparent;
+}
+
+.community-item--active {
+  border-color: #0d9488;
+}
+
+.community-item__main {
+  flex: 1;
+}
+
+.community-item__name {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #1c1917;
+  margin-bottom: 10rpx;
+}
+
+.community-item__row {
+  display: flex;
+  margin-bottom: 4rpx;
+}
+
+.community-item__key {
+  font-size: 24rpx;
+  color: #a8a29e;
+}
+
+.community-item__val {
+  font-size: 24rpx;
+  color: #78716c;
+  flex: 1;
+}
+
+.community-item__tag {
+  flex-shrink: 0;
+  margin-left: 16rpx;
+  font-size: 22rpx;
+  color: #ffffff;
+  background: #0d9488;
+  padding: 6rpx 16rpx;
+  border-radius: 20rpx;
+}
+
+.bottom-placeholder {
+  height: 60rpx;
+}

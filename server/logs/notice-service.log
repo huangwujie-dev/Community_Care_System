@@ -1,0 +1,29 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::               (v3.2.12)
+
+2026-09-08T20:01:38.589+08:00  INFO 34508 --- [care-notice-service] [           main] c.c.n.service.NoticeServiceApplication   : Starting NoticeServiceApplication using Java 22.0.2 with PID 34508 (D:\DICBSECSPBMA\server\care-notice-service\target\care-notice-service-1.0.0-SNAPSHOT.jar started by 29044 in D:\DICBSECSPBMA)
+2026-09-08T20:01:38.595+08:00  INFO 34508 --- [care-notice-service] [           main] c.c.n.service.NoticeServiceApplication   : No active profile set, falling back to 1 default profile: "default"
+2026-09-08T20:01:46.796+08:00  INFO 34508 --- [care-notice-service] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 9007 (http)
+2026-09-08T20:01:46.807+08:00  INFO 34508 --- [care-notice-service] [           main] o.a.catalina.core.AprLifecycleListener   : Loaded Apache Tomcat Native library [2.0.9] using APR version [1.7.6].
+2026-09-08T20:01:46.816+08:00  INFO 34508 --- [care-notice-service] [           main] o.a.catalina.core.AprLifecycleListener   : OpenSSL successfully initialized [OpenSSL 3.5.0 8 Apr 2025]
+2026-09-08T20:01:46.847+08:00  INFO 34508 --- [care-notice-service] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-09-08T20:01:46.848+08:00  INFO 34508 --- [care-notice-service] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.33]
+2026-09-08T20:01:47.053+08:00  INFO 34508 --- [care-notice-service] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-09-08T20:01:47.055+08:00  INFO 34508 --- [care-notice-service] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 8204 ms
+Logging initialized using 'class org.apache.ibatis.logging.stdout.StdOutImpl' adapter.
+Get /192.168.0.3 network interface 
+Get network interface info: name:wireless_32768 (Intel(R) Wi-Fi 6 AX201 160MHz)
+Initialization Sequence datacenterId:4 workerId:8
+ _ _   |_  _ _|_. ___ _ |    _ 
+| | |\/|_)(_| | |_\  |_)||_|_\ 
+     /               |         
+                        3.5.7 
+2026-09-08T20:01:57.016+08:00  INFO 34508 --- [care-notice-service] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 9007 (http) with context path ''
+2026-09-08T20:01:57.038+08:00  INFO 34508 --- [care-notice-service] [           main] c.c.n.service.NoticeServiceApplication   : Started NoticeServiceApplication in 21.503 seconds (process running for 24.096)
+==== care-notice-service 服务启动成功，端口：9007 ====

@@ -1,0 +1,35 @@
+.tabbar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #ffffff;
+  display: flex;
+  padding-bottom: env(safe-area-inset-bottom);
+  box-shadow: 0 -2rpx 16rpx rgba(0, 0, 0, 0.06);
+  z-index: 100;
+}
+
+.tabbar-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 12rpx 0;
+}
+
+.tabbar-icon {
+  font-size: 40rpx;
+}
+
+.tabbar-label {
+  font-size: 20rpx;
+  color: #78716c;
+  margin-top: 4rpx;
+}
+
+.tabbar-item.active .tabbar-label {
+  color: #0d9488;
+  font-weight: 600;
+}

@@ -1,0 +1,60 @@
+<!-- 紧急求助页 -->
+<view class="page">
+  <!-- 左上角返回 -->
+  <view class="back-btn" bindtap="goBack">
+    <text class="back-icon">&lt;</text>
+  </view>
+
+  <!-- 全屏红色背景 -->
+  <view class="emergency-bg">
+    <!-- SOS 大字 -->
+    <view class="sos-text">SOS</view>
+
+    <!-- 状态提示 -->
+    <view class="calling-text" wx:if="{{reporting}}">正在上报紧急求助...</view>
+    <view class="calling-text" wx:if="{{!reporting && triggered}}">紧急求助已上报，请选择救助方式</view>
+    <view class="calling-text" wx:if="{{!reporting && reportError}}">上报失败，请直接拨打电话求助</view>
+
+    <!-- 上报成功确认 -->
+    <view class="report-status" wx:if="{{!reporting && triggered}}">
+      <text class="report-status-icon">✓</text>
+      <text class="report-status-text">紧急事件已通知社区</text>
+    </view>
+
+    <!-- 位置信息 -->
+    <view class="location-info" wx:if="{{location}}">
+      <text class="location-text">已上报位置：{{location.latitude}}, {{location.longitude}}</text>
+    </view>
+
+    <!-- 操作按钮组 -->
+    <view class="btn-group">
+      <button class="btn-call-120" bindtap="onCall120">
+        <view class="btn-icon">🚑</view>
+        <view class="btn-label">呼叫 120</view>
+      </button>
+      <button class="btn-call-family" bindtap="onCallFamily">
+        <view class="btn-label">呼叫家属</view>
+      </button>
+      <button class="btn-cancel" bindtap="onCancel">
+        <view class="btn-label">取消</view>
+      </button>
+    </view>
+
+    <!-- 紧急联系人信息 -->
+    <view class="contacts-section">
+      <view class="contacts-title">已绑定紧急联系人</view>
+      <view class="contacts-list" wx:if="{{emergencyContacts.length > 0}}">
+        <block wx:for="{{emergencyContacts}}" wx:key="id">
+          <view class="contact-item">
+            <view class="contact-name">{{item.name}}</view>
+            <view class="contact-phone">{{item.phone}}</view>
+            <view class="contact-relation">{{item.relation}}</view>
+          </view>
+        </block>
+      </view>
+      <view class="contacts-empty" wx:else>
+        <text>暂无绑定联系人，请到"亲属绑定"中添加</text>
+      </view>
+    </view>
+  </view>
+</view>

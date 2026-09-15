@@ -1,0 +1,219 @@
+/* 服务预约页样式 */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: #fafaf9;
+}
+
+/* 搜索框 */
+.search-bar {
+  display: flex;
+  align-items: center;
+  padding: 32rpx 24rpx 16rpx;
+  background-color: #ffffff;
+}
+
+.search-input {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  height: 72rpx;
+  padding: 0 24rpx;
+  background-color: #f5f5f4;
+  border-radius: 16rpx;
+}
+
+/* 发布需求按钮 */
+.demand-btn {
+  flex-shrink: 0;
+  margin-left: 16rpx;
+  padding: 0 24rpx;
+  height: 72rpx;
+  line-height: 72rpx;
+  background-color: #0d9488;
+  border-radius: 16rpx;
+  font-size: 26rpx;
+  color: #ffffff;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.demand-btn:active {
+  opacity: 0.85;
+}
+
+.search-icon {
+  width: 32rpx;
+  height: 32rpx;
+  margin-right: 12rpx;
+  opacity: 0.4;
+}
+
+.search-input input {
+  flex: 1;
+  font-size: 28rpx;
+  color: #1c1917;
+  height: 100%;
+}
+
+.search-placeholder {
+  color: #78716c;
+  font-size: 28rpx;
+}
+
+/* 分类 Tab */
+.category-tabs {
+  width: 100%;
+  white-space: nowrap;
+  background-color: #ffffff;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.category-list {
+  display: flex;
+  padding: 0 24rpx;
+}
+
+.category-item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 24rpx 28rpx;
+  font-size: 28rpx;
+  color: #78716c;
+  transition: color 0.2s;
+}
+
+.category-item--active {
+  color: #0d9488;
+  font-weight: 600;
+}
+
+.category-item--active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 48rpx;
+  height: 4rpx;
+  background-color: #0d9488;
+  border-radius: 2rpx;
+}
+
+/* 服务列表 */
+.service-list {
+  flex: 1;
+  padding: 24rpx 24rpx 140rpx;
+}
+
+/* 服务卡片 */
+.service-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 28rpx 24rpx;
+  margin-bottom: 20rpx;
+  background-color: #ffffff;
+  border-radius: 16rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.06);
+  transition: box-shadow 0.2s;
+  box-sizing: border-box;
+}
+
+.service-card:active {
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.1);
+}
+
+.service-card__left {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.service-card__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 88rpx;
+  height: 88rpx;
+  margin-right: 20rpx;
+  border-radius: 50%;
+  background-color: rgba(13, 148, 136, 0.1);
+  flex-shrink: 0;
+}
+
+.service-card__icon image {
+  width: 48rpx;
+  height: 48rpx;
+}
+
+.service-card__emoji {
+  font-size: 40rpx;
+}
+
+.service-card__info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+}
+
+.service-card__name {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #1c1917;
+  margin-bottom: 8rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.service-card__desc {
+  font-size: 24rpx;
+  color: #78716c;
+  margin-bottom: 10rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.service-card__price {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #0d9488;
+}
+
+.service-card__action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 120rpx;
+  height: 56rpx;
+  margin-left: 20rpx;
+  background-color: #0d9488;
+  border-radius: 28rpx;
+  font-size: 26rpx;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.service-card__action:active {
+  opacity: 0.85;
+}
+
+/* 空状态 */
+.empty-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 120rpx 0;
+  font-size: 28rpx;
+  color: #78716c;
+}

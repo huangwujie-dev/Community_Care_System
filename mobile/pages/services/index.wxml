@@ -1,0 +1,71 @@
+<!-- 服务预约页 -->
+<view class="page">
+  <!-- 自定义导航栏 -->
+  <navigation-bar title="服务预约" background="#ffffff" color="#1c1917" showBack="{{true}}" />
+
+  <!-- 搜索框 -->
+  <view class="search-bar">
+    <view class="search-input">
+      <image class="search-icon" src="/images/icon-search.png" mode="aspectFit" />
+      <input
+        placeholder="搜索服务"
+        placeholder-class="search-placeholder"
+        confirm-type="search"
+        bindinput="onSearchInput"
+        bindconfirm="onSearchConfirm"
+      />
+    </view>
+    <!-- 发布需求入口 -->
+    <view class="demand-btn" bindtap="goToDemand">
+      <text>+ 发布需求</text>
+    </view>
+  </view>
+
+  <!-- 分类 Tab -->
+  <scroll-view class="category-tabs" scroll-x enable-flex>
+    <view class="category-list">
+      <view
+        wx:for="{{categories}}"
+        wx:key="id"
+        class="category-item {{activeCategory === item.id ? 'category-item--active' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="switchCategory"
+      >
+        {{item.name}}
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- 服务列表 -->
+  <scroll-view class="service-list" scroll-y enable-flex show-scrollbar="{{false}}">
+    <view
+      wx:for="{{filteredServiceList}}"
+      wx:key="id"
+      class="service-card"
+      data-id="{{item.id}}"
+      bindtap="goToDetail"
+    >
+      <view class="service-card__left">
+        <view class="service-card__icon">
+          <text class="service-card__emoji">🛎</text>
+        </view>
+        <view class="service-card__info">
+          <text class="service-card__name">{{item.name}}</text>
+          <text class="service-card__desc">{{item.description}}</text>
+          <text class="service-card__price">{{item.price}}</text>
+        </view>
+      </view>
+      <view class="service-card__action" catchtap="goToDetail" data-id="{{item.id}}">
+        <text>预约</text>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty-state" wx:if="{{filteredServiceList.length === 0}}">
+      <text>{{loading ? '加载中...' : '暂无相关服务'}}</text>
+    </view>
+  </scroll-view>
+
+  <!-- 底部自定义 tabBar -->
+  <tab-bar current="services" />
+</view>

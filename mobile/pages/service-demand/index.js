@@ -1,0 +1,127 @@
+// 发布服务需求页逻辑
+const api = require('../../utils/api.js')
+
+Page({
+  data: {
+    categories: [],
+    categoryNames: [],
+    categoryIndex: 0,
+    today: '',
+    form: {
+      categoryId: '',
+      description: '',
+      appointmentDate: '',
+      appointmentTime: '',
+      address: '',
+      remark: ''
+    }
+  },
+
+  onLoad(options) {
+    this.elderlyUserId = options.elderlyUserId || ''
+    const now = new Date()
+    const today = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0')
+    this.setData({ today })
+
+    // 预填社区地址
+    const userInfo = wx.getStorageSync('userInfo') || {}
+    if (userInfo.communityName) {
+      this.setData({ 'form.address': userInfo.communityName + ' ' })
+    }
+
+    this.loadCategories()
+  },
+
+  /* 加载服务分类 */
+  loadCategories() {
+    api.getServiceCategories().then(res => {
+      const list = (res.data || res || [])
+      const categories = list.map(c => ({ id: String(c.id), name: c.name }))
+      const categoryNames = list.map(c => c.name)
+      this.setData({
+        categories,
+        categoryNames,
+        'form.categoryId': categories.length > 0 ? categories[0].id : ''
+      })
+    }).catch(() => {
+      // 接口未就绪时分类为空
+    })
+  },
+
+  /* 选择分类 */
+  onCategoryChange(e) {
+    const index = e.detail.value
+    const category = this.data.categories[index]
+    this.setData({
+      categoryIndex: index,
+      'form.categoryId': category ? category.id : ''
+    })
+  },
+
+  onDescInput(e) {
+    this.setData({ 'form.description': e.detail.value })
+  },
+
+  onDateChange(e) {
+    this.setData({ 'form.appointmentDate': e.detail.value })
+  },
+
+  onTimeChange(e) {
+    this.setData({ 'form.appointmentTime': e.detail.value })
+  },
+
+  onAddressInput(e) {
+    this.setData({ 'form.address': e.detail.value })
+  },
+
+  onRemarkInput(e) {
+    this.setData({ 'form.remark': e.detail.value })
+  },
+
+  /* 提交需求 */
+  onSubmit() {
+    const { description, appointmentDate, appointmentTime, address } = this.data.form
+    if (!description.trim()) {
+      wx.showToast({ title: '请填写服务描述', icon: 'none' })
+      return
+    }
+    if (!appointmentDate) {
+      wx.showToast({ title: '请选择预约日期', icon: 'none' })
+      return
+    }
+    if (!appointmentTime) {
+      wx.showToast({ title: '请选择预约时间', icon: 'none' })
+      return
+    }
+    if (!address.trim()) {
+      wx.showToast({ title: '请输入服务地址', icon: 'none' })
+      return
+    }
+
+    const userInfo = wx.getStorageSync('userInfo') || {}
+    const orderData = {
+      categoryId: this.data.form.categoryId,
+      description: description,
+      elderlyUserId: this.elderlyUserId || userInfo.id || userInfo.userId,
+      appointmentTime: appointmentDate + ' ' + appointmentTime,
+      address: address,
+      remark: this.data.form.remark
+    }
+
+    wx.showLoading({ title: '提交中...' })
+    api.createOrder(orderData).then(res => {
+      wx.hideLoading()
+      if (res.code === 200 || res.code === 0 || res.success) {
+        wx.showToast({ title: '发布成功', icon: 'success' })
+        setTimeout(() => {
+          wx.redirectTo({ url: '/pages/orders/index' })
+        }, 1200)
+      } else {
+        wx.showToast({ title: res.message || '提交失败', icon: 'none' })
+      }
+    }).catch(() => {
+      wx.hideLoading()
+      wx.showToast({ title: '提交失败，请重试', icon: 'none' })
+    })
+  }
+})

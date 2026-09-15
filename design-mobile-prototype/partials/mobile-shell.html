@@ -1,0 +1,45 @@
+<!-- Shared WeChat Mini-Program Shell — do not edit outside mutable slots -->
+<div class="min-h-screen bg-[var(--care-background)] text-[var(--care-foreground)]">
+  <!-- WeChat-style navigation bar -->
+  <header class="sticky top-0 z-30 bg-[var(--care-primary-600)] text-white px-4 pt-12 pb-3">
+    <div class="flex items-center justify-between h-11">
+      <div class="w-12"></div>
+      <h1 class="text-lg font-semibold text-center"><!-- SLOT: pageTitle --></h1>
+      <div class="w-12 flex justify-end gap-1">
+        <span class="w-5 h-5 rounded-full border border-white/60"></span>
+        <span class="w-5 h-5 rounded-full border border-white/60"></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main content area -->
+  <main class="px-4 py-4 pb-24">
+    <!-- SLOT: pageContent -->
+  </main>
+
+  <!-- Global bottom tab navigation (included only for nav-enabled pages) -->
+  <nav data-mobile-nav="global" class="fixed bottom-0 left-0 right-0 bg-white border-t border-[var(--care-border)] safe-area-pb">
+    <div class="w-full max-w-md mx-auto grid grid-cols-5 h-14">
+      <button data-nav-key="home" class="min-w-0 flex flex-col items-center justify-center gap-0.5 px-1 h-full text-[var(--care-muted-foreground)]">
+        <i data-lucide="home" class="w-5 h-5"></i>
+        <span class="text-[11px] leading-none">首页</span>
+      </button>
+      <button data-nav-key="services" class="min-w-0 flex flex-col items-center justify-center gap-0.5 px-1 h-full text-[var(--care-muted-foreground)]">
+        <i data-lucide="clipboard-list" class="w-5 h-5"></i>
+        <span class="text-[11px] leading-none">服务</span>
+      </button>
+      <button data-nav-key="orders" class="min-w-0 flex flex-col items-center justify-center gap-0.5 px-1 h-full text-[var(--care-muted-foreground)]">
+        <i data-lucide="file-text" class="w-5 h-5"></i>
+        <span class="text-[11px] leading-none">订单</span>
+      </button>
+      <button data-nav-key="health" class="min-w-0 flex flex-col items-center justify-center gap-0.5 px-1 h-full text-[var(--care-muted-foreground)]">
+        <i data-lucide="heart-pulse" class="w-5 h-5"></i>
+        <span class="text-[11px] leading-none">健康</span>
+      </button>
+      <button data-nav-key="profile" class="min-w-0 flex flex-col items-center justify-center gap-0.5 px-1 h-full text-[var(--care-muted-foreground)]">
+        <i data-lucide="user" class="w-5 h-5"></i>
+        <span class="text-[11px] leading-none">我的</span>
+      </button>
+    </div>
+  </nav>
+</div>

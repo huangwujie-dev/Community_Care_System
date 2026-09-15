@@ -1,0 +1,50 @@
+<view class="page">
+  <!-- 自定义导航栏 -->
+  <navigation-bar title="我的订单" background="#ffffff" color="#1c1917" back="{{true}}" />
+
+  <!-- 订单状态 tab -->
+  <scroll-view class="tabs" scroll-x enable-flex>
+    <view class="tab-item {{activeTab === item.value ? 'tab-item--active' : ''}}"
+          wx:for="{{tabs}}"
+          wx:key="value"
+          data-value="{{item.value}}"
+          bindtap="switchTab">
+      {{item.label}}
+    </view>
+  </scroll-view>
+
+  <!-- 订单列表 -->
+  <scroll-view class="order-list" scroll-y wx:if="{{filteredOrders.length > 0}}" show-scrollbar="{{false}}">
+    <view class="order-card"
+          wx:for="{{filteredOrders}}"
+          wx:key="id"
+          data-id="{{item.id}}"
+          bindtap="goDetail">
+      <view class="order-card__header">
+        <text class="order-card__service">{{item.serviceName}}</text>
+        <text class="order-card__status status-{{item.status}}">{{item.statusLabel}}</text>
+      </view>
+      <view class="order-card__body">
+        <view class="order-card__info">
+          <text class="order-card__label">预约时间</text>
+          <text class="order-card__value">{{item.appointmentTime}}</text>
+        </view>
+        <view class="order-card__info">
+          <text class="order-card__label">服务地址</text>
+          <text class="order-card__value">{{item.address}}</text>
+        </view>
+      </view>
+      <view class="order-card__footer">
+        <text class="order-card__amount">¥{{item.amount}}</text>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- 空状态 -->
+  <view class="empty" wx:if="{{filteredOrders.length === 0}}">
+    <text class="empty__text">暂无订单</text>
+  </view>
+
+  <!-- 底部自定义 tabBar -->
+  <tab-bar current="orders" />
+</view>

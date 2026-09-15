@@ -1,0 +1,262 @@
+/* 家属首页样式 */
+page {
+  background-color: #fafaf9;
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  padding-bottom: 40rpx;
+}
+
+/* 滚动容器 */
+.elderly-scroll {
+  flex: 1;
+}
+
+/* 空状态 */
+.empty-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 160rpx 48rpx;
+  font-size: 28rpx;
+  color: #a8a29e;
+  text-align: center;
+}
+
+.record-empty {
+  text-align: center;
+  padding: 32rpx 0;
+  font-size: 26rpx;
+  color: #a8a29e;
+}
+
+.bottom-placeholder {
+  height: 60rpx;
+}
+
+/* 老人信息卡片 */
+.elderly-card {
+  display: flex;
+  align-items: center;
+  background: #ffffff;
+  margin: 32rpx 32rpx;
+  padding: 28rpx 32rpx;
+  border-radius: 20rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+}
+
+.elderly-avatar {
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #e7e5e4;
+  margin-right: 24rpx;
+}
+
+.avatar-img {
+  width: 100%;
+  height: 100%;
+}
+
+.elderly-info {
+  flex: 1;
+}
+
+.elderly-name {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #1c1917;
+  margin-bottom: 6rpx;
+}
+
+.elderly-age {
+  font-size: 24rpx;
+  color: #78716c;
+}
+
+.elderly-status {
+  font-size: 24rpx;
+  font-weight: 600;
+  padding: 8rpx 20rpx;
+  border-radius: 20rpx;
+}
+
+.status-normal {
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+.status-warning {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+/* 健康摘要 */
+.summary-card {
+  background: #ffffff;
+  margin: 0 32rpx 24rpx;
+  padding: 28rpx 32rpx;
+  border-radius: 20rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+}
+
+.summary-row {
+  display: flex;
+  align-items: center;
+}
+
+.summary-item {
+  flex: 1;
+  text-align: center;
+}
+
+.summary-label {
+  font-size: 24rpx;
+  color: #a8a29e;
+  margin-bottom: 8rpx;
+}
+
+.summary-value {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #0d9488;
+}
+
+.summary-divider {
+  width: 2rpx;
+  height: 48rpx;
+  background: #e7e5e4;
+}
+
+.summary-time {
+  font-size: 22rpx;
+  color: #a8a29e;
+  text-align: center;
+  margin-top: 16rpx;
+}
+
+/* 快捷入口 */
+.shortcuts {
+  display: flex;
+  margin: 0 32rpx 24rpx;
+  gap: 16rpx;
+}
+
+.shortcut-item {
+  flex: 1;
+  background: #ffffff;
+  border-radius: 20rpx;
+  padding: 28rpx 8rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+}
+
+.shortcut-hover {
+  background: #f5f5f4;
+}
+
+.shortcut-icon {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 16rpx;
+  margin-bottom: 12rpx;
+}
+
+.shortcut-icon-service {
+  background: #0d9488;
+}
+
+.shortcut-icon-health {
+  background: #16a34a;
+}
+
+.shortcut-icon-fee {
+  background: #0891b2;
+}
+
+.shortcut-icon-emergency {
+  background: #d97706;
+}
+
+.shortcut-label {
+  font-size: 24rpx;
+  color: #1c1917;
+  font-weight: 500;
+}
+
+/* 最新动态 */
+.section {
+  margin: 0 32rpx;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+}
+
+.section-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #1c1917;
+}
+
+.section-more {
+  font-size: 26rpx;
+  color: #0d9488;
+}
+
+.records-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.record-item {
+  display: flex;
+  background: #ffffff;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.03);
+}
+
+.record-dot {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  background: #0d9488;
+  margin-top: 8rpx;
+  margin-right: 20rpx;
+  flex-shrink: 0;
+}
+
+.record-content {
+  flex: 1;
+}
+
+.record-title {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #1c1917;
+  margin-bottom: 6rpx;
+}
+
+.record-desc {
+  font-size: 24rpx;
+  color: #78716c;
+  margin-bottom: 6rpx;
+  line-height: 1.5;
+}
+
+.record-time {
+  font-size: 22rpx;
+  color: #a8a29e;
+}

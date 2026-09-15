@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的</title>
+    <style id="theme-vars">
+/* Community Smart Elderly Care — Brand Tokens */
+:root {
+  /* Primary hue: warm teal / sage — trustworthy, calm, healthcare-friendly */
+  --care-primary-50: #f0fdfa;
+  --care-primary-100: #ccfbf1;
+  --care-primary-200: #99f6e4;
+  --care-primary-300: #5eead4;
+  --care-primary-400: #2dd4bf;
+  --care-primary-500: #14b8a6;
+  --care-primary-600: #0d9488;
+  --care-primary-700: #0f766e;
+  --care-primary-800: #115e59;
+  --care-primary-900: #134e4a;
+
+  /* Neutral: warm grey */
+  --care-neutral-0: #ffffff;
+  --care-neutral-50: #fafaf9;
+  --care-neutral-100: #f5f5f4;
+  --care-neutral-200: #e7e5e4;
+  --care-neutral-300: #d6d3d1;
+  --care-neutral-400: #a8a29e;
+  --care-neutral-500: #78716c;
+  --care-neutral-600: #57534e;
+  --care-neutral-700: #44403c;
+  --care-neutral-800: #292524;
+  --care-neutral-900: #1c1917;
+
+  /* Semantic aliases */
+  --care-background: var(--care-neutral-50);
+  --care-foreground: var(--care-neutral-900);
+  --care-card: var(--care-neutral-0);
+  --care-card-foreground: var(--care-neutral-900);
+  --care-popover: var(--care-neutral-0);
+  --care-popover-foreground: var(--care-neutral-900);
+  --care-primary: var(--care-primary-600);
+  --care-primary-foreground: var(--care-neutral-0);
+  --care-muted: var(--care-neutral-100);
+  --care-muted-foreground: var(--care-neutral-500);
+  --care-destructive: #dc2626;
+  --care-destructive-foreground: var(--care-neutral-0);
+  --care-border: var(--care-neutral-200);
+  --care-input: var(--care-neutral-200);
+  --care-ring: var(--care-primary-400);
+
+  /* Radius scale (restrained) */
+  --care-radius-small: 4px;
+  --care-radius-medium: 8px;
+  --care-radius-large: 12px;
+
+  /* Shadows */
+  --care-shadow-1: 0 1px 2px rgba(28, 25, 23, 0.05), 0 1px 1px rgba(28, 25, 23, 0.03);
+  --care-shadow-2: 0 8px 24px -8px rgba(28, 25, 23, 0.12);
+  --care-shadow-3: 0 24px 60px -20px rgba(28, 25, 23, 0.22);
+
+  /* State colors */
+  --care-state-success: #16a34a;
+  --care-state-warning: #d97706;
+  --care-state-error: #dc2626;
+  --care-state-info: #0891b2;
+
+  /* Typography */
+  --care-font-sans: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --care-font-mono: "SFMono-Regular", "Menlo", "Consolas", monospace;
+
+  /* Base */
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-care-primary-50: var(--care-primary-50);
+  --color-care-primary-100: var(--care-primary-100);
+  --color-care-primary-200: var(--care-primary-200);
+  --color-care-primary-300: var(--care-primary-300);
+  --color-care-primary-400: var(--care-primary-400);
+  --color-care-primary-500: var(--care-primary-500);
+  --color-care-primary-600: var(--care-primary-600);
+  --color-care-primary-700: var(--care-primary-700);
+  --color-care-primary-800: var(--care-primary-800);
+  --color-care-primary-900: var(--care-primary-900);
+  --color-care-neutral-0: var(--care-neutral-0);
+  --color-care-neutral-50: var(--care-neutral-50);
+  --color-care-neutral-100: var(--care-neutral-100);
+  --color-care-neutral-200: var(--care-neutral-200);
+  --color-care-neutral-300: var(--care-neutral-300);
+  --color-care-neutral-400: var(--care-neutral-400);
+  --color-care-neutral-500: var(--care-neutral-500);
+  --color-care-neutral-600: var(--care-neutral-600);
+  --color-care-neutral-700: var(--care-neutral-700);
+  --color-care-neutral-800: var(--care-neutral-800);
+  --color-care-neutral-900: var(--care-neutral-900);
+  --color-care-background: var(--care-background);
+  --color-care-foreground: var(--care-foreground);
+  --color-care-card: var(--care-card);
+  --color-care-card-foreground: var(--care-card-foreground);
+  --color-care-popover: var(--care-popover);
+  --color-care-popover-foreground: var(--care-popover-foreground);
+  --color-care-primary: var(--care-primary);
+  --color-care-primary-foreground: var(--care-primary-foreground);
+  --color-care-muted: var(--care-muted);
+  --color-care-muted-foreground: var(--care-muted-foreground);
+  --color-care-destructive: var(--care-destructive);
+  --color-care-destructive-foreground: var(--care-destructive-foreground);
+  --color-care-border: var(--care-border);
+  --color-care-input: var(--care-input);
+  --color-care-ring: var(--care-ring);
+  --radius-care-small: var(--care-radius-small);
+  --radius-care-medium: var(--care-radius-medium);
+  --radius-care-large: var(--care-radius-large);
+  --font-care-sans: var(--care-font-sans);
+  --font-care-mono: var(--care-font-mono);
+}
+
+/* Semantic token fallback layer (light mode) */
+#semantic-token-fallback {
+  --background: var(--care-background);
+  --foreground: var(--care-foreground);
+  --card: var(--care-card);
+  --card-foreground: var(--care-card-foreground);
+  --popover: var(--care-popover);
+  --popover-foreground: var(--care-popover-foreground);
+  --primary: var(--care-primary);
+  --primary-foreground: var(--care-primary-foreground);
+  --muted: var(--care-muted);
+  --muted-foreground: var(--care-muted-foreground);
+  --destructive: var(--care-destructive);
+  --destructive-foreground: var(--care-destructive-foreground);
+  --border: var(--care-border);
+  --input: var(--care-input);
+  --ring: var(--care-ring);
+  --radius: var(--care-radius-medium);
+}
+
+html {
+  font-family: var(--care-font-sans);
+  background: var(--care-background);
+  color: var(--care-foreground);
+}
+
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.1/dist/index.global.js"></script>
+    <script src="https://unpkg.com/lucide@1.8.0/dist/umd/lucide.min.js"></script>
+    <style type="text/tailwindcss">
+  @theme inline {
+    --color-care-primary-50: var(--care-primary-50);
+    --color-care-primary-100: var(--care-primary-100);
+    --color-care-primary-200: var(--care-primary-200);
+    --color-care-primary-300: var(--care-primary-300);
+    --color-care-primary-400: var(--care-primary-400);
+    --color-care-primary-500: var(--care-primary-500);
+    --color-care-primary-600: var(--care-primary-600);
+    --color-care-primary-700: var(--care-primary-700);
+    --color-care-primary-800: var(--care-primary-800);
+    --color-care-primary-900: var(--care-primary-900);
+    --color-care-neutral-0: var(--care-neutral-0);
+    --color-care-neutral-50: var(--care-neutral-50);
+    --color-care-neutral-100: var(--care-neutral-100);
+    --color-care-neutral-200: var(--care-neutral-200);
+    --color-care-neutral-300: var(--care-neutral-300);
+    --color-care-neutral-400: var(--care-neutral-400);
+    --color-care-neutral-500: var(--care-neutral-500);
+    --color-care-neutral-600: var(--care-neutral-600);
+    --color-care-neutral-700: var(--care-neutral-700);
+    --color-care-neutral-800: var(--care-neutral-800);
+    --color-care-neutral-900: var(--care-neutral-900);
+    --color-care-background: var(--care-background);
+    --color-care-foreground: var(--care-foreground);
+    --color-care-card: var(--care-card);
+    --color-care-card-foreground: var(--care-card-foreground);
+    --color-care-popover: var(--care-popover);
+    --color-care-popover-foreground: var(--care-popover-foreground);
+    --color-care-primary: var(--care-primary);
+    --color-care-primary-foreground: var(--care-primary-foreground);
+    --color-care-muted: var(--care-muted);
+    --color-care-muted-foreground: var(--care-muted-foreground);
+    --color-care-destructive: var(--care-destructive);
+    --color-care-destructive-foreground: var(--care-destructive-foreground);
+    --color-care-border: var(--care-border);
+    --color-care-input: var(--care-input);
+    --color-care-ring: var(--care-ring);
+    --color-background: var(--care-background);
+    --color-foreground: var(--care-foreground);
+    --color-card: var(--care-card);
+    --color-card-foreground: var(--care-card-foreground);
+    --color-popover: var(--care-popover);
+    --color-popover-foreground: var(--care-popover-foreground);
+    --color-primary: var(--care-primary);
+    --color-primary-foreground: var(--care-primary-foreground);
+    --color-muted: var(--care-muted);
+    --color-muted-foreground: var(--care-muted-foreground);
+    --color-destructive: var(--care-destructive);
+    --color-destructive-foreground: var(--care-destructive-foreground);
+    --color-border: var(--care-border);
+    --color-input: var(--care-input);
+    --color-ring: var(--care-ring);
+    --radius-care-small: var(--care-radius-small);
+    --radius-care-medium: var(--care-radius-medium);
+    --radius-care-large: var(--care-radius-large);
+    --radius-sm: var(--care-radius-small);
+    --radius-md: var(--care-radius-medium);
+    --radius-lg: var(--care-radius-large);
+  }
+  @layer base {
+    body { background: var(--care-background); color: var(--care-foreground); }
+    td, th { @apply break-words; word-break: break-all; word-break: auto-phrase; }
+    th { @apply whitespace-nowrap; }
+  }
+    </style>
+    <style id="semantic-token-fallback">
+      .bg-care-primary-50 { background-color: var(--care-primary-50); }
+      .text-care-primary-50 { color: var(--care-primary-50); }
+      .border-care-primary-50 { border-color: var(--care-primary-50); }
+      .ring-care-primary-50 { --tw-ring-color: var(--care-primary-50); }
+      .bg-care-primary-100 { background-color: var(--care-primary-100); }
+      .text-care-primary-100 { color: var(--care-primary-100); }
+      .border-care-primary-100 { border-color: var(--care-primary-100); }
+      .ring-care-primary-100 { --tw-ring-color: var(--care-primary-100); }
+      .bg-care-primary-200 { background-color: var(--care-primary-200); }
+      .text-care-primary-200 { color: var(--care-primary-200); }
+      .border-care-primary-200 { border-color: var(--care-primary-200); }
+      .ring-care-primary-200 { --tw-ring-color: var(--care-primary-200); }
+      .bg-care-primary-300 { background-color: var(--care-primary-300); }
+      .text-care-primary-300 { color: var(--care-primary-300); }
+      .border-care-primary-300 { border-color: var(--care-primary-300); }
+      .ring-care-primary-300 { --tw-ring-color: var(--care-primary-300); }
+      .bg-care-primary-400 { background-color: var(--care-primary-400); }
+      .text-care-primary-400 { color: var(--care-primary-400); }
+      .border-care-primary-400 { border-color: var(--care-primary-400); }
+      .ring-care-primary-400 { --tw-ring-color: var(--care-primary-400); }
+      .bg-care-primary-500 { background-color: var(--care-primary-500); }
+      .text-care-primary-500 { color: var(--care-primary-500); }
+      .border-care-primary-500 { border-color: var(--care-primary-500); }
+      .ring-care-primary-500 { --tw-ring-color: var(--care-primary-500); }
+      .bg-care-primary-600 { background-color: var(--care-primary-600); }
+      .text-care-primary-600 { color: var(--care-primary-600); }
+      .border-care-primary-600 { border-color: var(--care-primary-600); }
+      .ring-care-primary-600 { --tw-ring-color: var(--care-primary-600); }
+      .bg-care-primary-700 { background-color: var(--care-primary-700); }
+      .text-care-primary-700 { color: var(--care-primary-700); }
+      .border-care-primary-700 { border-color: var(--care-primary-700); }
+      .ring-care-primary-700 { --tw-ring-color: var(--care-primary-700); }
+      .bg-care-primary-800 { background-color: var(--care-primary-800); }
+      .text-care-primary-800 { color: var(--care-primary-800); }
+      .border-care-primary-800 { border-color: var(--care-primary-800); }
+      .ring-care-primary-800 { --tw-ring-color: var(--care-primary-800); }
+      .bg-care-primary-900 { background-color: var(--care-primary-900); }
+      .text-care-primary-900 { color: var(--care-primary-900); }
+      .border-care-primary-900 { border-color: var(--care-primary-900); }
+      .ring-care-primary-900 { --tw-ring-color: var(--care-primary-900); }
+      .bg-care-neutral-0 { background-color: var(--care-neutral-0); }
+      .text-care-neutral-0 { color: var(--care-neutral-0); }
+      .border-care-neutral-0 { border-color: var(--care-neutral-0); }
+      .ring-care-neutral-0 { --tw-ring-color: var(--care-neutral-0); }
+      .bg-care-neutral-50 { background-color: var(--care-neutral-50); }
+      .text-care-neutral-50 { color: var(--care-neutral-50); }
+      .border-care-neutral-50 { border-color: var(--care-neutral-50); }
+      .ring-care-neutral-50 { --tw-ring-color: var(--care-neutral-50); }
+      .bg-care-neutral-100 { background-color: var(--care-neutral-100); }
+      .text-care-neutral-100 { color: var(--care-neutral-100); }
+      .border-care-neutral-100 { border-color: var(--care-neutral-100); }
+      .ring-care-neutral-100 { --tw-ring-color: var(--care-neutral-100); }
+      .bg-care-neutral-200 { background-color: var(--care-neutral-200); }
+      .text-care-neutral-200 { color: var(--care-neutral-200); }
+      .border-care-neutral-200 { border-color: var(--care-neutral-200); }
+      .ring-care-neutral-200 { --tw-ring-color: var(--care-neutral-200); }
+      .bg-care-neutral-300 { background-color: var(--care-neutral-300); }
+      .text-care-neutral-300 { color: var(--care-neutral-300); }
+      .border-care-neutral-300 { border-color: var(--care-neutral-300); }
+      .ring-care-neutral-300 { --tw-ring-color: var(--care-neutral-300); }
+      .bg-care-neutral-400 { background-color: var(--care-neutral-400); }
+      .text-care-neutral-400 { color: var(--care-neutral-400); }
+      .border-care-neutral-400 { border-color: var(--care-neutral-400); }
+      .ring-care-neutral-400 { --tw-ring-color: var(--care-neutral-400); }
+      .bg-care-neutral-500 { background-color: var(--care-neutral-500); }
+      .text-care-neutral-500 { color: var(--care-neutral-500); }
+      .border-care-neutral-500 { border-color: var(--care-neutral-500); }
+      .ring-care-neutral-500 { --tw-ring-color: var(--care-neutral-500); }
+      .bg-care-neutral-600 { background-color: var(--care-neutral-600); }
+      .text-care-neutral-600 { color: var(--care-neutral-600); }
+      .border-care-neutral-600 { border-color: var(--care-neutral-600); }
+      .ring-care-neutral-600 { --tw-ring-color: var(--care-neutral-600); }
+      .bg-care-neutral-700 { background-color: var(--care-neutral-700); }
+      .text-care-neutral-700 { color: var(--care-neutral-700); }
+      .border-care-neutral-700 { border-color: var(--care-neutral-700); }
+      .ring-care-neutral-700 { --tw-ring-color: var(--care-neutral-700); }
+      .bg-care-neutral-800 { background-color: var(--care-neutral-800); }
+      .text-care-neutral-800 { color: var(--care-neutral-800); }
+      .border-care-neutral-800 { border-color: var(--care-neutral-800); }
+      .ring-care-neutral-800 { --tw-ring-color: var(--care-neutral-800); }
+      .bg-care-neutral-900 { background-color: var(--care-neutral-900); }
+      .text-care-neutral-900 { color: var(--care-neutral-900); }
+      .border-care-neutral-900 { border-color: var(--care-neutral-900); }
+      .ring-care-neutral-900 { --tw-ring-color: var(--care-neutral-900); }
+      .bg-care-background { background-color: var(--care-background); }
+      .text-care-background { color: var(--care-background); }
+      .border-care-background { border-color: var(--care-background); }
+      .ring-care-background { --tw-ring-color: var(--care-background); }
+      .bg-care-foreground { background-color: var(--care-foreground); }
+      .text-care-foreground { color: var(--care-foreground); }
+      .border-care-foreground { border-color: var(--care-foreground); }
+      .ring-care-foreground { --tw-ring-color: var(--care-foreground); }
+      .bg-care-card { background-color: var(--care-card); }
+      .text-care-card { color: var(--care-card); }
+      .border-care-card { border-color: var(--care-card); }
+      .ring-care-card { --tw-ring-color: var(--care-card); }
+      .bg-care-card-foreground { background-color: var(--care-card-foreground); }
+      .text-care-card-foreground { color: var(--care-card-foreground); }
+      .border-care-card-foreground { border-color: var(--care-card-foreground); }
+      .ring-care-card-foreground { --tw-ring-color: var(--care-card-foreground); }
+      .bg-care-popover { background-color: var(--care-popover); }
+      .text-care-popover { color: var(--care-popover); }
+      .border-care-popover { border-color: var(--care-popover); }
+      .ring-care-popover { --tw-ring-color: var(--care-popover); }
+      .bg-care-popover-foreground { background-color: var(--care-popover-foreground); }
+      .text-care-popover-foreground { color: var(--care-popover-foreground); }
+      .border-care-popover-foreground { border-color: var(--care-popover-foreground); }
+      .ring-care-popover-foreground { --tw-ring-color: var(--care-popover-foreground); }
+      .bg-care-primary { background-color: var(--care-primary); }
+      .text-care-primary { color: var(--care-primary); }
+      .border-care-primary { border-color: var(--care-primary); }
+      .ring-care-primary { --tw-ring-color: var(--care-primary); }
+      .bg-care-primary-foreground { background-color: var(--care-primary-foreground); }
+      .text-care-primary-foreground { color: var(--care-primary-foreground); }
+      .border-care-primary-foreground { border-color: var(--care-primary-foreground); }
+      .ring-care-primary-foreground { --tw-ring-color: var(--care-primary-foreground); }
+      .bg-care-muted { background-color: var(--care-muted); }
+      .text-care-muted { color: var(--care-muted); }
+      .border-care-muted { border-color: var(--care-muted); }
+      .ring-care-muted { --tw-ring-color: var(--care-muted); }
+      .bg-care-muted-foreground { background-color: var(--care-muted-foreground); }
+      .text-care-muted-foreground { color: var(--care-muted-foreground); }
+      .border-care-muted-foreground { border-color: var(--care-muted-foreground); }
+      .ring-care-muted-foreground { --tw-ring-color: var(--care-muted-foreground); }
+      .bg-care-destructive { background-color: var(--care-destructive); }
+      .text-care-destructive { color: var(--care-destructive); }
+      .border-care-destructive { border-color: var(--care-destructive); }
+      .ring-care-destructive { --tw-ring-color: var(--care-destructive); }
+      .bg-care-destructive-foreground { background-color: var(--care-destructive-foreground); }
+      .text-care-destructive-foreground { color: var(--care-destructive-foreground); }
+      .border-care-destructive-foreground { border-color: var(--care-destructive-foreground); }
+      .ring-care-destructive-foreground { --tw-ring-color: var(--care-destructive-foreground); }
+      .bg-care-border { background-color: var(--care-border); }
+      .text-care-border { color: var(--care-border); }
+      .border-care-border { border-color: var(--care-border); }
+      .ring-care-border { --tw-ring-color: var(--care-border); }
+      .bg-care-input { background-color: var(--care-input); }
+      .text-care-input { color: var(--care-input); }
+      .border-care-input { border-color: var(--care-input); }
+      .ring-care-input { --tw-ring-color: var(--care-input); }
+      .bg-care-ring { background-color: var(--care-ring); }
+      .text-care-ring { color: var(--care-ring); }
+      .border-care-ring { border-color: var(--care-ring); }
+      .ring-care-ring { --tw-ring-color: var(--care-ring); }
+      .bg-background { background-color: var(--care-background); }
+      .text-background { color: var(--care-background); }
+      .border-background { border-color: var(--care-background); }
+      .ring-background { --tw-ring-color: var(--care-background); }
+      .bg-foreground { background-color: var(--care-foreground); }
+      .text-foreground { color: var(--care-foreground); }
+      .border-foreground { border-color: var(--care-foreground); }
+      .ring-foreground { --tw-ring-color: var(--care-foreground); }
+      .bg-card { background-color: var(--care-card); }
+      .text-card { color: var(--care-card); }
+      .border-card { border-color: var(--care-card); }
+      .ring-card { --tw-ring-color: var(--care-card); }
+      .bg-card-foreground { background-color: var(--care-card-foreground); }
+      .text-card-foreground { color: var(--care-card-foreground); }
+      .border-card-foreground { border-color: var(--care-card-foreground); }
+      .ring-card-foreground { --tw-ring-color: var(--care-card-foreground); }
+      .bg-popover { background-color: var(--care-popover); }
+      .text-popover { color: var(--care-popover); }
+      .border-popover { border-color: var(--care-popover); }
+      .ring-popover { --tw-ring-color: var(--care-popover); }
+      .bg-popover-foreground { background-color: var(--care-popover-foreground); }
+      .text-popover-foreground { color: var(--care-popover-foreground); }
+      .border-popover-foreground { border-color: var(--care-popover-foreground); }
+      .ring-popover-foreground { --tw-ring-color: var(--care-popover-foreground); }
+      .bg-primary { background-color: var(--care-primary); }
+      .text-primary { color: var(--care-primary); }
+      .border-primary { border-color: var(--care-primary); }
+      .ring-primary { --tw-ring-color: var(--care-primary); }
+      .bg-primary-foreground { background-color: var(--care-primary-foreground); }
+      .text-primary-foreground { color: var(--care-primary-foreground); }
+      .border-primary-foreground { border-color: var(--care-primary-foreground); }
+      .ring-primary-foreground { --tw-ring-color: var(--care-primary-foreground); }
+      .bg-muted { background-color: var(--care-muted); }
+      .text-muted { color: var(--care-muted); }
+      .border-muted { border-color: var(--care-muted); }
+      .ring-muted { --tw-ring-color: var(--care-muted); }
+      .bg-muted-foreground { background-color: var(--care-muted-foreground); }
+      .text-muted-foreground { color: var(--care-muted-foreground); }
+      .border-muted-foreground { border-color: var(--care-muted-foreground); }
+      .ring-muted-foreground { --tw-ring-color: var(--care-muted-foreground); }
+      .bg-destructive { background-color: var(--care-destructive); }
+      .text-destructive { color: var(--care-destructive); }
+      .border-destructive { border-color: var(--care-destructive); }
+      .ring-destructive { --tw-ring-color: var(--care-destructive); }
+      .bg-destructive-foreground { background-color: var(--care-destructive-foreground); }
+      .text-destructive-foreground { color: var(--care-destructive-foreground); }
+      .border-destructive-foreground { border-color: var(--care-destructive-foreground); }
+      .ring-destructive-foreground { --tw-ring-color: var(--care-destructive-foreground); }
+      .bg-border { background-color: var(--care-border); }
+      .text-border { color: var(--care-border); }
+      .border-border { border-color: var(--care-border); }
+      .ring-border { --tw-ring-color: var(--care-border); }
+      .bg-input { background-color: var(--care-input); }
+      .text-input { color: var(--care-input); }
+      .border-input { border-color: var(--care-input); }
+      .ring-input { --tw-ring-color: var(--care-input); }
+      .bg-ring { background-color: var(--care-ring); }
+      .text-ring { color: var(--care-ring); }
+      .border-ring { border-color: var(--care-ring); }
+      .ring-ring { --tw-ring-color: var(--care-ring); }
+    </style>
+    <style>
+      .no-scrollbar::-webkit-scrollbar { display: none; }
+      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+      [data-icon] {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        -webkit-mask-size: contain;
+        mask-size: contain;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        mask-position: center;
+        background-color: currentColor;
+      }
+    </style>
+</head>
+<body class="min-h-screen font-sans antialiased">
+    <main>
+      <div class="min-h-screen bg-[var(--care-background)] text-[var(--care-foreground)]">
+        <!-- WeChat-style navigation bar -->
+        <header class="sticky top-0 z-30 bg-[var(--care-primary-600)] text-white px-4 pt-12 pb-3">
+          <div class="flex items-center justify-between h-11">
+            <div class="w-12"></div>
+            <h1 class="text-lg font-semibold text-center">我的</h1>
+            <div class="w-12 flex justify-end gap-1">
+              <span class="w-5 h-5 rounded-full border border-white/60"></span>
+              <span class="w-5 h-5 rounded-full border border-white/60"></span>
+            </div>
+          </div>
+        </header>
+
+        <!-- Main content area -->
+        <section class="px-4 py-4 pb-24">
+          <!-- Profile header card -->
+          <div id="profile-header" class="bg-white rounded-[var(--care-radius-large)] p-5 shadow-[var(--care-shadow-1)]">
+            <div class="flex items-center gap-4">
+              <div id="profile-avatar" class="w-18 h-18 rounded-full bg-[var(--care-primary-100)] text-[var(--care-primary-600)] flex items-center justify-center flex-shrink-0">
+                <i data-lucide="user" class="w-10 h-10"></i>
+              </div>
+              <div class="flex-1 min-w-0">
+                <h2 id="profile-name" class="text-lg font-semibold text-[var(--care-foreground)] truncate">张爷爷</h2>
+                <p id="profile-phone" class="text-sm text-[var(--care-muted-foreground)] mt-1 flex items-center gap-1">
+                  <i data-lucide="phone" class="w-3.5 h-3.5"></i>
+                  <span>138 **** 5678</span>
+                </p>
+                <p id="profile-address" class="text-sm text-[var(--care-muted-foreground)] mt-1 flex items-center gap-1 truncate">
+                  <i data-lucide="map-pin" class="w-3.5 h-3.5 flex-shrink-0"></i>
+                  <span>阳光社区 5 号楼 2 单元 302</span>
+                </p>
+              </div>
+              <i data-lucide="chevron-right" class="w-5 h-5 text-[var(--care-muted-foreground)] flex-shrink-0"></i>
+            </div>
+          </div>
+
+          <!-- Family members -->
+          <div id="profile-family" class="mt-4 bg-white rounded-[var(--care-radius-large)] p-4 shadow-[var(--care-shadow-1)]">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <i data-lucide="users" class="w-5 h-5 text-[var(--care-primary-600)]"></i>
+                <span class="text-base font-medium text-[var(--care-foreground)]">我的家属</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <div class="flex -space-x-2">
+                  <div class="w-8 h-8 rounded-full bg-[var(--care-primary-200)] text-[var(--care-primary-700)] flex items-center justify-center border-2 border-white">
+                    <i data-lucide="user" class="w-4 h-4"></i>
+                  </div>
+                  <div class="w-8 h-8 rounded-full bg-[var(--care-primary-300)] text-[var(--care-primary-800)] flex items-center justify-center border-2 border-white">
+                    <i data-lucide="user" class="w-4 h-4"></i>
+                  </div>
+                  <div class="w-8 h-8 rounded-full bg-[var(--care-primary-400)] text-white flex items-center justify-center border-2 border-white">
+                    <i data-lucide="user" class="w-4 h-4"></i>
+                  </div>
+                </div>
+                <i data-lucide="chevron-right" class="w-5 h-5 text-[var(--care-muted-foreground)]"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Settings list -->
+          <div id="profile-settings" class="mt-4 bg-white rounded-[var(--care-radius-large)] shadow-[var(--care-shadow-1)] overflow-hidden">
+            <button id="setting-address" class="w-full flex items-center justify-between px-4 py-3.5 border-b border-[var(--care-border)] hover:bg-[var(--care-neutral-50)] transition-colors" data-target="page-address">
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg bg-[var(--care-primary-50)] text-[var(--care-primary-600)] flex items-center justify-center">
+                  <i data-lucide="map-pin" class="w-4.5 h-4.5"></i>
+                </div>
+                <span class="text-[15px] text-[var(--care-foreground)]">我的地址</span>
+              </div>
+              <i data-lucide="chevron-right" class="w-5 h-5 text-[var(--care-muted-foreground)]"></i>
+            </button>
+            <button id="setting-emergency" class="w-full flex items-center justify-between px-4 py-3.5 border-b border-[var(--care-border)] hover:bg-[var(--care-neutral-50)] transition-colors" data-target="page-emergency">
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg bg-[var(--care-primary-50)] text-[var(--care-primary-600)] flex items-center justify-center">
+                  <i data-lucide="phone" class="w-4.5 h-4.5"></i>
+                </div>
+                <span class="text-[15px] text-[var(--care-foreground)]">紧急联系人</span>
+              </div>
+              <i data-lucide="chevron-right" class="w-5 h-5 text-[var(--care-muted-foreground)]"></i>
+            </button>
+            <button id="setting-notifications" class="w-full flex items-center justify-between px-4 py-3.5 border-b border-[var(--care-border)] hover:bg-[var(--care-neutral-50)] transition-colors" data-target="page-notifications">
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg bg-[var(--care-primary-50)] text-[var(--care-primary-600)] flex items-center justify-center">
+                  <i data-lucide="bell" class="w-4.5 h-4.5"></i>
+                </div>
+                <span class="text-[15px] text-[var(--care-foreground)]">消息通知</span>
+              </div>
+              <i data-lucide="chevron-right" class="w-5 h-5 text-[var(--care-muted-foreground)]"></i>
+            </button>
+            <button id="setting-help" class="w-full flex items-center justify-between px-4 py-3.5 border-b border-[var(--care-border)] hover:bg-[var(--care-neutral-50)] transition-colors" data-target="page-help">
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg bg-[var(--care-primary-50)] text-[var(--care-primary-600)] flex items-center justify-center">
+                  <i data-lucide="help-circle" class="w-4.5 h-4.5"></i>
+                </div>
+                <span class="text-[15px] text-[var(--care-foreground)]">帮助中心</span>
+              </div>
+              <i data-lucide="chevron-right" class="w-5 h-5 text-[var(--care-muted-foreground)]"></i>
+            </button>
+            <button id="setting-feedback" class="w-full flex items-center justify-between px-4 py-3.5 border-b border-[var(--care-border)] hover:bg-[var(--care-neutral-50)] transition-colors" data-target="page-feedback">
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg bg-[var(--care-primary-50)] text-[var(--care-primary-600)] flex items-center justify-center">
+                  <i data-lucide="message-square" class="w-4.5 h-4.5"></i>
+                </div>
+                <span class="text-[15px] text-[var(--care-foreground)]">意见反馈</span>
+              </div>
+              <i data-lucide="chevron-right" class="w-5 h-5 text-[var(--care-muted-foreground)]"></i>
+            </button>
+            <button id="setting-settings" class="w-full flex items-center justify-between px-4 py-3.5 hover:bg-[var(--care-neutral-50)] transition-colors" data-target="page-settings">
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg bg-[var(--care-primary-50)] text-[var(--care-primary-600)] flex items-center justify-center">
+                  <i data-lucide="settings" class="w-4.5 h-4.5"></i>
+                </div>
+                <span class="text-[15px] text-[var(--care-foreground)]">设置</span>
+              </div>
+              <i data-lucide="chevron-right" class="w-5 h-5 text-[var(--care-muted-foreground)]"></i>
+            </button>
+          </div>
+
+          <!-- App version -->
+          <p id="app-version" class="mt-8 text-center text-xs text-[var(--care-muted-foreground)]">版本号 v1.2.0</p>
+        </section>
+
+        <!-- Global bottom tab navigation -->
+        <nav data-mobile-nav="global" class="fixed bottom-0 left-0 right-0 bg-white border-t border-[var(--care-border)] safe-area-pb"><div class="w-full max-w-md mx-auto grid grid-cols-5 h-14"><button data-nav-key="home" data-dom-id="nav-home" data-target-page="page-index" class="min-w-0 flex flex-col items-center justify-center gap-0.5 px-1 h-full text-[var(--care-muted-foreground)]"><i data-lucide="home" class="w-5 h-5 shrink-0"></i><span class="text-[11px] leading-none whitespace-nowrap max-w-full truncate">首页</span></button><button data-nav-key="services" data-dom-id="nav-services" data-target-page="page-services" class="min-w-0 flex flex-col items-center justify-center gap-0.5 px-1 h-full text-[var(--care-muted-foreground)]"><i data-lucide="clipboard-list" class="w-5 h-5 shrink-0"></i><span class="text-[11px] leading-none whitespace-nowrap max-w-full truncate">服务</span></button><button data-nav-key="orders" data-dom-id="nav-orders" data-target-page="page-orders" class="min-w-0 flex flex-col items-center justify-center gap-0.5 px-1 h-full text-[var(--care-muted-foreground)]"><i data-lucide="file-text" class="w-5 h-5 shrink-0"></i><span class="text-[11px] leading-none whitespace-nowrap max-w-full truncate">订单</span></button><button data-nav-key="health" data-dom-id="nav-health" data-target-page="page-health" class="min-w-0 flex flex-col items-center justify-center gap-0.5 px-1 h-full text-[var(--care-muted-foreground)]"><i data-lucide="heart-pulse" class="w-5 h-5 shrink-0"></i><span class="text-[11px] leading-none whitespace-nowrap max-w-full truncate">健康</span></button><button data-nav-key="profile" data-dom-id="nav-profile" data-target-page="page-profile" class="min-w-0 flex flex-col items-center justify-center gap-0.5 px-1 h-full text-[var(--care-primary)]"><i data-lucide="user" class="w-5 h-5 shrink-0"></i><span class="text-[11px] leading-none whitespace-nowrap max-w-full truncate">我的</span></button></div></nav>
+      </div>
+    </main>
+    <script>lucide.createIcons();</script>
+</body>
+</html>

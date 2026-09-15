@@ -1,0 +1,82 @@
+<view class="page">
+  <!-- 自定义导航栏 -->
+  <navigation-bar title="订单详情" background="#ffffff" color="#1c1917" back="{{true}}" />
+
+  <!-- 订单状态区域 -->
+  <view class="status-bar status-bar--{{orderDetail.status}}">
+    <text class="status-bar__icon">{{orderDetail.statusIcon}}</text>
+    <text class="status-bar__text">{{orderDetail.statusLabel}}</text>
+    <text class="status-bar__desc" wx:if="{{orderDetail.statusDesc}}">{{orderDetail.statusDesc}}</text>
+  </view>
+
+  <!-- 服务信息卡片 -->
+  <view class="section">
+    <view class="section__title">服务信息</view>
+    <view class="info-row">
+      <text class="info-row__label">服务名称</text>
+      <text class="info-row__value">{{orderDetail.serviceName}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-row__label">服务商</text>
+      <text class="info-row__value">{{orderDetail.provider}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-row__label">服务人员</text>
+      <text class="info-row__value">{{orderDetail.staffName}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-row__label">预约时间</text>
+      <text class="info-row__value">{{orderDetail.appointmentTime}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-row__label">服务地址</text>
+      <text class="info-row__value">{{orderDetail.address}}</text>
+    </view>
+  </view>
+
+  <!-- 金额明细卡片 -->
+  <view class="section">
+    <view class="section__title">金额明细</view>
+    <view class="info-row">
+      <text class="info-row__label">服务费用</text>
+      <text class="info-row__value">¥{{orderDetail.serviceFee}}</text>
+    </view>
+    <view class="info-row" wx:if="{{orderDetail.discount}}">
+      <text class="info-row__label">优惠减免</text>
+      <text class="info-row__value info-row__value--discount">-¥{{orderDetail.discount}}</text>
+    </view>
+    <view class="info-row info-row--total">
+      <text class="info-row__label">实付金额</text>
+      <text class="info-row__value info-row__value--total">¥{{orderDetail.totalAmount}}</text>
+    </view>
+  </view>
+
+  <!-- 订单编号 -->
+  <view class="section">
+    <view class="section__title">订单信息</view>
+    <view class="info-row">
+      <text class="info-row__label">订单编号</text>
+      <text class="info-row__value info-row__value--mono">{{orderDetail.orderNo}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-row__label">下单时间</text>
+      <text class="info-row__value">{{orderDetail.createTime}}</text>
+    </view>
+  </view>
+
+  <!-- 底部操作按钮 -->
+  <view class="bottom-bar">
+    <block wx:if="{{orderDetail.status === 'pending'}}">
+      <button class="btn btn--outline" bindtap="cancelOrder">取消订单</button>
+    </block>
+    <block wx:if="{{orderDetail.status === 'ongoing'}}">
+      <button class="btn btn--primary" bindtap="confirmDone">确认完成</button>
+    </block>
+    <block wx:if="{{orderDetail.status === 'done'}}">
+      <button class="btn btn--primary" bindtap="goReview">去评价</button>
+    </block>
+    <block wx:if="{{orderDetail.status === 'cancelled'}}">
+      <button class="btn btn--ghost" disabled>已取消</button>
+    </block>
+  </view>
+</view>

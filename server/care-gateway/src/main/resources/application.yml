@@ -1,0 +1,80 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: care-gateway
+  cloud:
+    nacos:
+      discovery:
+        server-addr: localhost:8848
+    gateway:
+      # 全局跨域配置
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: "*"
+            allowedMethods: "*"
+            allowedHeaders: "*"
+            allowCredentials: false
+      # 路由配置（通过 Nacos 服务发现，使用 lb://服务名 负载均衡）
+      routes:
+        # 用户服务
+        - id: care-user-service
+          uri: lb://care-user-service
+          predicates:
+            - Path=/api/user/**
+          filters:
+            - StripPrefix=1
+
+        # 服务商服务
+        - id: care-provider-service
+          uri: lb://care-provider-service
+          predicates:
+            - Path=/api/provider/**
+          filters:
+            - StripPrefix=1
+
+        # 服务产品服务
+        - id: care-service-product-service
+          uri: lb://care-service-product-service
+          predicates:
+            - Path=/api/service/**
+          filters:
+            - StripPrefix=1
+
+        # 订单服务
+        - id: care-order-service
+          uri: lb://care-order-service
+          predicates:
+            - Path=/api/order/**
+          filters:
+            - StripPrefix=1
+
+        # 健康服务
+        - id: care-health-service
+          uri: lb://care-health-service
+          predicates:
+            - Path=/api/health/**
+          filters:
+            - StripPrefix=1
+
+        # 评价服务
+        - id: care-evaluation-service
+          uri: lb://care-evaluation-service
+          predicates:
+            - Path=/api/evaluation/**
+          filters:
+            - StripPrefix=1
+
+        # 通知服务
+        - id: care-notice-service
+          uri: lb://care-notice-service
+          predicates:
+            - Path=/api/notice/**
+          filters:
+            - StripPrefix=1
+  redis:
+    host: localhost
+    port: 6379
+    database: 0

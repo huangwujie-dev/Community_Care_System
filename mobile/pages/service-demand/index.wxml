@@ -1,0 +1,89 @@
+<!-- 发布服务需求页 -->
+<view class="page">
+  <!-- 自定义导航栏 -->
+  <navigation-bar title="发布服务需求" background="#ffffff" color="#1c1917" showBack="{{true}}" />
+
+  <scroll-view class="demand-body" scroll-y enable-flex show-scrollbar="{{false}}">
+    <!-- 服务分类 -->
+    <view class="form-item">
+      <text class="form-label">服务分类</text>
+      <picker
+        mode="selector"
+        range="{{categoryNames}}"
+        value="{{categoryIndex}}"
+        bindchange="onCategoryChange"
+      >
+        <view class="form-value {{categoryNames.length > 0 ? '' : 'form-placeholder'}}">
+          {{categoryNames.length > 0 ? categoryNames[categoryIndex] : '请选择服务分类'}}
+        </view>
+      </picker>
+    </view>
+
+    <!-- 服务描述 -->
+    <view class="form-item">
+      <text class="form-label">服务描述</text>
+      <textarea
+        class="form-textarea form-textarea--desc"
+        value="{{form.description}}"
+        placeholder="请描述您的具体需求，例如上门做饭、陪同就医等"
+        placeholder-class="form-placeholder"
+        maxlength="300"
+        bindinput="onDescInput"
+      />
+    </view>
+
+    <!-- 预约日期 -->
+    <view class="form-item">
+      <text class="form-label">预约日期</text>
+      <picker mode="date" value="{{form.appointmentDate}}" start="{{today}}" bindchange="onDateChange">
+        <view class="form-value {{form.appointmentDate ? '' : 'form-placeholder'}}">
+          {{form.appointmentDate || '请选择日期'}}
+        </view>
+      </picker>
+    </view>
+
+    <!-- 预约时间 -->
+    <view class="form-item">
+      <text class="form-label">预约时间</text>
+      <picker mode="time" value="{{form.appointmentTime}}" bindchange="onTimeChange">
+        <view class="form-value {{form.appointmentTime ? '' : 'form-placeholder'}}">
+          {{form.appointmentTime || '请选择时间'}}
+        </view>
+      </picker>
+    </view>
+
+    <!-- 地址 -->
+    <view class="form-item">
+      <text class="form-label">服务地址</text>
+      <input
+        class="form-input"
+        value="{{form.address}}"
+        placeholder="请输入详细服务地址"
+        placeholder-class="form-placeholder"
+        bindinput="onAddressInput"
+      />
+    </view>
+
+    <!-- 备注 -->
+    <view class="form-item">
+      <text class="form-label">备注</text>
+      <textarea
+        class="form-textarea"
+        value="{{form.remark}}"
+        placeholder="如有特殊需求请备注（选填）"
+        placeholder-class="form-placeholder"
+        maxlength="200"
+        bindinput="onRemarkInput"
+      />
+    </view>
+
+    <view class="bottom-placeholder"></view>
+  </scroll-view>
+
+  <!-- 底部提交按钮 -->
+  <view class="bottom-bar">
+    <view class="btn-submit" bindtap="onSubmit">
+      <text>提交需求</text>
+    </view>
+  </view>
+</view>
