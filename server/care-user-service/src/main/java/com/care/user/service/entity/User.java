@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -27,8 +28,9 @@ public class User extends BaseEntity implements java.io.Serializable {
     @TableField(value = "phone")
     private String phone;
 
-    /** 登录密码 */
+    /** 登录密码（只写不读：接口返回时不序列化，避免密码外泄） */
     @TableField(value = "password_hash")
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String passwordHash;
 
     /** 真实姓名 */
@@ -54,5 +56,9 @@ public class User extends BaseEntity implements java.io.Serializable {
     /** 所属社区ID */
     @TableField(value = "community_id")
     private Integer communityId;
+
+    /** 关联服务商ID（角色3服务商管理员时） */
+    @TableField(value = "provider_id")
+    private Long providerId;
 
 }

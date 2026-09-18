@@ -3,9 +3,9 @@
     <div class="schedule-header">
       <h3 class="section-title">本周排班</h3>
       <el-radio-group v-model="weekRange" size="small">
-        <el-radio-button label="last">上周</el-radio-button>
-        <el-radio-button label="current">本周</el-radio-button>
-        <el-radio-button label="next">下周</el-radio-button>
+        <el-radio-button value="last">上周</el-radio-button>
+        <el-radio-button value="current">本周</el-radio-button>
+        <el-radio-button value="next">下周</el-radio-button>
       </el-radio-group>
     </div>
 

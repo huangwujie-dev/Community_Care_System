@@ -7,6 +7,7 @@ import com.care.user.service.dto.LoginRequest;
 import com.care.user.service.dto.LoginResponse;
 import com.care.user.service.dto.MobileLoginRequest;
 import com.care.user.service.dto.RegisterRequest;
+import com.care.user.service.dto.SetPasswordRequest;
 import com.care.user.service.entity.User;
 import com.care.user.service.mapper.UserMapper;
 import lombok.extern.slf4j.Slf4j;
@@ -92,6 +93,7 @@ public class UserService extends ServiceImpl<UserMapper, User> {
         resp.setRole(role);
         resp.setRoleName(role == 9 ? "平台管理员" : "服务商管理员");
         resp.setOrgName(role == 3 ? user.getRealName() : null);
+        resp.setProviderId(user.getProviderId());
         resp.setToken(token);
 
         return resp;
@@ -159,13 +161,120 @@ public class UserService extends ServiceImpl<UserMapper, User> {
         user.setIdCard(request.getIdCard());
         user.setRole(role);
         user.setStatus(1); // 正常
-        user.setPasswordHash(""); // 小程序端不设密码，用验证码登录
+        // 密码可选：设置后即可用「密码登录」，未设置则只能用验证码登录
+        if (request.getPassword() != null && !request.getPassword().isEmpty()) {
+            validatePassword(request.getPassword());
+            user.setPasswordHash(request.getPassword());
+        } else {
+            user.setPasswordHash("");
+        }
         this.save(user);
 
         // 5. 注册成功后删除验证码
         redisTemplate.delete(SMS_CODE_PREFIX + request.getPhone());
 
         return user;
+    }
+
+    /**
+     * 小程序端手机号 + 密码登录（老人/家属）
+     *
+     * @param request 登录请求
+     * @return 登录响应
+     */
+    public LoginResponse appLogin(LoginRequest request) {
+        if (request.getPhone() == null || request.getPhone().isEmpty()) {
+            throw new RuntimeException("手机号不能为空");
+        }
+        if (request.getPassword() == null || request.getPassword().isEmpty()) {
+            throw new RuntimeException("密码不能为空");
+        }
+
+        LambdaQueryWrapper<User> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(User::getPhone, request.getPhone());
+        User user = this.getOne(wrapper);
+
+        if (user == null) {
+            throw new RuntimeException("账号不存在，请先注册");
+        }
+        if (user.getStatus() != null && user.getStatus() == 0) {
+            throw new RuntimeException("账号已被禁用");
+        }
+
+        // 从未设置过密码的账号（仅用验证码注册）给出明确引导
+        String saved = user.getPasswordHash();
+        if (saved == null || saved.isEmpty()) {
+            throw new RuntimeException("该账号未设置密码，请使用验证码登录或重置密码");
+        }
+        if (!request.getPassword().equals(saved)) {
+            throw new RuntimeException("密码错误");
+        }
+
+        Integer role = user.getRole();
+        if (role == null || (role != 1 && role != 2)) {
+            throw new RuntimeException("该账号无权登录小程序端");
+        }
+
+        return buildAppLoginResponse(user, role);
+    }
+
+    /**
+     * 小程序端设置/重置密码（凭手机号验证码校验身份）
+     *
+     * @param request 设置密码请求
+     */
+    public void setPassword(SetPasswordRequest request) {
+        // 1. 校验验证码（证明手机号归属）
+        validateCode(request.getPhone(), request.getCode());
+
+        // 2. 校验新密码格式
+        validatePassword(request.getPassword());
+
+        // 3. 查询用户并校验角色
+        LambdaQueryWrapper<User> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(User::getPhone, request.getPhone());
+        User user = this.getOne(wrapper);
+
+        if (user == null) {
+            throw new RuntimeException("账号不存在，请先注册");
+        }
+        Integer role = user.getRole();
+        if (role == null || (role != 1 && role != 2)) {
+            throw new RuntimeException("该账号无权登录小程序端");
+        }
+
+        // 4. 更新密码并作废本次验证码
+        user.setPasswordHash(request.getPassword());
+        this.updateById(user);
+        redisTemplate.delete(SMS_CODE_PREFIX + request.getPhone());
+    }
+
+    /**
+     * 密码格式校验：6-20 位
+     */
+    private void validatePassword(String password) {
+        if (password == null || password.length() < 6 || password.length() > 20) {
+            throw new RuntimeException("密码长度需为 6-20 位");
+        }
+    }
+
+    /**
+     * 构建小程序端登录响应（老人/家属）
+     */
+    private LoginResponse buildAppLoginResponse(User user, Integer role) {
+        String token = TokenUtils.generateToken(redisTemplate, user.getId(), role, user.getRealName());
+
+        LoginResponse resp = new LoginResponse();
+        resp.setId(user.getId());
+        resp.setPhone(user.getPhone());
+        resp.setRealName(user.getRealName());
+        resp.setAvatar(user.getAvatar());
+        resp.setRole(role);
+        resp.setRoleName(role == 1 ? "老人" : "家属");
+        resp.setProviderId(user.getProviderId());
+        resp.setToken(token);
+
+        return resp;
     }
 
     /**
@@ -201,20 +310,8 @@ public class UserService extends ServiceImpl<UserMapper, User> {
         // 5. 登录成功后删除验证码
         redisTemplate.delete(SMS_CODE_PREFIX + request.getPhone());
 
-        // 6. 生成 token
-        String token = TokenUtils.generateToken(redisTemplate, user.getId(), role, user.getRealName());
-
-        // 7. 构建响应
-        LoginResponse resp = new LoginResponse();
-        resp.setId(user.getId());
-        resp.setPhone(user.getPhone());
-        resp.setRealName(user.getRealName());
-        resp.setAvatar(user.getAvatar());
-        resp.setRole(role);
-        resp.setRoleName(role == 1 ? "老人" : "家属");
-        resp.setToken(token);
-
-        return resp;
+        // 6. 生成 token 并构建响应
+        return buildAppLoginResponse(user, role);
     }
 
     /**

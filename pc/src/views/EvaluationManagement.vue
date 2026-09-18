@@ -30,29 +30,26 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { StarFilled } from '@element-plus/icons-vue'
-// import axios from 'axios'
+import { getEvaluations } from '../api'
 
-const evaluations = ref([
-  {
-    id: 1,
-    name: '王建国',
-    time: '2026-09-08',
-    content: '助餐服务准时，饭菜口味清淡适合老人，配送员态度很好。',
-    score: 5
-  },
-  {
-    id: 2,
-    name: '李秀兰',
-    time: '2026-09-07',
-    content: '家政人员打扫不够细致，希望能改进。',
-    score: 3
-  }
-])
+const evaluations = ref([])
 
-onMounted(() => {
-  // TODO: 加载评价列表
-  // const res = await axios.get('/api/admin/evaluations')
-})
+async function loadEvaluations() {
+  try {
+    const res = await getEvaluations()
+    if (res.data.code === 200) {
+      evaluations.value = (res.data.data || []).map(e => ({
+        id: e.id,
+        name: e.fromUserId ? ('用户#' + e.fromUserId) : '匿名',
+        time: e.createdAt ? String(e.createdAt).replace('T', ' ').slice(0, 16) : '',
+        content: e.content || '',
+        score: e.rating || 0
+      }))
+    }
+  } catch (e) { /* ignore */ }
+}
+
+onMounted(loadEvaluations)
 </script>
 
 <style scoped>

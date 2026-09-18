@@ -12,6 +12,7 @@ export default defineConfig({
     }
   },
   server: {
+    host: '::',
     port: 5173,
     open: true,
     proxy: {

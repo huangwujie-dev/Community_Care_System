@@ -33,9 +33,13 @@ public class ProviderService implements java.io.Serializable {
     @TableField("price")
     private BigDecimal price;
 
-    /** 状态：0下架 1上架 */
+    /** 状态：0下架 1上架 2待审核 3审核拒绝 */
     @TableField("status")
     private Integer status;
+
+    /** 审核备注 */
+    @TableField("audit_remark")
+    private String auditRemark;
 
     /** 创建时间 */
     @TableField("created_at")

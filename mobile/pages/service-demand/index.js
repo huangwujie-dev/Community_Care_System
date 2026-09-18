@@ -100,12 +100,11 @@ Page({
 
     const userInfo = wx.getStorageSync('userInfo') || {}
     const orderData = {
-      categoryId: this.data.form.categoryId,
-      description: description,
       elderlyUserId: this.elderlyUserId || userInfo.id || userInfo.userId,
-      appointmentTime: appointmentDate + ' ' + appointmentTime,
+      appointmentDate: appointmentDate,
+      appointmentTime: appointmentTime,
       address: address,
-      remark: this.data.form.remark
+      remark: remark || description
     }
 
     wx.showLoading({ title: '提交中...' })

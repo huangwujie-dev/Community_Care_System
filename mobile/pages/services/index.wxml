@@ -22,7 +22,7 @@
   </view>
 
   <!-- 分类 Tab -->
-  <scroll-view class="category-tabs" scroll-x enable-flex>
+  <scroll-view class="category-tabs" scroll-x enable-flex show-scrollbar="{{false}}">
     <view class="category-list">
       <view
         wx:for="{{categories}}"
@@ -36,8 +36,17 @@
     </view>
   </scroll-view>
 
-  <!-- 服务列表 -->
-  <scroll-view class="service-list" scroll-y enable-flex show-scrollbar="{{false}}">
+  <!-- 服务列表（只看已上架的服务；高度由 wxss calc 兜底 + onReady 实测校正，Skyline 下必须有明确高度） -->
+  <scroll-view
+    class="service-list"
+    style="{{listHeight ? 'height:' + listHeight + 'px' : ''}}"
+    scroll-y
+    enable-flex
+    show-scrollbar="{{false}}"
+    refresher-enabled="{{true}}"
+    refresher-triggered="{{refreshing}}"
+    bindrefresherrefresh="onRefresh"
+  >
     <view
       wx:for="{{filteredServiceList}}"
       wx:key="id"
@@ -52,6 +61,7 @@
         <view class="service-card__info">
           <text class="service-card__name">{{item.name}}</text>
           <text class="service-card__desc">{{item.description}}</text>
+          <text class="service-card__provider" wx:if="{{item.providerName}}">{{item.providerName}}</text>
           <text class="service-card__price">{{item.price}}</text>
         </view>
       </view>
@@ -62,7 +72,7 @@
 
     <!-- 空状态 -->
     <view class="empty-state" wx:if="{{filteredServiceList.length === 0}}">
-      <text>{{loading ? '加载中...' : '暂无相关服务'}}</text>
+      <text>{{emptyText}}</text>
     </view>
   </scroll-view>
 

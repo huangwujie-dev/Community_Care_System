@@ -30,6 +30,10 @@
           <el-icon><User /></el-icon>
           <span>服务商审核</span>
         </el-menu-item>
+        <el-menu-item index="/admin/service-audit">
+          <el-icon><Goods /></el-icon>
+          <span>服务上架审核</span>
+        </el-menu-item>
         <el-menu-item index="/admin/quality">
           <el-icon><Collection /></el-icon>
           <span>质量监管</span>
@@ -88,6 +92,7 @@ import {
   Monitor,
   UserFilled,
   User,
+  Goods,
   Collection,
   List,
   Calendar,

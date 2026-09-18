@@ -12,7 +12,7 @@ import java.util.List;
  * 家属绑定关系 控制器
  */
 @RestController
-@RequestMapping("/familyBind")
+@RequestMapping("/user/familyBind")
 public class FamilyBindController {
 
     @Autowired

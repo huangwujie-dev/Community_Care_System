@@ -7,10 +7,15 @@
   background-color: #fafaf9;
 }
 
-/* 详情内容 */
+/* 详情内容
+   竖向滚动的 scroll-view 必须有明确高度（Skyline 按需渲染，高度为 0 时内容不绘制）。
+   可用高度 = 100vh - 导航栏(44px+安全区) - 底部预约栏(136rpx+安全区) */
 .detail-body {
-  flex: 1;
+  flex-shrink: 0;
+  height: calc(100vh - 136rpx - 44px);
+  height: calc(100vh - 136rpx - 44px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   padding: 0 32rpx;
+  box-sizing: border-box;
 }
 
 /* 服务图标 */
@@ -107,7 +112,7 @@
 
 /* 底部占位 */
 .bottom-placeholder {
-  height: 140rpx;
+  height: 40rpx;
 }
 
 /* 底部固定栏 */

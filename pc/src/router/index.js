@@ -7,11 +7,13 @@ import ProviderLayout from '../layouts/ProviderLayout.vue'
 
 // 登录页
 import Login from '../views/Login.vue'
+import ProviderRegister from '../views/ProviderRegister.vue'
 
 // 平台运营视图
 import AdminDashboard from '../views/AdminDashboard.vue'
 import UserManagement from '../views/UserManagement.vue'
 import ProviderAudit from '../views/ProviderAudit.vue'
+import ServiceAudit from '../views/ServiceAudit.vue'
 import QualitySupervision from '../views/QualitySupervision.vue'
 import WorkorderList from '../views/WorkorderList.vue'
 import StaffSchedule from '../views/StaffSchedule.vue'
@@ -32,6 +34,12 @@ const routes = [
     name: 'Login',
     component: Login,
     meta: { title: '登录', public: true }
+  },
+  {
+    path: '/register',
+    name: 'ProviderRegister',
+    component: ProviderRegister,
+    meta: { title: '服务商入驻', public: true }
   },
   // 平台运营
   {
@@ -57,6 +65,12 @@ const routes = [
         name: 'ProviderAudit',
         component: ProviderAudit,
         meta: { title: '服务商审核' }
+      },
+      {
+        path: 'service-audit',
+        name: 'ServiceAudit',
+        component: ServiceAudit,
+        meta: { title: '服务上架审核' }
       },
       {
         path: 'quality',

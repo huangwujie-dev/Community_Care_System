@@ -3,7 +3,7 @@
   <!-- 自定义导航栏 -->
   <navigation-bar title="服务详情" background="#ffffff" color="#1c1917" showBack="{{true}}" />
 
-  <scroll-view class="detail-body" scroll-y enable-flex show-scrollbar="{{false}}">
+  <scroll-view class="detail-body" style="{{bodyHeight ? 'height:' + bodyHeight + 'px' : ''}}" scroll-y enable-flex show-scrollbar="{{false}}">
     <!-- 服务图标 -->
     <view class="detail-icon">
       <text class="detail-emoji">🛎</text>

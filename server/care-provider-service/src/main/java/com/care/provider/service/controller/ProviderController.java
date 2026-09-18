@@ -1,6 +1,7 @@
 package com.care.provider.service.controller;
 
 import com.care.common.R;
+import com.care.provider.service.dto.ProviderRegisterRequest;
 import com.care.provider.service.entity.Provider;
 import com.care.provider.service.service.ProviderService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -59,12 +60,15 @@ public class ProviderController {
     }
 
     /**
-     * 服务商入驻申请
+     * 服务商入驻申请（创建机构 + 账号）
      */
     @PostMapping("/register")
-    public R<Boolean> register(@RequestBody Provider record) {
-        record.setStatus(0); // 待审核
-        return R.ok(providerService.saveOrUpdateRecord(record));
+    public R<Boolean> register(@RequestBody ProviderRegisterRequest request) {
+        try {
+            return R.ok(providerService.register(request));
+        } catch (RuntimeException e) {
+            return R.error(400, e.getMessage());
+        }
     }
 
     /**

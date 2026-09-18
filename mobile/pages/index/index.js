@@ -62,6 +62,7 @@ Page({
     }
 
     this.loadAnnouncements()
+    this.loadServiceCategories()
   },
 
   onShow() {
@@ -121,6 +122,27 @@ Page({
     })
   },
 
+  /* 加载平台服务分类（与后台维护的分类保持一致） */
+  loadServiceCategories() {
+    api.getServiceCategories().then(res => {
+      const body = res || {}
+      const list = Array.isArray(body.data) ? body.data : (Array.isArray(body) ? body : [])
+      if (!list.length) return
+      const icons = { 1: '🍽', 2: '🛁', 3: '🏥', 4: '🧹', 5: '💊', 6: '🩺' }
+      const fallbackIcons = ['🍽', '🛁', '🏥', '🧹', '💊']
+      const descs = { 1: '营养配餐上门', 2: '专业洗浴护理', 3: '就医陪诊服务', 4: '日常保洁打扫', 5: '康复理疗照护' }
+      const serviceList = list.map((c, i) => ({
+        id: String(c.id),
+        icon: icons[c.id] || fallbackIcons[i % fallbackIcons.length],
+        name: c.name,
+        desc: descs[c.id] || '查看该分类服务'
+      }))
+      this.setData({ serviceList })
+    }).catch(() => {
+      // 接口未就绪时保留默认分类卡片
+    })
+  },
+
   getFallbackAnnouncements() {
     return [
       {
@@ -168,11 +190,11 @@ Page({
     }
   },
 
-  // 服务分类详情
+  // 服务分类详情：带上分类ID，进入服务预约页后自动筛出该分类下已上架的服务
   onServiceDetail(e) {
     const id = e.currentTarget.dataset.id
     wx.navigateTo({
-      url: '/pages/services/index'
+      url: '/pages/services/index' + (id ? '?categoryId=' + id : '')
     })
   }
 })

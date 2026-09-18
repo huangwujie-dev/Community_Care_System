@@ -3,10 +3,10 @@
     <!-- 状态筛选 -->
     <div class="status-tabs">
       <el-radio-group v-model="activeStatus" @change="handleStatusChange">
-        <el-radio-button :label="0">待审核</el-radio-button>
-        <el-radio-button :label="1">已通过</el-radio-button>
-        <el-radio-button :label="2">已拒绝</el-radio-button>
-        <el-radio-button :label="3">补充材料</el-radio-button>
+        <el-radio-button :value="0">待审核</el-radio-button>
+        <el-radio-button :value="1">已通过</el-radio-button>
+        <el-radio-button :value="2">已拒绝</el-radio-button>
+        <el-radio-button :value="3">补充材料</el-radio-button>
       </el-radio-group>
     </div>
 

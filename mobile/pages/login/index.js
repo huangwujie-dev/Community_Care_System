@@ -1,15 +1,18 @@
 // 登录注册页面
-// 真机调试时用电脑局域网 IP，开发者工具用 localhost
-const BASE_URL = 'http://192.168.0.2:8080/api'
+// 真机调试时改成电脑局域网 IP，开发者工具用 localhost
+const BASE_URL = 'http://localhost:8080/api'
 
 Page({
   data: {
-    isLogin: true,       // true=登录, false=注册
+    mode: 'login',        // login=登录 / register=注册 / reset=重置密码
+    loginType: 'code',    // code=验证码登录 / password=密码登录
     phone: '',
     code: '',
+    password: '',
+    confirmPassword: '',
     realName: '',
     idCard: '',
-    role: 1,            // 1=老人 2=家属
+    role: 1,              // 1=老人 2=家属
     countdown: 0
   },
 
@@ -29,6 +32,14 @@ Page({
     this.setData({ code: e.detail.value })
   },
 
+  onPasswordInput(e) {
+    this.setData({ password: e.detail.value })
+  },
+
+  onConfirmInput(e) {
+    this.setData({ confirmPassword: e.detail.value })
+  },
+
   onNameInput(e) {
     this.setData({ realName: e.detail.value })
   },
@@ -41,12 +52,35 @@ Page({
     this.setData({ role: Number(e.currentTarget.dataset.role) })
   },
 
-  switchMode() {
+  // 切换登录方式：验证码 / 密码
+  onSwitchLoginType(e) {
     this.setData({
-      isLogin: !this.data.isLogin,
+      loginType: e.currentTarget.dataset.type,
       code: '',
-      countdown: 0
+      password: ''
     })
+  },
+
+  // 三个表单（登录/注册/重置）之间切换，保留手机号，清掉其余输入
+  switchMode(mode) {
+    this.setData({
+      mode,
+      code: '',
+      password: '',
+      confirmPassword: ''
+    })
+  },
+
+  toLogin() {
+    this.switchMode('login')
+  },
+
+  toRegister() {
+    this.switchMode('register')
+  },
+
+  toReset() {
+    this.switchMode('reset')
   },
 
   // 发送验证码
@@ -88,22 +122,37 @@ Page({
     })
   },
 
-  // 登录
+  // 登录：按当前方式走「手机号+验证码」或「手机号+密码」
   onLogin() {
-    const { phone, code } = this.data
+    const { loginType, phone, code, password } = this.data
+
     if (!phone || phone.length !== 11) {
       wx.showToast({ title: '请输入正确的手机号', icon: 'none' })
       return
     }
-    if (!code) {
-      wx.showToast({ title: '请输入验证码', icon: 'none' })
-      return
+
+    let url = ''
+    let data = {}
+    if (loginType === 'password') {
+      if (!password) {
+        wx.showToast({ title: '请输入密码', icon: 'none' })
+        return
+      }
+      url = `${BASE_URL}/user/app-login`
+      data = { phone, password }
+    } else {
+      if (!code) {
+        wx.showToast({ title: '请输入验证码', icon: 'none' })
+        return
+      }
+      url = `${BASE_URL}/user/mobile-login`
+      data = { phone, code }
     }
 
     wx.request({
-      url: `${BASE_URL}/user/mobile-login`,
+      url,
       method: 'POST',
-      data: { phone, code },
+      data,
       header: { 'Content-Type': 'application/json' },
       success: (res) => {
         if (res.data.code === 200) {
@@ -114,7 +163,23 @@ Page({
             wx.reLaunch({ url: '/pages/index/index' })
           }, 1000)
         } else {
-          wx.showToast({ title: res.data.message || '登录失败', icon: 'none' })
+          const message = res.data.message || '登录失败'
+          // 从未设置过密码的账号，引导去重置密码
+          if (message.indexOf('未设置密码') >= 0) {
+            wx.showModal({
+              title: '提示',
+              content: message,
+              confirmText: '去重置',
+              cancelText: '取消',
+              success: (r) => {
+                if (r.confirm) {
+                  this.setData({ mode: 'reset', loginType: 'code', password: '' })
+                }
+              }
+            })
+            return
+          }
+          wx.showToast({ title: message, icon: 'none' })
         }
       },
       fail: () => {
@@ -125,7 +190,7 @@ Page({
 
   // 注册
   onRegister() {
-    const { realName, idCard, role, phone, code } = this.data
+    const { realName, idCard, role, phone, code, password, confirmPassword } = this.data
     if (!realName) {
       wx.showToast({ title: '请输入姓名', icon: 'none' })
       return
@@ -142,20 +207,69 @@ Page({
       wx.showToast({ title: '请输入验证码', icon: 'none' })
       return
     }
+    if (!password || password.length < 6 || password.length > 20) {
+      wx.showToast({ title: '密码需为 6-20 位', icon: 'none' })
+      return
+    }
+    if (password !== confirmPassword) {
+      wx.showToast({ title: '两次输入的密码不一致', icon: 'none' })
+      return
+    }
 
     wx.request({
       url: `${BASE_URL}/user/register`,
       method: 'POST',
-      data: { realName, idCard, role, phone, code },
+      data: { realName, idCard, role, phone, code, password },
       header: { 'Content-Type': 'application/json' },
       success: (res) => {
         if (res.data.code === 200) {
           wx.showToast({ title: '注册成功，请登录', icon: 'success' })
           setTimeout(() => {
-            this.setData({ isLogin: true, code: '' })
+            this.setData({ mode: 'login', loginType: 'code', code: '', password: '', confirmPassword: '' })
           }, 1500)
         } else {
           wx.showToast({ title: res.data.message || '注册失败', icon: 'none' })
+        }
+      },
+      fail: () => {
+        wx.showToast({ title: '网络错误', icon: 'none' })
+      }
+    })
+  },
+
+  // 重置密码（手机号 + 验证码 + 新密码）
+  onResetPassword() {
+    const { phone, code, password, confirmPassword } = this.data
+    if (!phone || phone.length !== 11) {
+      wx.showToast({ title: '请输入正确的手机号', icon: 'none' })
+      return
+    }
+    if (!code) {
+      wx.showToast({ title: '请输入验证码', icon: 'none' })
+      return
+    }
+    if (!password || password.length < 6 || password.length > 20) {
+      wx.showToast({ title: '密码需为 6-20 位', icon: 'none' })
+      return
+    }
+    if (password !== confirmPassword) {
+      wx.showToast({ title: '两次输入的密码不一致', icon: 'none' })
+      return
+    }
+
+    wx.request({
+      url: `${BASE_URL}/user/set-password`,
+      method: 'POST',
+      data: { phone, code, password },
+      header: { 'Content-Type': 'application/json' },
+      success: (res) => {
+        if (res.data.code === 200) {
+          wx.showToast({ title: '密码已重置，请登录', icon: 'success' })
+          setTimeout(() => {
+            this.setData({ mode: 'login', loginType: 'password', code: '', confirmPassword: '' })
+          }, 1500)
+        } else {
+          wx.showToast({ title: res.data.message || '重置失败', icon: 'none' })
         }
       },
       fail: () => {

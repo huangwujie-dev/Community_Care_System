@@ -3,7 +3,9 @@
 .page {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  /* 必须是确定高度：Skyline 下 scroll-view 的高度由父级确定高度参与计算，
+     用 min-height 会导致下方 flex 横向撑开的 scroll-view 高度为 0，列表整块不渲染 */
+  height: 100vh;
   background-color: #fafaf9;
 }
 
@@ -65,7 +67,9 @@
 
 /* 分类 Tab */
 .category-tabs {
+  flex-shrink: 0;
   width: 100%;
+  height: 96rpx;
   white-space: nowrap;
   background-color: #ffffff;
   border-bottom: 1rpx solid #f0f0f0;
@@ -73,6 +77,8 @@
 
 .category-list {
   display: flex;
+  align-items: center;
+  height: 100%;
   padding: 0 24rpx;
 }
 
@@ -105,10 +111,15 @@
   border-radius: 2rpx;
 }
 
-/* 服务列表 */
+/* 服务列表
+   竖向滚动的 scroll-view 必须有明确高度（Skyline 按需渲染，高度为 0 时内容不绘制）。
+   可用高度 = 100vh - 导航栏(44px+安全区) - 搜索栏(120rpx) - 分类Tab(96rpx) - 底部tabBar(140rpx+安全区) */
 .service-list {
-  flex: 1;
-  padding: 24rpx 24rpx 140rpx;
+  flex-shrink: 0;
+  height: calc(100vh - 356rpx - 44px);
+  height: calc(100vh - 356rpx - 44px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  padding: 24rpx;
+  box-sizing: border-box;
 }
 
 /* 服务卡片 */
@@ -184,6 +195,21 @@
   white-space: nowrap;
 }
 
+/* 服务商机构名 */
+.service-card__provider {
+  align-self: flex-start;
+  padding: 2rpx 12rpx;
+  margin-bottom: 10rpx;
+  background-color: #f0fdfa;
+  border-radius: 6rpx;
+  font-size: 20rpx;
+  color: #0d9488;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
 .service-card__price {
   font-size: 28rpx;
   font-weight: 600;
@@ -216,4 +242,5 @@
   padding: 120rpx 0;
   font-size: 28rpx;
   color: #78716c;
+  text-align: center;
 }

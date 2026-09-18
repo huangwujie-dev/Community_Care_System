@@ -92,6 +92,17 @@
     </dependencyManagement>
 
     <build>
+        <plugins>
+            <!-- 编译时保留方法参数名，供 @PathVariable/@RequestParam 反射解析 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.11.0</version>
+                <configuration>
+                    <parameters>true</parameters>
+                </configuration>
+            </plugin>
+        </plugins>
         <pluginManagement>
             <plugins>
                 <plugin>

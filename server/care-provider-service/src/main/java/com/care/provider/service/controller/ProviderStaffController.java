@@ -12,7 +12,7 @@ import java.util.List;
  * 服务人员表 控制器
  */
 @RestController
-@RequestMapping("/providerStaff")
+@RequestMapping("/provider/providerStaff")
 public class ProviderStaffController {
 
     @Autowired

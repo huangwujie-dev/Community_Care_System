@@ -12,7 +12,7 @@ import java.util.List;
  * 通知消息 控制器
  */
 @RestController
-@RequestMapping("/notification")
+@RequestMapping("/notice/notification")
 public class NotificationController {
 
     @Autowired

@@ -12,7 +12,7 @@ import java.util.List;
  * 系统配置 控制器
  */
 @RestController
-@RequestMapping("/systemConfig")
+@RequestMapping("/notice/systemConfig")
 public class SystemConfigController {
 
     @Autowired

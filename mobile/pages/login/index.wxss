@@ -1,7 +1,13 @@
+.page-scroll {
+  height: 100vh;
+}
+
 .page {
   min-height: 100vh;
   background: linear-gradient(180deg, #4A90D9 0%, #ffffff 40%);
   padding: 0 48rpx;
+  padding-bottom: 60rpx;
+  padding-bottom: calc(env(safe-area-inset-bottom) + 60rpx);
   box-sizing: border-box;
 }
 
@@ -33,6 +39,40 @@
   border-radius: 24rpx;
   padding: 48rpx 40rpx;
   box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.08);
+}
+
+/* 登录方式切换（验证码 / 密码） */
+.tabs {
+  display: flex;
+  background: #f2f4f7;
+  border-radius: 999rpx;
+  padding: 6rpx;
+  margin-bottom: 40rpx;
+}
+
+.tab {
+  flex: 1;
+  height: 72rpx;
+  line-height: 72rpx;
+  text-align: center;
+  font-size: 28rpx;
+  color: #666;
+  border-radius: 999rpx;
+}
+
+.tab.active {
+  background: #ffffff;
+  color: #4A90D9;
+  font-weight: 600;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.08);
+}
+
+/* 表单底部说明文字 */
+.hint {
+  font-size: 24rpx;
+  color: #999;
+  line-height: 36rpx;
+  margin-bottom: 24rpx;
 }
 
 .form-item {

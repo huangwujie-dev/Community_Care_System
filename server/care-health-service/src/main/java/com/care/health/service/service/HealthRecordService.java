@@ -6,12 +6,24 @@ import com.care.health.service.mapper.HealthRecordMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 /**
  * 健康档案 业务服务层
  */
 @Slf4j
 @Service
 public class HealthRecordService extends ServiceImpl<HealthRecordMapper, HealthRecord> {
+
+    /**
+     * 按用户查询健康记录（时间倒序）
+     */
+    public List<HealthRecord> listByUser(Long userId) {
+        return this.lambdaQuery()
+                .eq(userId != null, HealthRecord::getUserId, userId)
+                .orderByDesc(HealthRecord::getRecordDate)
+                .list();
+    }
 
     /**
      * 根据 ID 查询详情

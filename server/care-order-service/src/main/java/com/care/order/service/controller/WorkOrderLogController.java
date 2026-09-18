@@ -12,7 +12,7 @@ import java.util.List;
  * 工单状态日志 控制器
  */
 @RestController
-@RequestMapping("/workOrderLog")
+@RequestMapping("/order/workOrderLog")
 public class WorkOrderLogController {
 
     @Autowired

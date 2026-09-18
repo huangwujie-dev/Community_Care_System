@@ -10,7 +10,7 @@ const request = axios.create({
 request.interceptors.request.use(config => {
   const token = getToken()
   if (token) {
-    config.headers.Authorization = token
+    config.headers.Authorization = 'Bearer ' + token
   }
   return config
 })
@@ -52,15 +52,22 @@ export function getOrderList() { return request.get('/order/workOrder/list') }
 export function completeOrder(orderId, operatorId) {
   return request.post(`/order/workOrder/complete/${orderId}?operatorId=${operatorId}`)
 }
+export function assignProvider(orderId, providerId) {
+  return request.post(`/order/workOrder/assignProvider/${orderId}?providerId=${providerId}`)
+}
+export function cancelOrder(orderId) {
+  return request.post(`/order/workOrder/cancel/${orderId}`)
+}
 
 // === 服务商 ===
-export function getProviderList() { return request.get('/provider/provider/list') }
-export function getProviderByStatus(status) { return request.get(`/provider/provider/listByStatus/${status}`) }
-export function registerProvider(data) { return request.post('/provider/provider/register', data) }
+export function getProviderList() { return request.get('/provider/list') }
+export function getProviderByStatus(status) { return request.get(`/provider/listByStatus/${status}`) }
+export function registerProvider(data) { return request.post('/provider/register', data) }
 export function auditProvider(id, status, remark) {
-  return request.put(`/provider/provider/audit/${id}?status=${status}&remark=${encodeURIComponent(remark)}`)
+  return request.put(`/provider/audit/${id}?status=${status}&remark=${encodeURIComponent(remark)}`)
 }
-export function getProviderDetail(id) { return request.get(`/provider/provider/${id}`) }
+export function getProviderDetail(id) { return request.get(`/provider/${id}`) }
+export function updateProvider(data) { return request.put('/provider/update', data) }
 
 // === 服务人员 ===
 export function getStaffByProvider(providerId) { return request.get(`/provider/providerStaff/listByProvider/${providerId}`) }
@@ -70,14 +77,34 @@ export function updateStaff(data) { return request.put('/provider/providerStaff/
 export function deleteStaff(id) { return request.delete(`/provider/providerStaff/${id}`) }
 
 // === 服务商服务项 ===
-export function getProviderServices(providerId) { return request.get(`/provider/providerService/listByProvider/${providerId}`) }
-export function saveProviderService(data) { return request.post('/provider/providerService/save', data) }
-export function updateProviderService(data) { return request.put('/provider/providerService/update', data) }
-export function deleteProviderService(id) { return request.delete(`/provider/providerService/${id}`) }
+export function getProviderServices(providerId) { return request.get(`/service/providerService/listByProvider/${providerId}`) }
+export function saveProviderService(data) { return request.post('/service/providerService/save', data) }
+export function updateProviderService(data) { return request.put('/service/providerService/update', data) }
+export function deleteProviderService(id) { return request.delete(`/service/providerService/${id}`) }
+
+// === 平台服务项目录 ===
+export function getServiceItems() { return request.get('/service/serviceItem/list') }
+
+// === 服务上架审核 ===
+export function getServiceAuditList(status) { return request.get(`/service/providerService/listByStatus/${status}`) }
+export function auditService(id, status, remark) {
+  return request.put(`/service/providerService/audit/${id}?status=${status}&remark=${encodeURIComponent(remark || '')}`)
+}
 
 // === 用户 ===
 export function updateCommunity(userId, communityId) {
-  return request.put(`/user/user/updateCommunity?userId=${userId}&communityId=${communityId}`)
+  return request.put(`/user/updateCommunity?userId=${userId}&communityId=${communityId}`)
 }
+export function getUserList() { return request.get('/user/list') }
+export function updateUser(data) { return request.put('/user/update', data) }
+export function getCommunities() { return request.get('/user/community/list') }
+
+// === 评价 ===
+export function getEvaluations() { return request.get('/evaluation/list') }
+
+// === 系统配置 ===
+export function getSystemConfig() { return request.get('/notice/systemConfig/list') }
+export function saveSystemConfig(data) { return request.post('/notice/systemConfig/save', data) }
+export function updateSystemConfig(data) { return request.put('/notice/systemConfig/update', data) }
 
 export default request

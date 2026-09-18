@@ -12,7 +12,7 @@ import java.util.List;
  * 服务项 控制器
  */
 @RestController
-@RequestMapping("/serviceItem")
+@RequestMapping("/service/serviceItem")
 public class ServiceItemController {
 
     @Autowired

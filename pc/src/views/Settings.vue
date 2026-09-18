@@ -29,26 +29,55 @@
 
 <script setup>
 import { reactive, onMounted } from 'vue'
-// import axios from 'axios'
+import { ElMessage } from 'element-plus'
+import { getSystemConfig, saveSystemConfig, updateSystemConfig } from '../api'
 
 const form = reactive({
-  platformName: '社区智慧养老服务平台',
-  servicePhone: '400-123-4567',
+  platformName: '',
+  servicePhone: '',
   emergencyTimeout: 30,
   smsEnabled: true
 })
 
-const handleSave = async () => {
-  // TODO: 调用保存设置接口
-  // await axios.post('/api/admin/settings', form)
-  // ElMessage.success('保存成功')
+const configMap = {}
+
+async function loadConfig() {
+  try {
+    const res = await getSystemConfig()
+    if (res.data.code === 200) {
+      const list = res.data.data || []
+      list.forEach(c => { configMap[c.configKey] = c })
+      form.platformName = configMap['platform_name']?.configValue || ''
+      form.servicePhone = configMap['customer_hotline']?.configValue || ''
+      form.emergencyTimeout = Number(configMap['emergency_timeout_seconds']?.configValue) || 30
+      form.smsEnabled = configMap['sms_enabled']?.configValue === '1'
+    }
+  } catch (e) { /* ignore */ }
 }
 
-onMounted(() => {
-  // TODO: 加载系统设置
-  // const res = await axios.get('/api/admin/settings')
-  // Object.assign(form, res.data)
-})
+const handleSave = async () => {
+  try {
+    const items = [
+      { key: 'platform_name', value: form.platformName },
+      { key: 'customer_hotline', value: form.servicePhone },
+      { key: 'emergency_timeout_seconds', value: String(form.emergencyTimeout) },
+      { key: 'sms_enabled', value: form.smsEnabled ? '1' : '0' }
+    ]
+    for (const item of items) {
+      const existing = configMap[item.key]
+      if (existing && existing.id) {
+        await updateSystemConfig({ id: existing.id, configKey: item.key, configValue: item.value })
+      } else {
+        await saveSystemConfig({ configKey: item.key, configValue: item.value })
+      }
+    }
+    ElMessage.success('保存成功')
+  } catch (e) {
+    ElMessage.error('保存失败')
+  }
+}
+
+onMounted(loadConfig)
 </script>
 
 <style scoped>

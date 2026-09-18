@@ -10,25 +10,36 @@
         </div>
       </template>
 
+      <el-alert
+        class="audit-tip"
+        type="info"
+        :closable="false"
+        show-icon
+        title="新增或修改服务后需平台运营审核，审核通过后自动上架；审核拒绝时会展示审核意见，修改后可重新提交"
+      />
+
       <div v-loading="loading" class="service-list-wrapper">
         <el-row :gutter="24">
           <el-col :xs="24" :sm="12" :lg="8" v-for="service in services" :key="service.id">
             <el-card shadow="hover" class="service-card">
               <div class="service-header">
                 <h3 class="service-name">
-                  {{ service.serviceName || service.name || '未命名服务' }}
+                  {{ service.name || '未命名服务' }}
                 </h3>
                 <el-tag :type="serviceStatusType(service.status)" effect="light" round>
                   {{ serviceStatusText(service.status) }}
                 </el-tag>
               </div>
               <p class="service-desc">
-                {{ service.description || service.itemDesc || '暂无描述' }}
+                {{ service.description || '暂无描述' }}
               </p>
               <p class="service-price">
-                ¥{{ service.price ?? service.itemPrice ?? '-' }}
-                <span class="service-unit">{{ service.unit || service.itemUnit || '/次' }}</span>
+                ¥{{ service.price ?? '-' }}
+                <span class="service-unit">{{ service.unit || '/次' }}</span>
               </p>
+              <div v-if="service.status === 3 && service.auditRemark" class="audit-remark">
+                审核意见：{{ service.auditRemark }}
+              </div>
               <div class="service-actions">
                 <el-button size="small" @click="openEditDialog(service)">编辑</el-button>
                 <el-button size="small" type="danger" @click="handleDelete(service)">删除</el-button>
@@ -60,29 +71,40 @@
         :rules="rules"
         label-position="top"
       >
-        <el-form-item label="服务名称" prop="serviceName">
-          <el-input v-model="form.serviceName" placeholder="请输入服务名称" />
-        </el-form-item>
-        <el-form-item label="服务描述" prop="description">
-          <el-input
-            v-model="form.description"
-            type="textarea"
-            :rows="3"
-            placeholder="请输入服务描述"
-          />
+        <el-form-item label="服务项" prop="itemId">
+          <el-select
+            v-model="form.itemId"
+            placeholder="请选择平台服务项"
+            filterable
+            :loading="itemLoading"
+            style="width: 100%"
+          >
+            <el-option
+              v-for="item in serviceItems"
+              :key="item.id"
+              :label="isItemTaken(item.id) ? `${item.name}（已添加）` : item.name"
+              :value="item.id"
+              :disabled="isItemTaken(item.id)"
+            />
+            <template #empty>
+              <div class="select-empty-tip">
+                {{ itemLoading ? '加载中…' : '平台暂无可选服务项，请联系平台运营维护' }}
+              </div>
+            </template>
+          </el-select>
         </el-form-item>
         <el-form-item label="价格" prop="price">
           <el-input v-model="form.price" placeholder="请输入价格" type="number" />
         </el-form-item>
-        <el-form-item label="计价单位" prop="unit">
-          <el-input v-model="form.unit" placeholder="如：/次、/份、/小时" />
+        <el-form-item label="计价单位">
+          <el-input :model-value="currentItemUnit" disabled />
         </el-form-item>
-        <el-form-item label="状态" prop="status">
-          <el-select v-model="form.status" placeholder="请选择状态" style="width: 100%">
-            <el-option label="已上架" :value="1" />
-            <el-option label="已下架" :value="0" />
-          </el-select>
-        </el-form-item>
+        <el-alert
+          type="warning"
+          :closable="false"
+          show-icon
+          title="提交后进入平台审核，审核通过才会对用户上架"
+        />
       </el-form>
       <template #footer>
         <el-button @click="formDialogVisible = false">取消</el-button>
@@ -95,7 +117,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted } from 'vue'
 import { Plus } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getAuth } from '../auth'
@@ -103,11 +125,15 @@ import {
   getProviderServices,
   saveProviderService,
   updateProviderService,
-  deleteProviderService
+  deleteProviderService,
+  getServiceItems
 } from '../api.js'
 
 const loading = ref(false)
 const services = ref([])
+const serviceItems = ref([])
+const itemLoading = ref(false)
+const itemLoaded = ref(false)
 
 // 弹窗相关
 const formDialogVisible = ref(false)
@@ -117,17 +143,20 @@ const formRef = ref()
 const form = reactive({
   id: null,
   providerId: null,
-  serviceName: '',
-  description: '',
-  price: null,
-  unit: '/次',
-  status: 1
+  itemId: null,
+  price: null
 })
 
 const rules = {
-  serviceName: [{ required: true, message: '请输入服务名称', trigger: 'blur' }],
+  itemId: [{ required: true, message: '请选择服务项', trigger: 'change' }],
   price: [{ required: true, message: '请输入价格', trigger: 'blur' }]
 }
+
+// 当前选中服务项的计价单位
+const currentItemUnit = computed(() => {
+  const item = serviceItems.value.find((i) => i.id === form.itemId)
+  return item?.unit || '/次'
+})
 
 function getProviderId() {
   const auth = getAuth()
@@ -137,7 +166,9 @@ function getProviderId() {
 
 const serviceStatusMap = {
   0: { text: '已下架', type: 'info' },
-  1: { text: '已上架', type: 'success' }
+  1: { text: '已上架', type: 'success' },
+  2: { text: '待审核', type: 'warning' },
+  3: { text: '审核拒绝', type: 'danger' }
 }
 
 const serviceStatusText = (status) => serviceStatusMap[status]?.text || '未知'
@@ -164,19 +195,52 @@ async function loadServices() {
   }
 }
 
+async function loadServiceItems(showError = false) {
+  itemLoading.value = true
+  try {
+    const res = await getServiceItems()
+    if (res.data.code === 200) {
+      serviceItems.value = res.data.data || []
+      itemLoaded.value = true
+      if (serviceItems.value.length === 0 && showError) {
+        ElMessage.warning('平台暂无可选服务项，请联系平台运营在「服务项管理」中维护')
+      }
+    } else if (showError) {
+      ElMessage.error(res.data.message || '服务项目录加载失败')
+    }
+  } catch (err) {
+    if (showError) {
+      ElMessage.error(err.response?.data?.message || '服务项目录加载失败，请稍后重试')
+    }
+  } finally {
+    itemLoading.value = false
+  }
+}
+
+// 服务项是否已被本服务商添加过（同一服务项只能有一条定价记录）
+function isItemTaken(itemId) {
+  if (isEdit.value && form.itemId === itemId) return false
+  return services.value.some((s) => s.itemId === itemId)
+}
+
+// 打开弹窗前确保目录已加载，避免因一次加载失败导致下拉空白
+function ensureServiceItems() {
+  if (!itemLoaded.value || serviceItems.value.length === 0) {
+    loadServiceItems(true)
+  }
+}
+
 function resetForm() {
   form.id = null
   form.providerId = getProviderId()
-  form.serviceName = ''
-  form.description = ''
+  form.itemId = null
   form.price = null
-  form.unit = '/次'
-  form.status = 1
 }
 
 function openAddDialog() {
   isEdit.value = false
   resetForm()
+  ensureServiceItems()
   formDialogVisible.value = true
 }
 
@@ -184,11 +248,9 @@ function openEditDialog(row) {
   isEdit.value = true
   form.id = row.id
   form.providerId = row.providerId || getProviderId()
-  form.serviceName = row.serviceName || row.name || ''
-  form.description = row.description || row.itemDesc || ''
-  form.price = row.price ?? row.itemPrice ?? null
-  form.unit = row.unit || row.itemUnit || '/次'
-  form.status = row.status ?? 1
+  form.itemId = row.itemId
+  form.price = row.price ?? null
+  ensureServiceItems()
   formDialogVisible.value = true
 }
 
@@ -203,7 +265,11 @@ async function handleSubmit() {
         ? await updateProviderService(payload)
         : await saveProviderService(payload)
       if (res.data.code === 200) {
-        ElMessage.success(isEdit.value ? '编辑成功' : '新增成功')
+        ElMessage.success(
+          isEdit.value
+            ? '已提交，修改内容需平台重新审核后上架'
+            : '提交成功，待平台审核通过后上架'
+        )
         formDialogVisible.value = false
         await loadServices()
       } else {
@@ -220,7 +286,7 @@ async function handleSubmit() {
 async function handleDelete(row) {
   try {
     await ElMessageBox.confirm(
-      `确认删除服务「${row.serviceName || row.name || row.id}」吗？`,
+      `确认删除服务「${row.name || row.id}」吗？`,
       '删除确认',
       { confirmButtonText: '确认', cancelButtonText: '取消', type: 'warning' }
     )
@@ -245,6 +311,7 @@ async function handleDelete(row) {
 
 onMounted(() => {
   loadServices()
+  loadServiceItems()
 })
 </script>
 
@@ -258,6 +325,26 @@ onMounted(() => {
 
 .service-list-wrapper {
   min-height: 200px;
+}
+
+.select-empty-tip {
+  padding: 12px 16px;
+  font-size: 13px;
+  color: var(--care-text-secondary);
+  text-align: center;
+}
+
+.audit-tip {
+  margin-bottom: 20px;
+}
+
+.audit-remark {
+  font-size: 13px;
+  color: var(--care-text-secondary);
+  background: var(--care-bg-secondary, #f7f5f2);
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin-bottom: 12px;
 }
 
 .service-card {

@@ -29,25 +29,55 @@
 
 <script setup>
 import { reactive, onMounted } from 'vue'
-// import axios from 'axios'
+import { ElMessage } from 'element-plus'
+import { getAuth } from '../auth'
+import { getProviderDetail, updateProvider } from '../api'
 
 const form = reactive({
-  orgName: '安心助餐服务中心',
-  creditCode: '91350100M0001ABCDE',
-  contact: '陈经理',
-  phone: '13822222222'
+  id: null,
+  orgName: '',
+  creditCode: '',
+  contact: '',
+  phone: ''
 })
 
-const handleSave = async () => {
-  // TODO: 调用保存账户信息接口
-  // await axios.post('/api/provider/account', form)
+async function loadAccount() {
+  const auth = getAuth()
+  const providerId = auth?.providerId
+  if (!providerId) return
+  try {
+    const res = await getProviderDetail(providerId)
+    if (res.data.code === 200) {
+      const p = res.data.data || {}
+      form.id = p.id
+      form.orgName = p.orgName || ''
+      form.creditCode = p.orgCode || ''
+      form.contact = p.contactName || ''
+      form.phone = p.contactPhone || ''
+    }
+  } catch (e) { /* ignore */ }
 }
 
-onMounted(() => {
-  // TODO: 加载账户信息
-  // const res = await axios.get('/api/provider/account')
-  // Object.assign(form, res.data)
-})
+const handleSave = async () => {
+  try {
+    const res = await updateProvider({
+      id: form.id,
+      orgName: form.orgName,
+      orgCode: form.creditCode,
+      contactName: form.contact,
+      contactPhone: form.phone
+    })
+    if (res.data.code === 200) {
+      ElMessage.success('保存成功')
+    } else {
+      ElMessage.error(res.data.message || '保存失败')
+    }
+  } catch (e) {
+    ElMessage.error('保存失败')
+  }
+}
+
+onMounted(loadAccount)
 </script>
 
 <style scoped>

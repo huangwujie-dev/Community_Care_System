@@ -29,6 +29,9 @@ public class LoginResponse {
     /** 机构名称（服务商才有） */
     private String orgName;
 
+    /** 关联服务商ID（服务商角色才有） */
+    private Long providerId;
+
     /** 登录令牌（存入 Redis，后续请求携带） */
     private String token;
 }

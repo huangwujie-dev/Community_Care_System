@@ -12,7 +12,7 @@ import java.util.List;
  * 紧急求助事件 控制器
  */
 @RestController
-@RequestMapping("/emergencyEvent")
+@RequestMapping("/health/emergencyEvent")
 public class EmergencyEventController {
 
     @Autowired

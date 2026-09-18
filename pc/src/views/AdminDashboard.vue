@@ -64,16 +64,17 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, markRaw, onMounted } from 'vue'
 import { UserFilled, DocumentCopy, User, Star } from '@element-plus/icons-vue'
 
 // Mock 统计数据，后续可替换为 axios 请求
 // import axios from 'axios'
+// 图标是组件对象，必须 markRaw，否则放进 ref 会产生 "Component that was made a reactive object" 告警
 const statCards = ref([
-  { label: '注册老人', value: '1,248', trend: '+12%', icon: UserFilled, iconBg: '#ccfbf1', iconColor: '#0d9488', trendColor: '#16a34a' },
-  { label: '今日工单', value: '86', trend: '+5%', icon: DocumentCopy, iconBg: '#e0f2fe', iconColor: '#0891b2', trendColor: '#16a34a' },
-  { label: '待审核服务商', value: '7', trend: '-2', icon: User, iconBg: '#fef3c7', iconColor: '#d97706', trendColor: '#16a34a' },
-  { label: '平均评分', value: '4.8', trend: '+0.1', icon: Star, iconBg: '#dcfce7', iconColor: '#16a34a', trendColor: '#16a34a' }
+  { label: '注册老人', value: '1,248', trend: '+12%', icon: markRaw(UserFilled), iconBg: '#ccfbf1', iconColor: '#0d9488', trendColor: '#16a34a' },
+  { label: '今日工单', value: '86', trend: '+5%', icon: markRaw(DocumentCopy), iconBg: '#e0f2fe', iconColor: '#0891b2', trendColor: '#16a34a' },
+  { label: '待审核服务商', value: '7', trend: '-2', icon: markRaw(User), iconBg: '#fef3c7', iconColor: '#d97706', trendColor: '#16a34a' },
+  { label: '平均评分', value: '4.8', trend: '+0.1', icon: markRaw(Star), iconBg: '#dcfce7', iconColor: '#16a34a', trendColor: '#16a34a' }
 ])
 
 const recentWorkorders = ref([

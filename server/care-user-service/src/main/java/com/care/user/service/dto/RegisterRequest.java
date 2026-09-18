@@ -22,4 +22,7 @@ public class RegisterRequest {
 
     /** 短信验证码 */
     private String code;
+
+    /** 登录密码（可选，6-20 位；设置后即可用密码登录，不设则只能用验证码登录） */
+    private String password;
 }

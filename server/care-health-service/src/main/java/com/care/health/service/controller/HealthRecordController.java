@@ -12,18 +12,18 @@ import java.util.List;
  * 健康档案 控制器
  */
 @RestController
-@RequestMapping("/healthRecord")
+@RequestMapping("/health/healthRecord")
 public class HealthRecordController {
 
     @Autowired
     private HealthRecordService healthRecordService;
 
     /**
-     * 查询列表
+     * 查询列表（支持按 userId 过滤）
      */
     @GetMapping("/list")
-    public R<List<HealthRecord>> list() {
-        return R.ok(healthRecordService.list());
+    public R<List<HealthRecord>> list(@RequestParam(required = false) Long userId) {
+        return R.ok(healthRecordService.listByUser(userId));
     }
 
     /**

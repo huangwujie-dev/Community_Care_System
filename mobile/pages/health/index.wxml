@@ -18,17 +18,17 @@
   <view class="metrics-row">
     <view class="metric-card">
       <view class="metric-label">血压</view>
-      <view class="metric-value">125/82</view>
+      <view class="metric-value">{{latestMetrics.bloodPressure}}</view>
       <view class="metric-unit">mmHg</view>
     </view>
     <view class="metric-card">
       <view class="metric-label">血糖</view>
-      <view class="metric-value">6.2</view>
+      <view class="metric-value">{{latestMetrics.bloodSugar}}</view>
       <view class="metric-unit">mmol/L</view>
     </view>
     <view class="metric-card">
       <view class="metric-label">心率</view>
-      <view class="metric-value">78</view>
+      <view class="metric-value">{{latestMetrics.heartRate}}</view>
       <view class="metric-unit">bpm</view>
     </view>
   </view>

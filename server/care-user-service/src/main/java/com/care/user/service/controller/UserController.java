@@ -5,6 +5,7 @@ import com.care.user.service.dto.LoginRequest;
 import com.care.user.service.dto.LoginResponse;
 import com.care.user.service.dto.MobileLoginRequest;
 import com.care.user.service.dto.RegisterRequest;
+import com.care.user.service.dto.SetPasswordRequest;
 import com.care.user.service.entity.User;
 import com.care.user.service.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -82,6 +83,32 @@ public class UserController {
             return R.ok(resp);
         } catch (RuntimeException e) {
             return R.error(401, e.getMessage());
+        }
+    }
+
+    /**
+     * 小程序端登录（手机号 + 密码），老人与家属均可用
+     */
+    @PostMapping("/app-login")
+    public R<LoginResponse> appLogin(@RequestBody LoginRequest request) {
+        try {
+            LoginResponse resp = userService.appLogin(request);
+            return R.ok(resp);
+        } catch (RuntimeException e) {
+            return R.error(401, e.getMessage());
+        }
+    }
+
+    /**
+     * 小程序端设置/重置密码（手机号 + 验证码 + 新密码）
+     */
+    @PostMapping("/set-password")
+    public R<Void> setPassword(@RequestBody SetPasswordRequest request) {
+        try {
+            userService.setPassword(request);
+            return R.ok();
+        } catch (RuntimeException e) {
+            return R.error(400, e.getMessage());
         }
     }
 
