@@ -33,6 +33,7 @@ derby.log
 
 # ===== 微信小程序 =====
 project.private.config.json
+project.config.json
 miniprogram_npm/
 
 # ===== 数据库本地数据 =====
