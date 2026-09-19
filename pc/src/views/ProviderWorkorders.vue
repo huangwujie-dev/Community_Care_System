@@ -12,33 +12,75 @@
         v-loading="loading"
         :data="workorders"
         stripe
+        class="center-table"
+        :row-class-name="rowClassName"
         style="width: 100%"
       >
-        <el-table-column prop="id" label="工单ID" width="80" />
-        <el-table-column prop="orderNo" label="工单号" width="160" />
-        <el-table-column prop="elderlyUserId" label="老人用户ID" width="100" />
-        <el-table-column prop="appointmentDate" label="预约日期" width="120" />
-        <el-table-column prop="appointmentTime" label="预约时间" width="100" />
-        <el-table-column prop="communityId" label="所属社区" width="100">
+        <el-table-column prop="id" label="工单ID" width="70" align="center" />
+        <el-table-column prop="orderNo" label="工单号" min-width="110" align="center">
           <template #default="{ row }">
-            <span v-if="row.communityId">社区#{{ row.communityId }}</span>
+            <el-tooltip :content="row.orderNo" placement="top" :show-after="200">
+              <span class="cell-ellipsis">{{ row.orderNo }}</span>
+            </el-tooltip>
+          </template>
+        </el-table-column>
+        <el-table-column label="服务类型" min-width="80" align="center">
+          <template #default="{ row }">
+            <span v-if="row.serviceName">{{ row.serviceName }}</span>
+            <span v-else-if="row.itemId" class="text-muted">服务#{{ row.itemId }}</span>
+            <span v-else class="text-muted">-</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="服务简介" min-width="100" align="center">
+          <template #default="{ row }">
+            <el-tooltip
+              v-if="row.serviceDescription"
+              :content="row.serviceDescription"
+              placement="top"
+              :show-after="200"
+            >
+              <span class="cell-ellipsis">{{ row.serviceDescription }}</span>
+            </el-tooltip>
+            <span v-else class="text-muted">-</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="单价" width="76" align="center">
+          <template #default="{ row }">
+            <span v-if="row.unitPrice != null">¥{{ row.unitPrice }}</span>
+            <span v-else class="text-muted">-</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="老人姓名" min-width="65" align="center">
+          <template #default="{ row }">
+            <span v-if="row.elderlyName">{{ row.elderlyName }}</span>
+            <span v-else-if="row.elderlyUserId" class="text-muted">用户#{{ row.elderlyUserId }}</span>
+            <span v-else class="text-muted">-</span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="appointmentDate" label="预约日期" min-width="88" align="center" />
+        <el-table-column prop="appointmentTime" label="预约时间" width="64" align="center" />
+        <el-table-column label="所属社区" min-width="80" align="center">
+          <template #default="{ row }">
+            <span v-if="row.communityName">{{ row.communityName }}</span>
+            <span v-else-if="row.communityId" class="text-muted">社区#{{ row.communityId }}</span>
             <span v-else class="text-muted">未分配</span>
           </template>
         </el-table-column>
-        <el-table-column prop="staffId" label="服务人员" width="100">
+        <el-table-column label="服务人员" min-width="65" align="center">
           <template #default="{ row }">
-            <span v-if="row.staffId">员工#{{ row.staffId }}</span>
+            <span v-if="row.staffName">{{ row.staffName }}</span>
+            <span v-else-if="row.staffId" class="text-muted">员工#{{ row.staffId }}</span>
             <span v-else class="text-muted">未指派</span>
           </template>
         </el-table-column>
-        <el-table-column label="状态" width="100">
+        <el-table-column label="状态" width="68" align="center">
           <template #default="{ row }">
             <el-tag :type="statusType(row.status)" effect="light" round>
               {{ statusText(row.status) }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="180" fixed="right">
+        <el-table-column label="操作" width="64" align="center" fixed="right">
           <template #default="{ row }">
             <el-button
               v-if="row.status === 0 || row.status === 1"
@@ -81,7 +123,7 @@
               <el-option
                 v-for="staff in staffOptions"
                 :key="staff.id"
-                :label="`${staff.name || '员工#' + staff.id}（${staff.jobTitle || '未填岗位'}）`"
+                :label="`${staff.name || '员工#' + staff.id}（${staffJobText(staff)}）`"
                 :value="staff.id"
               />
             </el-select>
@@ -105,17 +147,49 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getAuth } from '../auth'
 import {
   getOrdersByProvider,
   getStaffByProvider,
   dispatchOrder,
-  completeOrder
+  completeOrder,
+  getServiceItems
 } from '../api.js'
 
+const route = useRoute()
 const loading = ref(false)
 const workorders = ref([])
+
+// 从首页「详情」跳转过来时，高亮目标工单行
+const highlightId = ref(null)
+const rowClassName = ({ row }) => (highlightId.value && row.id === highlightId.value ? 'highlight-row' : '')
+
+// 服务项目字典：id -> 名称（用于把员工岗位的 ID 串翻译成服务名称）
+const serviceItemMap = ref({})
+
+function staffJobText(staff) {
+  if (!staff.jobTitle) return '未填岗位'
+  const names = String(staff.jobTitle)
+    .split(',')
+    .map(id => serviceItemMap.value[id.trim()])
+    .filter(Boolean)
+  return names.length > 0 ? names.join('、') : staff.jobTitle
+}
+
+async function loadServiceItemMap() {
+  try {
+    const res = await getServiceItems()
+    if (res.data.code === 200) {
+      const map = {}
+      for (const item of res.data.data || []) {
+        map[item.id] = item.name
+      }
+      serviceItemMap.value = map
+    }
+  } catch (e) { /* 字典加载失败时回退显示原始 ID 串 */ }
+}
 
 // 派单相关
 const dispatchDialogVisible = ref(false)
@@ -247,10 +321,21 @@ async function handleComplete(row) {
 
 onMounted(() => {
   loadWorkorders()
+  loadServiceItemMap()
+  const qid = Number(route.query.orderId)
+  if (qid > 0) highlightId.value = qid
 })
 </script>
 
 <style scoped>
+/* 首页「详情」跳转过来的高亮行 */
+:deep(.el-table .highlight-row) {
+  background-color: #ecfdf5 !important;
+}
+:deep(.el-table .highlight-row:hover > td) {
+  background-color: #d1fae5 !important;
+}
+
 .card-header {
   display: flex;
   align-items: center;
@@ -265,5 +350,23 @@ onMounted(() => {
 
 .text-muted {
   color: var(--care-text-secondary);
+}
+
+.cell-ellipsis {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 全表：表头与单元格文字居中 */
+.center-table :deep(.el-table th.el-table__cell),
+.center-table :deep(.el-table td.el-table__cell) {
+  text-align: center;
+}
+
+/* 收紧单元格左右内边距，避免出现横向滚动条 */
+.center-table :deep(.el-table .cell) {
+  padding: 0 6px;
 }
 </style>

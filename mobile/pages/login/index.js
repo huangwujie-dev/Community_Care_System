@@ -1,6 +1,7 @@
 // 登录注册页面
-// 真机调试时改成电脑局域网 IP，开发者工具用 localhost
-const BASE_URL = 'http://localhost:8080/api'
+// 真机调试/预览用电脑局域网 IP；开发者工具可用 localhost
+const BASE_URL = 'http://192.168.0.3:8080/api'
+const family = require('../../utils/family.js')
 
 Page({
   data: {

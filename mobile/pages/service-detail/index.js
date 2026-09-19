@@ -1,5 +1,6 @@
 // 服务详情页逻辑
 const api = require('../../utils/api.js')
+const { resolveTargetElderly } = require('../../utils/family.js')
 
 Page({
   data: {
@@ -153,32 +154,35 @@ Page({
       return
     }
 
-    const userInfo = wx.getStorageSync('userInfo') || {}
-    const orderData = {
-      providerId: this.providerId,
-      itemId: this.itemId,
-      elderlyUserId: this.elderlyUserId || userInfo.id || userInfo.userId,
-      appointmentDate: appointmentDate,
-      appointmentTime: appointmentTime,
-      address: address,
-      remark: remark
-    }
-
-    wx.showLoading({ title: '提交中...' })
-    api.createOrder(orderData).then(res => {
-      wx.hideLoading()
-      if (res.code === 200 || res.code === 0 || res.success) {
-        this.setData({ showBooking: false })
-        wx.showToast({ title: '预约成功', icon: 'success' })
-        setTimeout(() => {
-          wx.redirectTo({ url: '/pages/orders/index' })
-        }, 1200)
-      } else {
-        wx.showToast({ title: res.message || '预约失败', icon: 'none' })
+    // 老人为自己预约；家属为绑定的老人预约
+    resolveTargetElderly().then((t) => {
+      const userInfo = wx.getStorageSync('userInfo') || {}
+      const orderData = {
+        providerId: this.providerId,
+        itemId: this.itemId,
+        elderlyUserId: this.elderlyUserId || (t && t.id) || userInfo.id || userInfo.userId,
+        appointmentDate: appointmentDate,
+        appointmentTime: appointmentTime,
+        address: address,
+        remark: remark
       }
-    }).catch(() => {
-      wx.hideLoading()
-      wx.showToast({ title: '预约失败，请重试', icon: 'none' })
+
+      wx.showLoading({ title: '提交中...' })
+      api.createOrder(orderData).then(res => {
+        wx.hideLoading()
+        if (res.code === 200 || res.code === 0 || res.success) {
+          this.setData({ showBooking: false })
+          wx.showToast({ title: '预约成功', icon: 'success' })
+          setTimeout(() => {
+            wx.redirectTo({ url: '/pages/orders/index' })
+          }, 1200)
+        } else {
+          wx.showToast({ title: res.message || '预约失败', icon: 'none' })
+        }
+      }).catch(() => {
+        wx.hideLoading()
+        wx.showToast({ title: '预约失败，请重试', icon: 'none' })
+      })
     })
   }
 })

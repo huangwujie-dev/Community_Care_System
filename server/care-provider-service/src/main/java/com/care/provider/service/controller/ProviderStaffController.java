@@ -67,10 +67,12 @@ public class ProviderStaffController {
     }
 
     /**
-     * 按社区查询员工列表
+     * 按社区查询员工列表（community_id 为逗号分隔的多社区 ID，用 FIND_IN_SET 匹配）
      */
     @GetMapping("/listByCommunity/{communityId}")
     public R<List<ProviderStaff>> listByCommunity(@PathVariable Integer communityId) {
-        return R.ok(providerStaffService.lambdaQuery().eq(ProviderStaff::getCommunityId, communityId).list());
+        return R.ok(providerStaffService.query()
+                .apply("FIND_IN_SET({0}, community_id)", communityId)
+                .list());
     }
 }

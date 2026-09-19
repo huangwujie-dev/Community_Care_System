@@ -1,7 +1,10 @@
-<view class="page">
-  <!-- 自定义导航栏 -->
-  <navigation-bar title="订单详情" background="#ffffff" color="#1c1917" back="{{true}}" />
-
+<!-- 导航栏固定在顶部，不随内容滚动 -->
+<navigation-bar title="订单详情" background="#ffffff" color="#1c1917" back="{{true}}" />
+<!-- 下拉刷新 -->
+<scroll-view class="page-scroll" scroll-y show-scrollbar="{{false}}"
+             refresher-enabled="{{true}}" refresher-default-style="black"
+             refresher-triggered="{{refreshing}}" bindrefresherrefresh="onRefresh">
+  <view class="page">
   <!-- 订单状态区域 -->
   <view class="status-bar status-bar--{{orderDetail.status}}">
     <text class="status-bar__icon">{{orderDetail.statusIcon}}</text>
@@ -64,6 +67,11 @@
     </view>
   </view>
 
+  <!-- 底部操作栏占位，防止内容被 fixed 底栏遮挡 -->
+  <view class="bottom-placeholder"></view>
+  </view>
+</scroll-view>
+
   <!-- 底部操作按钮 -->
   <view class="bottom-bar">
     <block wx:if="{{orderDetail.status === 'pending'}}">
@@ -72,11 +80,10 @@
     <block wx:if="{{orderDetail.status === 'ongoing'}}">
       <button class="btn btn--primary" bindtap="confirmDone">确认完成</button>
     </block>
-    <block wx:if="{{orderDetail.status === 'done'}}">
+    <block wx:if="{{orderDetail.status === 'done' && orderDetail.rawStatus === 4}}">
       <button class="btn btn--primary" bindtap="goReview">去评价</button>
     </block>
     <block wx:if="{{orderDetail.status === 'cancelled'}}">
       <button class="btn btn--ghost" disabled>已取消</button>
     </block>
   </view>
-</view>

@@ -24,7 +24,19 @@ public class ProviderStaffService extends ServiceImpl<ProviderStaffMapper, Provi
      * 新增或更新记录
      */
     public boolean saveOrUpdateRecord(ProviderStaff record) {
-        return this.saveOrUpdate(record);
+        if (record.getId() != null) {
+            return this.lambdaUpdate()
+                    .eq(ProviderStaff::getId, record.getId())
+                    .set(record.getName() != null, ProviderStaff::getName, record.getName())
+                    .set(record.getJobTitle() != null, ProviderStaff::getJobTitle, record.getJobTitle())
+                    .set(record.getWorkPhone() != null, ProviderStaff::getWorkPhone, record.getWorkPhone())
+                    .set(ProviderStaff::getCommunityId, record.getCommunityId())
+                    .set(ProviderStaff::getStatus, record.getStatus())
+                    .set(record.getProviderId() != null, ProviderStaff::getProviderId, record.getProviderId())
+                    .set(record.getUserId() != null, ProviderStaff::getUserId, record.getUserId())
+                    .update();
+        }
+        return this.save(record);
     }
 
     /**

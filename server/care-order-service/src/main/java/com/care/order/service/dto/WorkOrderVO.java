@@ -29,8 +29,29 @@ public class WorkOrderVO {
     /** 服务项名称 */
     private String serviceName;
 
+    /** 服务项简介 */
+    private String serviceDescription;
+
+    /** 服务单价（下单时服务商定价） */
+    private BigDecimal unitPrice;
+
     /** 服务商机构名称 */
     private String providerName;
+
+    /** 老人姓名 */
+    private String elderlyName;
+
+    /** 老人手机号 */
+    private String elderlyPhone;
+
+    /** 社区名称 */
+    private String communityName;
+
+    /** 服务人员姓名 */
+    private String staffName;
+
+    /** 服务人员手机号 */
+    private String staffPhone;
 
     /** 下单时间 */
     private LocalDateTime createTime;

@@ -93,7 +93,7 @@ public class WorkOrderController {
      * 按社区查询工单列表
      */
     @GetMapping("/listByCommunity/{communityId}")
-    public R<List<WorkOrder>> listByCommunity(@PathVariable Integer communityId) {
+    public R<List<WorkOrderVO>> listByCommunity(@PathVariable Integer communityId) {
         return R.ok(workOrderService.listByCommunity(communityId));
     }
 
@@ -101,7 +101,7 @@ public class WorkOrderController {
      * 按服务商查询工单列表
      */
     @GetMapping("/listByProvider/{providerId}")
-    public R<List<WorkOrder>> listByProvider(@PathVariable Long providerId) {
+    public R<List<WorkOrderVO>> listByProvider(@PathVariable Long providerId) {
         return R.ok(workOrderService.listByProvider(providerId));
     }
 

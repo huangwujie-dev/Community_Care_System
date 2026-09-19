@@ -12,15 +12,26 @@ const STATUS_MAP = {
 
 Page({
   data: {
-    orderDetail: {}
+    orderDetail: {},
+    refreshing: false
   },
 
   onLoad(options) {
     const id = options.id
-    if (id) this.loadOrderDetail(id)
+    if (id) {
+      this._orderId = id
+      this.loadOrderDetail(id)
+    }
   },
 
-  loadOrderDetail(id) {
+  // 下拉刷新
+  onRefresh() {
+    if (!this._orderId) return
+    this.setData({ refreshing: true })
+    this.loadOrderDetail(this._orderId, () => this.setData({ refreshing: false }))
+  },
+
+  loadOrderDetail(id, done) {
     api.getOrderDetail(id).then(res => {
       const item = res.data || res || {}
       const sm = STATUS_MAP[item.status] || STATUS_MAP[0]
@@ -32,12 +43,15 @@ Page({
           id: String(item.id),
           orderNo: item.orderNo || '',
           status: group,
+          rawStatus: item.status,
           statusIcon: sm.icon,
           statusLabel: sm.label,
           statusDesc: sm.desc,
           serviceName: item.serviceName || '服务',
+          providerId: item.providerId || '',
           provider: item.providerName || '待分配',
-          staffName: item.staffId ? ('员工#' + item.staffId) : '待分配',
+          staffId: item.staffId || '',
+          staffName: item.staffName || (item.staffId ? ('员工#' + item.staffId) : '待分配'),
           appointmentTime: (item.appointmentDate || '') + (item.appointmentTime ? ' ' + item.appointmentTime : ''),
           address: item.address || '',
           serviceFee: item.amount != null ? item.amount : '-',
@@ -46,8 +60,10 @@ Page({
           createTime: item.createTime ? String(item.createTime).replace('T', ' ').slice(0, 16) : ''
         }
       })
+      if (done) done()
     }).catch(() => {
       wx.showToast({ title: '加载失败', icon: 'none' })
+      if (done) done()
     })
   },
 
@@ -92,6 +108,14 @@ Page({
   },
 
   goReview() {
-    wx.showToast({ title: '跳转评价页面', icon: 'none' })
+    const d = this.data.orderDetail
+    // 跳转评价页，带上下单所需信息（中文参数 encodeURIComponent）
+    wx.navigateTo({
+      url: '/pages/evaluation/index?orderId=' + d.id +
+        '&providerId=' + (d.providerId || '') +
+        '&serviceName=' + encodeURIComponent(d.serviceName || '服务') +
+        '&providerName=' + encodeURIComponent(d.provider || '') +
+        '&staffName=' + encodeURIComponent(d.staffName || '')
+    })
   }
 })

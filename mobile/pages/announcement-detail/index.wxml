@@ -1,0 +1,25 @@
+<!-- 导航栏固定在顶部，不随内容滚动 -->
+<navigation-bar title="公告详情" background="#ffffff" color="#1c1917" back="{{true}}" />
+<!-- 下拉刷新 -->
+<scroll-view class="page-scroll" scroll-y show-scrollbar="{{false}}"
+             refresher-enabled="{{true}}" refresher-default-style="black"
+             refresher-triggered="{{refreshing}}" bindrefresherrefresh="onRefresh">
+  <view class="page">
+    <view class="detail-card" wx:if="{{detail}}">
+      <view class="detail-head">
+        <text class="detail-tag {{tagClass}}">{{detail.type}}</text>
+        <text class="detail-time">{{timeText}}</text>
+      </view>
+      <view class="detail-title">{{detail.title}}</view>
+      <view class="detail-publisher" wx:if="{{detail.publisherName}}">发布者：{{detail.publisherName}}</view>
+      <view class="detail-divider"></view>
+      <text class="detail-content">{{detail.content || '（无正文内容）'}}</text>
+    </view>
+
+    <view class="detail-empty" wx:if="{{notFound}}">
+      <text>公告不存在或已下架</text>
+    </view>
+
+    <view class="bottom-placeholder"></view>
+  </view>
+</scroll-view>

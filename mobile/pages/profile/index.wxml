@@ -1,7 +1,7 @@
 <!-- 我的页面 -->
 <view class="page">
   <!-- 自定义导航栏 -->
-  <navigation-bar title="我的" background="#ffffff" color="#1c1917" back="{{true}}" />
+  <navigation-bar title="我的" background="#ffffff" color="#1c1917" back="{{false}}" />
 
   <!-- 顶部用户信息区 -->
   <view class="header">

@@ -1,7 +1,7 @@
 <!-- 服务预约页 -->
 <view class="page">
   <!-- 自定义导航栏 -->
-  <navigation-bar title="服务预约" background="#ffffff" color="#1c1917" showBack="{{true}}" />
+  <navigation-bar title="服务预约" background="#ffffff" color="#1c1917" back="{{false}}" />
 
   <!-- 搜索框 -->
   <view class="search-bar">

@@ -1,7 +1,5 @@
-<!-- 登录注册页面 -->
-<!-- Skyline 渲染引擎下页面默认不滚动，需用 scroll-view 承载可滚动内容 -->
-<scroll-view scroll-y class="page-scroll" show-scrollbar="{{false}}">
-  <view class="page">
+<!-- 登录注册页面（固定不滚动） -->
+<view class="page">
     <!-- 顶部标题 -->
     <view class="header">
       <view class="logo">🏠</view>
@@ -41,11 +39,14 @@
 
       <button class="btn-primary" bindtap="onLogin">登 录</button>
 
-      <view class="switch-text" wx:if="{{loginType === 'password'}}" bindtap="toReset">
-        忘记密码？<text class="link">重置密码</text>
+      <!-- 密码登录：忘记密码 与 还没有账号 并排 -->
+      <view class="switch-row" wx:if="{{loginType === 'password'}}">
+        <text class="switch-text" bindtap="toReset">忘记密码？<text class="link">重置密码</text></text>
+        <text class="switch-text" bindtap="toRegister">还没有账号？<text class="link">立即注册</text></text>
       </view>
-      <view class="switch-text" bindtap="toRegister">
-        还没有账号？<text class="link">立即注册</text>
+      <!-- 验证码登录：还没有账号 居中一行 -->
+      <view class="switch-row switch-row--center" wx:else>
+        <text class="switch-text" bindtap="toRegister">还没有账号？<text class="link">立即注册</text></text>
       </view>
     </view>
 
@@ -59,20 +60,6 @@
       <view class="form-item">
         <text class="label">身份证号</text>
         <input class="input" maxlength="18" placeholder="请输入身份证号" value="{{idCard}}" bindinput="onIdCardInput" />
-      </view>
-
-      <view class="form-item">
-        <text class="label">身份</text>
-        <view class="role-row">
-          <view class="role-item {{role === 1 ? 'active' : ''}}" data-role="1" bindtap="onSelectRole">
-            <text class="role-icon">👴</text>
-            <text class="role-name">老人</text>
-          </view>
-          <view class="role-item {{role === 2 ? 'active' : ''}}" data-role="2" bindtap="onSelectRole">
-            <text class="role-icon">👨‍👩‍👧</text>
-            <text class="role-name">家属</text>
-          </view>
-        </view>
       </view>
 
       <view class="form-item">
@@ -104,8 +91,8 @@
 
       <button class="btn-primary" bindtap="onRegister">注 册</button>
 
-      <view class="switch-text" bindtap="toLogin">
-        已有账号？<text class="link">去登录</text>
+      <view class="switch-row switch-row--center">
+        <text class="switch-text" bindtap="toLogin">已有账号？<text class="link">去登录</text></text>
       </view>
     </view>
 
@@ -145,4 +132,3 @@
       </view>
     </view>
   </view>
-</scroll-view>

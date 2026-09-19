@@ -317,7 +317,7 @@ public class UserService extends ServiceImpl<UserMapper, User> {
     /**
      * 校验短信验证码
      */
-    private void validateCode(String phone, String code) {
+    public void validateCode(String phone, String code) {
         if (phone == null || phone.isEmpty()) {
             throw new RuntimeException("手机号不能为空");
         }

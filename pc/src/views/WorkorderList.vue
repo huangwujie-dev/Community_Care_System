@@ -16,7 +16,10 @@
       </template>
       <el-table v-loading="loading" :data="filteredWorkorders" stripe style="width: 100%">
         <el-table-column prop="orderNo" label="工单号" min-width="180" />
-        <el-table-column prop="serviceName" label="服务" min-width="120" />
+        <el-table-column prop="serviceName" label="服务类型" min-width="120" />
+        <el-table-column label="服务简介" min-width="220" show-overflow-tooltip>
+          <template #default="{ row }">{{ row.serviceDescription || '-' }}</template>
+        </el-table-column>
         <el-table-column label="老人" width="110">
           <template #default="{ row }">{{ row.elder }}</template>
         </el-table-column>
@@ -28,9 +31,10 @@
             <el-tag :type="statusType(row.status)" effect="light" round>{{ statusText(row.status) }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="130">
+        <el-table-column label="操作" width="130" align="center">
           <template #default="{ row }">
             <el-button v-if="row.status === 0" link type="primary" @click="openAssign(row)">分配服务商</el-button>
+            <el-button v-else-if="row.status === 5 || row.status === 6" link type="danger" @click="handleDelete(row)">删除</el-button>
             <span v-else>-</span>
           </template>
         </el-table-column>
@@ -51,8 +55,8 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
-import { getOrderList, getProviderList, assignProvider } from '../api'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { getOrderList, getProviderList, assignProvider, deleteOrder } from '../api'
 
 const loading = ref(false)
 const activeStatus = ref('all')
@@ -92,8 +96,9 @@ async function loadWorkorders() {
       workorders.value = (res.data.data || []).map(item => ({
         id: item.id,
         orderNo: item.orderNo,
-        serviceName: item.serviceName || '服务',
-        elder: item.elderlyUserId ? ('老人#' + item.elderlyUserId) : '-',
+        serviceName: item.serviceName || (item.itemId ? '服务#' + item.itemId : '服务'),
+        serviceDescription: item.serviceDescription || '',
+        elder: item.elderlyName || (item.elderlyUserId ? ('老人#' + item.elderlyUserId) : '-'),
         provider: item.providerName || '未分配',
         status: item.status,
         group: statusGroup(item.status)
@@ -140,6 +145,32 @@ async function handleAssign() {
     ElMessage.error('分配失败')
   } finally {
     assigning.value = false
+  }
+}
+
+async function handleDelete(row) {
+  try {
+    await ElMessageBox.confirm(
+      `确认删除工单 ${row.orderNo || row.id} 吗？删除后不可恢复。`,
+      '删除确认',
+      { confirmButtonText: '确认删除', cancelButtonText: '取消', type: 'warning' }
+    )
+  } catch {
+    return
+  }
+  loading.value = true
+  try {
+    const res = await deleteOrder(row.id)
+    if (res.data.code === 200) {
+      ElMessage.success('删除成功')
+      await loadWorkorders()
+    } else {
+      ElMessage.error(res.data.message || '删除失败')
+    }
+  } catch (e) {
+    ElMessage.error('删除失败')
+  } finally {
+    loading.value = false
   }
 }
 

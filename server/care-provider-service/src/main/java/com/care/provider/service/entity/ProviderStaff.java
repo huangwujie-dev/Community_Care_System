@@ -30,6 +30,10 @@ public class ProviderStaff implements java.io.Serializable {
     @TableField(value = "user_id")
     private Long userId;
 
+    /** 姓名 */
+    @TableField(value = "name")
+    private String name;
+
     /** 岗位：护理员、配送员等 */
     @TableField(value = "job_title")
     private String jobTitle;
@@ -42,8 +46,8 @@ public class ProviderStaff implements java.io.Serializable {
     @TableField(value = "status")
     private Integer status;
 
-    /** 服务社区ID */
+    /** 服务社区ID，多个以逗号分隔，如 "1,2" */
     @TableField(value = "community_id")
-    private Integer communityId;
+    private String communityId;
 
 }

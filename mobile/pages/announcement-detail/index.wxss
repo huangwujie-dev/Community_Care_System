@@ -1,0 +1,86 @@
+page {
+  background: #fafaf9;
+}
+
+/* Skyline 铁律：竖向滚动的 scroll-view 必须有明确高度（顶部扣除固定导航栏） */
+.page-scroll {
+  height: calc(100vh - 44px - env(safe-area-inset-top));
+}
+
+.page {
+  padding: 0 8rpx;
+}
+
+.detail-card {
+  background: #ffffff;
+  border-radius: 16rpx;
+  padding: 36rpx 32rpx;
+  margin-top: 24rpx;
+  box-shadow: 0 2rpx 16rpx rgba(0, 0, 0, 0.06);
+}
+
+.detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.detail-tag {
+  font-size: 22rpx;
+  color: #ffffff;
+  background: #ef4444;
+  border-radius: 8rpx;
+  padding: 4rpx 14rpx;
+}
+
+.detail-tag.tag--activity {
+  background: #22c55e;
+}
+
+.detail-tag.tag--remind {
+  background: #3b82f6;
+}
+
+.detail-time {
+  font-size: 24rpx;
+  color: #a8a29e;
+}
+
+.detail-title {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #1c1917;
+  line-height: 1.5;
+  margin-top: 24rpx;
+}
+
+.detail-publisher {
+  font-size: 24rpx;
+  color: #78716c;
+  margin-top: 16rpx;
+}
+
+.detail-divider {
+  height: 1rpx;
+  background: #f0eeec;
+  margin: 28rpx 0;
+}
+
+.detail-content {
+  display: block;
+  font-size: 28rpx;
+  color: #44403c;
+  line-height: 1.9;
+}
+
+.detail-empty {
+  display: flex;
+  justify-content: center;
+  padding: 120rpx 0;
+  font-size: 26rpx;
+  color: #a8a29e;
+}
+
+.bottom-placeholder {
+  height: 60rpx;
+}

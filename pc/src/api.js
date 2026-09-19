@@ -58,6 +58,9 @@ export function assignProvider(orderId, providerId) {
 export function cancelOrder(orderId) {
   return request.post(`/order/workOrder/cancel/${orderId}`)
 }
+export function deleteOrder(orderId) {
+  return request.delete(`/order/workOrder/${orderId}`)
+}
 
 // === 服务商 ===
 export function getProviderList() { return request.get('/provider/list') }
@@ -84,6 +87,10 @@ export function deleteProviderService(id) { return request.delete(`/service/prov
 
 // === 平台服务项目录 ===
 export function getServiceItems() { return request.get('/service/serviceItem/list') }
+export function saveServiceItem(data) { return request.post('/service/serviceItem/save', data) }
+export function updateServiceItem(data) { return request.put('/service/serviceItem/update', data) }
+export function deleteServiceItem(id) { return request.delete(`/service/serviceItem/${id}`) }
+export function getServiceCategories() { return request.get('/service/serviceCategory/list') }
 
 // === 服务上架审核 ===
 export function getServiceAuditList(status) { return request.get(`/service/providerService/listByStatus/${status}`) }
@@ -106,5 +113,14 @@ export function getEvaluations() { return request.get('/evaluation/list') }
 export function getSystemConfig() { return request.get('/notice/systemConfig/list') }
 export function saveSystemConfig(data) { return request.post('/notice/systemConfig/save', data) }
 export function updateSystemConfig(data) { return request.put('/notice/systemConfig/update', data) }
+
+// === 社区公告 ===
+export function getAnnouncements() { return request.get('/notice/announcement/list') }
+export function getMyAnnouncements() { return request.get('/notice/announcement/listMine') }
+export function publishAnnouncement(data) { return request.post('/notice/announcement/save', data) }
+export function auditAnnouncement(id, pass, remark) {
+  return request.put(`/notice/announcement/audit/${id}?pass=${pass}&remark=${encodeURIComponent(remark || '')}`)
+}
+export function deleteAnnouncement(id) { return request.delete(`/notice/announcement/${id}`) }
 
 export default request

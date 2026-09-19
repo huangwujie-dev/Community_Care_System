@@ -14,10 +14,12 @@ import AdminDashboard from '../views/AdminDashboard.vue'
 import UserManagement from '../views/UserManagement.vue'
 import ProviderAudit from '../views/ProviderAudit.vue'
 import ServiceAudit from '../views/ServiceAudit.vue'
+import ServiceItemManagement from '../views/ServiceItemManagement.vue'
 import QualitySupervision from '../views/QualitySupervision.vue'
 import WorkorderList from '../views/WorkorderList.vue'
 import StaffSchedule from '../views/StaffSchedule.vue'
 import EvaluationManagement from '../views/EvaluationManagement.vue'
+import AnnouncementManagement from '../views/AnnouncementManagement.vue'
 import Settings from '../views/Settings.vue'
 
 // 服务商工作台视图
@@ -26,6 +28,7 @@ import ProviderServices from '../views/ProviderServices.vue'
 import ProviderWorkorders from '../views/ProviderWorkorders.vue'
 import ProviderStaff from '../views/ProviderStaff.vue'
 import ProviderEvaluations from '../views/ProviderEvaluations.vue'
+import ProviderAnnouncements from '../views/ProviderAnnouncements.vue'
 import ProviderAccount from '../views/ProviderAccount.vue'
 
 const routes = [
@@ -73,6 +76,12 @@ const routes = [
         meta: { title: '服务上架审核' }
       },
       {
+        path: 'service-items',
+        name: 'ServiceItemManagement',
+        component: ServiceItemManagement,
+        meta: { title: '服务项目管理' }
+      },
+      {
         path: 'quality',
         name: 'QualitySupervision',
         component: QualitySupervision,
@@ -95,6 +104,12 @@ const routes = [
         name: 'EvaluationManagement',
         component: EvaluationManagement,
         meta: { title: '评价管理' }
+      },
+      {
+        path: 'announcements',
+        name: 'AnnouncementManagement',
+        component: AnnouncementManagement,
+        meta: { title: '公告管理' }
       },
       {
         path: 'settings',
@@ -140,6 +155,12 @@ const routes = [
         name: 'ProviderEvaluations',
         component: ProviderEvaluations,
         meta: { title: '评价查看' }
+      },
+      {
+        path: 'announcements',
+        name: 'ProviderAnnouncements',
+        component: ProviderAnnouncements,
+        meta: { title: '公告发布' }
       },
       {
         path: 'account',

@@ -38,6 +38,10 @@
           <el-icon><Star /></el-icon>
           <span>评价查看</span>
         </el-menu-item>
+        <el-menu-item index="/provider/announcements">
+          <el-icon><Bell /></el-icon>
+          <span>公告发布</span>
+        </el-menu-item>
         <el-menu-item index="/provider/account">
           <el-icon><Postcard /></el-icon>
           <span>账户信息</span>
@@ -117,7 +121,7 @@ async function handleLogout() {
 }
 
 .sidebar {
-  width: 256px;
+  width: 200px;
   background-color: #ffffff;
   border-right: 1px solid var(--care-border);
   display: flex;
@@ -132,7 +136,7 @@ async function handleLogout() {
   height: 64px;
   display: flex;
   align-items: center;
-  padding: 0 24px;
+  padding: 0 16px;
   border-bottom: 1px solid var(--care-border);
 }
 
@@ -161,7 +165,7 @@ async function handleLogout() {
 }
 
 .menu-group-title {
-  padding: 12px 24px 6px;
+  padding: 12px 16px 6px;
   font-size: 12px;
   font-weight: 600;
   color: var(--care-text-secondary);

@@ -7,12 +7,15 @@ page {
 }
 
 /* 标签栏 */
+/* Skyline 铁律：横向 scroll-view 同样必须有明确高度，否则整行塌陷 */
 .tabs {
   white-space: nowrap;
   background: #fff;
   padding: 32rpx 24rpx 16rpx;
   display: flex;
   gap: 12rpx;
+  height: 108rpx;
+  box-sizing: border-box;
 }
 
 .tab-item {
@@ -34,8 +37,13 @@ page {
 }
 
 /* 订单列表 */
+/* Skyline 铁律：竖向 scroll-view 必须有明确高度，否则高度算成 0 整块不渲染 */
+/* 可用高度 = 100vh - 导航栏(44px+安全区) - 状态Tab(108rpx) - 底部tabBar(140rpx) */
 .order-list {
   padding: 0 24rpx;
+  box-sizing: border-box;
+  height: calc(100vh - 248rpx - 44px);
+  height: calc(100vh - 248rpx - 44px - env(safe-area-inset-top));
 }
 
 /* 订单卡片 */

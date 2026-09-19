@@ -1,0 +1,237 @@
+page {
+  background: #fafaf9;
+}
+
+/* Skyline 铁律：竖向滚动的 scroll-view 必须有明确高度（顶部扣除固定导航栏） */
+.page-scroll {
+  height: calc(100vh - 44px - env(safe-area-inset-top));
+}
+
+.page {
+  padding: 0 24rpx 60rpx;
+}
+
+/* 顶部说明 */
+.tips {
+  display: flex;
+  align-items: flex-start;
+  gap: 12rpx;
+  background: #fefce8;
+  border: 1rpx solid #fde68a;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  margin-top: 24rpx;
+}
+
+.tips-icon {
+  font-size: 28rpx;
+  flex-shrink: 0;
+}
+
+.tips-text {
+  font-size: 24rpx;
+  color: #92400e;
+  line-height: 36rpx;
+}
+
+/* 表单 */
+.section {
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 12rpx 28rpx;
+  margin-top: 24rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+}
+
+.form-item {
+  display: flex;
+  align-items: center;
+  padding: 26rpx 0;
+  border-bottom: 1rpx solid #f5f5f4;
+}
+
+.form-item--last {
+  border-bottom: none;
+}
+
+.form-label {
+  width: 150rpx;
+  font-size: 26rpx;
+  color: #57534e;
+  flex-shrink: 0;
+}
+
+.form-input {
+  flex: 1;
+  font-size: 26rpx;
+  color: #1c1917;
+}
+
+.form-input--code {
+  flex: 1;
+}
+
+.form-placeholder {
+  color: #a8a29e;
+}
+
+.form-picker {
+  flex: 1;
+}
+
+.picker-value {
+  font-size: 26rpx;
+  color: #1c1917;
+}
+
+.picker-placeholder {
+  color: #a8a29e;
+}
+
+.btn-code {
+  background: #0d9488;
+  color: #fff;
+  font-size: 22rpx;
+  border-radius: 28rpx;
+  flex-shrink: 0;
+  margin-left: 12rpx;
+  padding: 0 20rpx;
+  line-height: 56rpx;
+}
+
+.btn-code::after {
+  border: none;
+}
+
+.btn-code--disabled {
+  background: #d6d3d1;
+  color: #fff;
+}
+
+/* 已绑定的亲属 */
+.section--binds {
+  padding: 24rpx 28rpx 8rpx;
+}
+
+.binds-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 16rpx;
+}
+
+.binds-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #1c1917;
+}
+
+.binds-count {
+  font-size: 22rpx;
+  color: #0d9488;
+}
+
+.bind-item {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #f5f5f4;
+}
+
+.bind-item:last-of-type {
+  border-bottom: none;
+}
+
+.bind-avatar {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 50%;
+  background: #ccfbf1;
+  color: #0f766e;
+  font-size: 28rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.bind-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.bind-name-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.bind-name {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #1c1917;
+}
+
+.bind-relation {
+  font-size: 20rpx;
+  color: #0d9488;
+  background: #f0fdfa;
+  border-radius: 8rpx;
+  padding: 2rpx 12rpx;
+}
+
+.bind-phone {
+  font-size: 24rpx;
+  color: #78716c;
+}
+
+.bind-badge {
+  font-size: 20rpx;
+  color: #16a34a;
+  flex-shrink: 0;
+}
+
+.binds-empty {
+  padding: 24rpx 0 28rpx;
+  font-size: 24rpx;
+  color: #a8a29e;
+  text-align: center;
+}
+
+/* 提交按钮：无背景，固定悬浮底部 */
+.submit-placeholder {
+  height: 160rpx;
+}
+
+.submit-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: transparent;
+  padding: 20rpx 48rpx;
+  padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
+}
+
+.btn-submit {
+  background: #0d9488;
+  color: #fff;
+  font-size: 30rpx;
+  font-weight: 600;
+  border-radius: 44rpx;
+  line-height: 88rpx;
+  height: 88rpx;
+}
+
+.btn-submit::after {
+  border: none;
+}
+
+.btn-submit--disabled {
+  opacity: 0.6;
+}

@@ -1,7 +1,7 @@
 <!-- 健康档案页 -->
 <view class="page">
   <!-- 自定义导航栏 -->
-  <navigation-bar title="健康档案" background="#ffffff" color="#1c1917" back="{{true}}" />
+  <navigation-bar title="健康档案" background="#ffffff" color="#1c1917" back="{{false}}" />
 
   <!-- 用户信息卡片 -->
   <view class="user-card">
@@ -51,8 +51,8 @@
     </view>
   </view>
 
-  <!-- 底部按钮 -->
-  <view class="bottom-bar">
+  <!-- 底部按钮（家属只读，不显示添加） -->
+  <view class="bottom-bar" wx:if="{{!isFamily}}">
     <button class="btn-add" bindtap="onAddRecord">添加记录</button>
   </view>
 

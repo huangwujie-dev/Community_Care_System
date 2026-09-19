@@ -34,6 +34,10 @@
           <el-icon><Goods /></el-icon>
           <span>服务上架审核</span>
         </el-menu-item>
+        <el-menu-item index="/admin/service-items">
+          <el-icon><Notebook /></el-icon>
+          <span>服务项目管理</span>
+        </el-menu-item>
         <el-menu-item index="/admin/quality">
           <el-icon><Collection /></el-icon>
           <span>质量监管</span>
@@ -49,6 +53,10 @@
         <el-menu-item index="/admin/evaluations">
           <el-icon><ChatDotRound /></el-icon>
           <span>评价管理</span>
+        </el-menu-item>
+        <el-menu-item index="/admin/announcements">
+          <el-icon><Bell /></el-icon>
+          <span>公告管理</span>
         </el-menu-item>
         <el-menu-item index="/admin/settings">
           <el-icon><Setting /></el-icon>

@@ -74,10 +74,12 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
         String role = parts.length > 1 ? parts[1] : "";
         String realName = parts.length > 2 ? parts[2] : "";
 
+        // HTTP 头默认按 ISO-8859-1 解码，中文会乱码：先 URL 编码，下游服务用 URLDecoder.decode 还原
+        String encodedName = java.net.URLEncoder.encode(realName, StandardCharsets.UTF_8);
         ServerHttpRequest mutated = exchange.getRequest().mutate()
                 .header("X-User-Id", userId)
                 .header("X-User-Role", role)
-                .header("X-User-Name", realName)
+                .header("X-User-Name", encodedName)
                 .build();
         return chain.filter(exchange.mutate().request(mutated).build());
     }

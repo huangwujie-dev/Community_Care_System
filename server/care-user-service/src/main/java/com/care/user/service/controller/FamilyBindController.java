@@ -1,6 +1,7 @@
 package com.care.user.service.controller;
 
 import com.care.common.R;
+import com.care.user.service.dto.FamilyBindRegisterRequest;
 import com.care.user.service.entity.FamilyBind;
 import com.care.user.service.service.FamilyBindService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,6 +18,19 @@ public class FamilyBindController {
 
     @Autowired
     private FamilyBindService familyBindService;
+
+    /**
+     * 亲属绑定：注册（或复用）家属账号并建立绑定关系，需登录（老人/家属端）
+     */
+    @PostMapping("/bindRegister")
+    public R<FamilyBind> bindRegister(@RequestBody FamilyBindRegisterRequest request,
+                                      @RequestHeader(value = "X-User-Id", required = false) Long elderlyUserId) {
+        try {
+            return R.ok(familyBindService.bindRegister(elderlyUserId, request));
+        } catch (RuntimeException e) {
+            return R.error(400, e.getMessage());
+        }
+    }
 
     /**
      * 查询列表

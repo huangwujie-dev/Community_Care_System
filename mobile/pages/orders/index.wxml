@@ -1,6 +1,6 @@
 <view class="page">
   <!-- 自定义导航栏 -->
-  <navigation-bar title="我的订单" background="#ffffff" color="#1c1917" back="{{true}}" />
+  <navigation-bar title="我的订单" background="#ffffff" color="#1c1917" back="{{false}}" />
 
   <!-- 订单状态 tab -->
   <scroll-view class="tabs" scroll-x enable-flex>
@@ -14,7 +14,8 @@
   </scroll-view>
 
   <!-- 订单列表 -->
-  <scroll-view class="order-list" scroll-y wx:if="{{filteredOrders.length > 0}}" show-scrollbar="{{false}}">
+  <scroll-view class="order-list" scroll-y wx:if="{{filteredOrders.length > 0}}" show-scrollbar="{{false}}"
+               style="{{listHeight ? 'height:' + listHeight + 'px' : ''}}">
     <view class="order-card"
           wx:for="{{filteredOrders}}"
           wx:key="id"

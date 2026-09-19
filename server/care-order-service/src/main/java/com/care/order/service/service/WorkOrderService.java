@@ -54,7 +54,7 @@ public class WorkOrderService extends ServiceImpl<WorkOrderMapper, WorkOrder> {
      * 条件查询工单（联表返回）
      */
     public List<WorkOrderVO> listByCondition(Long elderlyUserId, Integer status, Long providerId) {
-        return this.baseMapper.listVO(elderlyUserId, status, providerId);
+        return this.baseMapper.listVO(elderlyUserId, status, providerId, null);
     }
 
     /**
@@ -84,17 +84,17 @@ public class WorkOrderService extends ServiceImpl<WorkOrderMapper, WorkOrder> {
     }
 
     /**
-     * 按社区查询工单
+     * 按社区查询工单（联表返回老人姓名/社区名/员工姓名）
      */
-    public List<WorkOrder> listByCommunity(Integer communityId) {
-        return this.lambdaQuery().eq(WorkOrder::getCommunityId, communityId).list();
+    public List<WorkOrderVO> listByCommunity(Integer communityId) {
+        return this.baseMapper.listVO(null, null, null, communityId);
     }
 
     /**
-     * 按服务商查询工单
+     * 按服务商查询工单（联表返回老人姓名/社区名/员工姓名）
      */
-    public List<WorkOrder> listByProvider(Long providerId) {
-        return this.lambdaQuery().eq(WorkOrder::getProviderId, providerId).list();
+    public List<WorkOrderVO> listByProvider(Long providerId) {
+        return this.baseMapper.listVO(null, null, providerId, null);
     }
 
     /**

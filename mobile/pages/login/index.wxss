@@ -1,32 +1,31 @@
-.page-scroll {
-  height: 100vh;
-}
-
 .page {
   min-height: 100vh;
   background: linear-gradient(180deg, #4A90D9 0%, #ffffff 40%);
   padding: 0 48rpx;
-  padding-bottom: 60rpx;
-  padding-bottom: calc(env(safe-area-inset-bottom) + 60rpx);
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: calc(env(safe-area-inset-bottom) + 30rpx);
   box-sizing: border-box;
+  /* 整体内容上下左右居中：内容不满一屏时垂直居中，超屏时仍可滚动 */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .header {
-  padding-top: calc(env(safe-area-inset-top) + 160rpx);
   text-align: center;
-  margin-bottom: 80rpx;
+  margin-bottom: 40rpx;
 }
 
 .logo {
-  font-size: 96rpx;
-  margin-bottom: 20rpx;
+  font-size: 72rpx;
+  margin-bottom: 12rpx;
 }
 
 .title {
-  font-size: 44rpx;
+  font-size: 40rpx;
   font-weight: bold;
   color: #ffffff;
-  margin-bottom: 12rpx;
+  margin-bottom: 8rpx;
 }
 
 .subtitle {
@@ -37,7 +36,7 @@
 .form {
   background: #ffffff;
   border-radius: 24rpx;
-  padding: 48rpx 40rpx;
+  padding: 32rpx 36rpx;
   box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.08);
 }
 
@@ -76,19 +75,19 @@
 }
 
 .form-item {
-  margin-bottom: 36rpx;
+  margin-bottom: 24rpx;
 }
 
 .label {
   display: block;
   font-size: 26rpx;
   color: #666;
-  margin-bottom: 12rpx;
+  margin-bottom: 8rpx;
 }
 
 .input {
   width: 100%;
-  height: 88rpx;
+  height: 80rpx;
   border: 2rpx solid #e0e0e0;
   border-radius: 12rpx;
   padding: 0 24rpx;
@@ -109,8 +108,8 @@
 
 .code-btn {
   width: 200rpx;
-  height: 88rpx;
-  line-height: 88rpx;
+  height: 80rpx;
+  line-height: 80rpx;
   text-align: center;
   background: #4A90D9;
   color: #fff;
@@ -123,53 +122,31 @@
   background: #b0b0b0;
 }
 
-.role-row {
-  display: flex;
-  gap: 24rpx;
-}
-
-.role-item {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  height: 160rpx;
-  border: 2rpx solid #e0e0e0;
-  border-radius: 16rpx;
-  background: #f9f9f9;
-}
-
-.role-item.active {
-  border-color: #4A90D9;
-  background: #e8f2ff;
-}
-
-.role-icon {
-  font-size: 48rpx;
-  margin-bottom: 8rpx;
-}
-
-.role-name {
-  font-size: 28rpx;
-  color: #333;
-}
-
 .btn-primary {
   width: 100%;
-  height: 96rpx;
-  line-height: 96rpx;
+  height: 88rpx;
+  line-height: 88rpx;
   background: #4A90D9;
   color: #fff;
-  border-radius: 48rpx;
+  border-radius: 44rpx;
   font-size: 34rpx;
-  margin-top: 16rpx;
+  margin-top: 12rpx;
   border: none;
 }
 
+/* 登录方式对应的底部链接行：左右两端并排 */
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 24rpx;
+}
+
+.switch-row--center {
+  justify-content: center;
+}
+
 .switch-text {
-  text-align: center;
-  margin-top: 40rpx;
   font-size: 28rpx;
   color: #999;
 }

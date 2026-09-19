@@ -21,13 +21,20 @@
     </view>
   </view>
 
-  <!-- 一键 SOS 紧急求助 -->
-  <view class="sos-btn" bindtap="onSOS">
+  <!-- 一键 SOS 紧急求助（仅老人账号显示，家属账号不提供 SOS） -->
+  <view class="sos-btn" wx:if="{{!isFamily}}" bindtap="onSOS">
     <text class="sos-text">一键 SOS 紧急求助</text>
   </view>
 
-  <!-- 快捷服务 -->
-  <view class="quick-services">
+  <!-- 家属视角：正在查看绑定的老人 -->
+  <view class="family-banner" wx:if="{{isFamily}}">
+    <text class="family-banner__icon">👨‍👩‍👧</text>
+    <text class="family-banner__text" wx:if="{{hasTarget}}">正在查看：{{targetName}}{{targetRelation && targetRelation !== '本人' ? '（' + targetRelation + '）' : ''}} 的健康档案与订单</text>
+    <text class="family-banner__text" wx:else>暂未绑定老人账号，请联系老人在「亲属绑定」中绑定您</text>
+  </view>
+
+  <!-- 快捷服务：家属账号去掉亲属绑定/我的社区后放大展示 -->
+  <view class="quick-services {{isFamily ? 'quick--large' : ''}}">
     <view
       class="quick-item"
       wx:for="{{quickServices}}"
@@ -42,6 +49,24 @@
     </view>
   </view>
 
+  <!-- 社区公告：多条时上下滑动查看 -->
+  <view class="section">
+    <view class="section-title">社区公告</view>
+    <scroll-view class="announcement-list" scroll-y show-scrollbar="{{false}}" wx:if="{{announcements.length > 0}}">
+      <view class="announcement-item" wx:for="{{announcements}}" wx:key="id" bindtap="onAnnouncementTap" data-id="{{item.id}}">
+        <text class="announcement-tag {{item.tagClass}}">{{item.tag}}</text>
+        <view class="announcement-content">
+          <text class="announcement-title">{{item.title}}</text>
+          <text class="announcement-time">{{item.time}}</text>
+        </view>
+        <text class="announcement-arrow">›</text>
+      </view>
+    </scroll-view>
+    <view class="announcement-empty" wx:else>
+      <text>暂无公告</text>
+    </view>
+  </view>
+
   <!-- 服务分类 -->
   <view class="section">
     <view class="section-title">服务分类</view>
@@ -50,23 +75,6 @@
         <text class="service-icon">{{item.icon}}</text>
         <text class="service-name">{{item.name}}</text>
         <text class="service-desc">{{item.desc}}</text>
-      </view>
-    </view>
-  </view>
-
-  <!-- 社区公告 -->
-  <view class="section">
-    <view class="section-title">社区公告</view>
-    <view class="announcement-list">
-      <view class="announcement-item" wx:for="{{announcements}}" wx:key="id">
-        <text class="announcement-tag">{{item.tag}}</text>
-        <view class="announcement-content">
-          <text class="announcement-title">{{item.title}}</text>
-          <text class="announcement-time">{{item.time}}</text>
-        </view>
-      </view>
-      <view class="announcement-empty" wx:if="{{announcements.length === 0}}">
-        <text>暂无公告</text>
       </view>
     </view>
   </view>

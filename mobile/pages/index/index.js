@@ -1,4 +1,8 @@
 const api = require('../../utils/api.js')
+const { resolveTargetElderly } = require('../../utils/family.js')
+
+// 公告类型 → 标签配色类名（通知-红 活动-绿 提醒-蓝）
+const TAG_CLASS = { '通知': 'tag--notice', '活动': 'tag--activity', '提醒': 'tag--remind' }
 
 Page({
   data: {
@@ -11,6 +15,11 @@ Page({
     greeting: '上午好',
     dateText: '',
     communityName: '',
+    // 家属视角：隐藏 SOS，显示正在查看的老人
+    isFamily: false,
+    targetName: '',
+    targetRelation: '',
+    hasTarget: false,
     serviceList: [
       {
         id: 1,
@@ -38,6 +47,7 @@ Page({
       }
     ],
     announcements: [],
+    // 老人账号完整快捷入口
     quickServices: [
       { id: 'services', icon: '📋', name: '服务预约' },
       { id: 'orders', icon: '📦', name: '订单查询' },
@@ -45,6 +55,13 @@ Page({
       { id: 'family', icon: '👨‍👩‍👧', name: '亲属绑定' },
       { id: 'demand', icon: '✏', name: '发布需求' },
       { id: 'community', icon: '🏘', name: '我的社区' }
+    ],
+    // 家属账号：去掉「亲属绑定」「我的社区」，剩余项放大展示
+    familyQuickServices: [
+      { id: 'services', icon: '📋', name: '服务预约' },
+      { id: 'orders', icon: '📦', name: '订单查询' },
+      { id: 'health', icon: '❤', name: '健康档案' },
+      { id: 'demand', icon: '✏', name: '发布需求' }
     ]
   },
 
@@ -72,9 +89,23 @@ Page({
     if (userInfo) {
       this.setData({
         'userInfo.name': userInfo.realName || '用户',
-        communityName: userInfo.communityName || ''
+        communityName: userInfo.communityName || '',
+        isFamily: userInfo.role === 2,
+        quickServices: userInfo.role === 2 ? this.data.familyQuickServices : this.data.quickServices
       })
     }
+    // 家属账号：解析绑定的老人，供订单/健康/预约等页面共用
+    resolveTargetElderly().then((t) => {
+      if (t) {
+        wx.setStorageSync('targetElderly', t)
+        this.setData({ hasTarget: true, targetName: t.name, targetRelation: t.relation })
+      } else {
+        wx.removeStorageSync('targetElderly')
+        this.setData({ hasTarget: false, targetName: '', targetRelation: '' })
+      }
+    })
+    // 刷新公告（平台/服务商新发布的及时可见）
+    this.loadAnnouncements()
   },
 
   /**
@@ -101,25 +132,28 @@ Page({
     this.setData({ greeting, dateText })
   },
 
-  /* 加载社区公告 */
+  /* 加载社区公告（数据库已发布公告，按发布时间倒序） */
   loadAnnouncements() {
-    api.getNotices().then(res => {
-      const list = (res.data || res || [])
-      if (list.length > 0) {
-        const announcements = list.slice(0, 5).map(item => ({
-          id: item.id,
-          tag: item.type || '通知',
-          title: item.title || item.content || '',
-          time: (item.publishTime || item.createTime || '').substring(0, 10)
-        }))
-        this.setData({ announcements })
-      } else {
-        this.setData({ announcements: this.getFallbackAnnouncements() })
-      }
+    api.getAnnouncements().then(res => {
+      // request 返回的是 R 结构体 {code, data}
+      const list = Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : [])
+      const announcements = list.map(item => ({
+        id: item.id,
+        tag: item.type || '通知',
+        tagClass: TAG_CLASS[item.type] || 'tag--notice',
+        title: item.title || '',
+        time: (item.publishTime || item.createTime || '').substring(0, 10)
+      }))
+      this.setData({ announcements })
     }).catch(() => {
-      // 接口未就绪时保留默认公告
-      this.setData({ announcements: this.getFallbackAnnouncements() })
+      this.setData({ announcements: [] })
     })
+  },
+
+  // 点击公告查看详情
+  onAnnouncementTap(e) {
+    const id = e.currentTarget.dataset.id
+    if (id) wx.navigateTo({ url: '/pages/announcement-detail/index?id=' + id })
   },
 
   /* 加载平台服务分类（与后台维护的分类保持一致） */
@@ -128,9 +162,9 @@ Page({
       const body = res || {}
       const list = Array.isArray(body.data) ? body.data : (Array.isArray(body) ? body : [])
       if (!list.length) return
-      const icons = { 1: '🍽', 2: '🛁', 3: '🏥', 4: '🧹', 5: '💊', 6: '🩺' }
+      const icons = { 1: '🍽', 2: '🛁', 3: '🏥', 4: '🧹', 5: '💊', 6: '🚶' }
       const fallbackIcons = ['🍽', '🛁', '🏥', '🧹', '💊']
-      const descs = { 1: '营养配餐上门', 2: '专业洗浴护理', 3: '就医陪诊服务', 4: '日常保洁打扫', 5: '康复理疗照护' }
+      const descs = { 1: '营养配餐上门', 2: '专业洗浴护理', 3: '就医陪诊服务', 4: '日常保洁打扫', 5: '康复理疗照护', 6: '外出陪同代步出行' }
       const serviceList = list.map((c, i) => ({
         id: String(c.id),
         icon: icons[c.id] || fallbackIcons[i % fallbackIcons.length],
@@ -141,29 +175,6 @@ Page({
     }).catch(() => {
       // 接口未就绪时保留默认分类卡片
     })
-  },
-
-  getFallbackAnnouncements() {
-    return [
-      {
-        id: 1,
-        tag: '通知',
-        title: '社区老年活动中心本周五举办健康讲座',
-        time: '2026-09-06'
-      },
-      {
-        id: 2,
-        tag: '活动',
-        title: '重阳节文艺汇演报名开始，欢迎踊跃参加',
-        time: '2026-09-05'
-      },
-      {
-        id: 3,
-        tag: '提醒',
-        title: '本月社区免费体检将于9月15日开始',
-        time: '2026-09-04'
-      }
-    ]
   },
 
   // 一键 SOS 紧急求助
@@ -180,7 +191,7 @@ Page({
       services: '/pages/services/index',
       orders: '/pages/orders/index',
       health: '/pages/health/index',
-      family: '/pages/family-home/index',
+      family: '/pages/family-bind/index',
       demand: '/pages/service-demand/index',
       community: '/pages/community/index'
     }
