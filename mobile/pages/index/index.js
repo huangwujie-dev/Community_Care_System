@@ -1,5 +1,6 @@
 const api = require('../../utils/api.js')
 const { resolveTargetElderly } = require('../../utils/family.js')
+const nav = require('../../utils/nav.js')
 
 // 公告类型 → 标签配色类名（通知-红 活动-绿 提醒-蓝）
 const TAG_CLASS = { '通知': 'tag--notice', '活动': 'tag--activity', '提醒': 'tag--remind' }
@@ -54,14 +55,15 @@ Page({
       { id: 'health', icon: '❤', name: '健康档案' },
       { id: 'family', icon: '👨‍👩‍👧', name: '亲属绑定' },
       { id: 'demand', icon: '✏', name: '发布需求' },
-      { id: 'community', icon: '🏘', name: '我的社区' }
+      { id: 'announcements', icon: '📢', name: '社区公告' }
     ],
-    // 家属账号：去掉「亲属绑定」「我的社区」，剩余项放大展示
+    // 家属账号：去掉「亲属绑定」（家属已完成绑定），保留「社区公告」，入口放大展示
     familyQuickServices: [
       { id: 'services', icon: '📋', name: '服务预约' },
       { id: 'orders', icon: '📦', name: '订单查询' },
       { id: 'health', icon: '❤', name: '健康档案' },
-      { id: 'demand', icon: '✏', name: '发布需求' }
+      { id: 'demand', icon: '✏', name: '发布需求' },
+      { id: 'announcements', icon: '📢', name: '社区公告' }
     ]
   },
 
@@ -78,22 +80,28 @@ Page({
       })
     }
 
+    // 【首帧同步】角色必须在 onLoad（首次渲染前）就定下来：
+    // 底部 tabBar 切页用的是 reLaunch，页面会重建，
+    // 若等 onShow 才判定角色，家属端首帧会先渲染出「一键 SOS」红按钮再隐藏（肉眼可见闪一下）
+    this.applyRole(userInfo)
+
     this.loadAnnouncements()
     this.loadServiceCategories()
   },
 
   onShow() {
+    // 返回本页即解锁导航，保证「返回后立刻点另一个卡片」一定有效
+    nav.reset()
     // 每次显示时刷新问候语和日期，并同步社区信息
     this.updateGreetingAndDate()
     const userInfo = wx.getStorageSync('userInfo')
     if (userInfo) {
       this.setData({
         'userInfo.name': userInfo.realName || '用户',
-        communityName: userInfo.communityName || '',
-        isFamily: userInfo.role === 2,
-        quickServices: userInfo.role === 2 ? this.data.familyQuickServices : this.data.quickServices
+        communityName: userInfo.communityName || ''
       })
     }
+    this.applyRole(userInfo)
     // 家属账号：解析绑定的老人，供订单/健康/预约等页面共用
     resolveTargetElderly().then((t) => {
       if (t) {
@@ -104,8 +112,27 @@ Page({
         this.setData({ hasTarget: false, targetName: '', targetRelation: '' })
       }
     })
-    // 刷新公告（平台/服务商新发布的及时可见）
-    this.loadAnnouncements()
+    // 刷新公告（平台/服务商新发布的及时可见）；等转场结束再刷新
+    nav.afterTransition(this, () => this.loadAnnouncements())
+  },
+
+  // 离开页面时取消待执行的刷新
+  onHide() {
+    nav.cancelTransition(this)
+  },
+
+  /**
+   * 按登录角色切换首页视图
+   * 老人(role 1)：显示「一键 SOS」，快捷入口 6 项
+   * 家属(role 2)：不显示 SOS（显示正在查看的老人），快捷入口 5 项
+   * 注意：本方法同时被 onLoad 调用，用于保证首帧渲染即为最终形态，避免 SOS 按钮闪现
+   */
+  applyRole(userInfo) {
+    const isFamily = !!userInfo && Number(userInfo.role) === 2
+    this.setData({
+      isFamily,
+      quickServices: isFamily ? this.data.familyQuickServices : this.data.quickServices
+    })
   },
 
   /**
@@ -153,7 +180,7 @@ Page({
   // 点击公告查看详情
   onAnnouncementTap(e) {
     const id = e.currentTarget.dataset.id
-    if (id) wx.navigateTo({ url: '/pages/announcement-detail/index?id=' + id })
+    if (id) nav.open('/pages/announcement-detail/index?id=' + id)
   },
 
   /* 加载平台服务分类（与后台维护的分类保持一致） */
@@ -179,9 +206,7 @@ Page({
 
   // 一键 SOS 紧急求助
   onSOS() {
-    wx.navigateTo({
-      url: '/pages/emergency/index'
-    })
+    nav.open('/pages/emergency/index')
   },
 
   // 快捷服务点击
@@ -193,19 +218,17 @@ Page({
       health: '/pages/health/index',
       family: '/pages/family-bind/index',
       demand: '/pages/service-demand/index',
-      community: '/pages/community/index'
+      announcements: '/pages/announcements/index'
     }
     const url = routes[id]
     if (url) {
-      wx.navigateTo({ url })
+      nav.open(url)
     }
   },
 
   // 服务分类详情：带上分类ID，进入服务预约页后自动筛出该分类下已上架的服务
   onServiceDetail(e) {
     const id = e.currentTarget.dataset.id
-    wx.navigateTo({
-      url: '/pages/services/index' + (id ? '?categoryId=' + id : '')
-    })
+    nav.open('/pages/services/index' + (id ? '?categoryId=' + id : ''))
   }
 })

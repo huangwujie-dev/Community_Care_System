@@ -1,60 +1,72 @@
-<!-- 紧急求助页 -->
-<view class="page">
-  <!-- 左上角返回 -->
-  <view class="back-btn" bindtap="goBack">
-    <text class="back-icon">&lt;</text>
-  </view>
-
-  <!-- 全屏红色背景 -->
+<!-- 紧急求助页：根级滚动（Skyline 下根节点不滚动，必须显式给高度） -->
+<scroll-view class="page-scroll" scroll-y show-scrollbar="{{false}}">
   <view class="emergency-bg">
     <!-- SOS 大字 -->
     <view class="sos-text">SOS</view>
 
     <!-- 状态提示 -->
     <view class="calling-text" wx:if="{{reporting}}">正在上报紧急求助...</view>
-    <view class="calling-text" wx:if="{{!reporting && triggered}}">紧急求助已上报，请选择救助方式</view>
-    <view class="calling-text" wx:if="{{!reporting && reportError}}">上报失败，请直接拨打电话求助</view>
-
-    <!-- 上报成功确认 -->
-    <view class="report-status" wx:if="{{!reporting && triggered}}">
-      <text class="report-status-icon">✓</text>
-      <text class="report-status-text">紧急事件已通知社区</text>
-    </view>
+    <view class="calling-text" wx:if="{{!reporting && triggered}}">请选择救助方式</view>
+    <view class="calling-text" wx:if="{{!reporting && reportError}}">上报失败，请点「呼叫社区」重试，或直接拨打电话</view>
 
     <!-- 位置信息 -->
     <view class="location-info" wx:if="{{location}}">
       <text class="location-text">已上报位置：{{location.latitude}}, {{location.longitude}}</text>
     </view>
 
-    <!-- 操作按钮组 -->
-    <view class="btn-group">
-      <button class="btn-call-120" bindtap="onCall120">
+    <!-- 社区服务商联系方式（「呼叫社区」拨打的号码） -->
+    <view class="community-info" wx:if="{{provider}}">
+      <text class="community-org">{{providerText}}</text>
+      <text class="community-contact">{{providerContactText}}</text>
+    </view>
+
+    <!-- 主操作：呼叫 120 / 呼叫社区（正圆按钮，上下排列）
+         用 view 而非 button：Skyline 下 button 自带样式会破坏圆形，也更容易被 flex 压成椭圆 -->
+    <view class="btn-main-col">
+      <view class="btn-circle" style="width:{{circleSize}}rpx;height:{{circleSize}}rpx;border-radius:50%;" hover-class="btn-circle-hover" bindtap="onCall120">
         <view class="btn-icon">🚑</view>
         <view class="btn-label">呼叫 120</view>
-      </button>
-      <button class="btn-call-family" bindtap="onCallFamily">
-        <view class="btn-label">呼叫家属</view>
-      </button>
-      <button class="btn-cancel" bindtap="onCancel">
+      </view>
+      <view class="btn-circle" style="width:{{circleSize}}rpx;height:{{circleSize}}rpx;border-radius:50%;" hover-class="btn-circle-hover" bindtap="onNotifyCommunity">
+        <view class="btn-icon">📞</view>
+        <view class="btn-label">{{notifying ? '呼叫中' : '呼叫社区'}}</view>
+        <view class="btn-sub" wx:if="{{communityPhone}}">{{communityPhone}}</view>
+      </view>
+    </view>
+
+    <!-- 次级操作 -->
+    <view class="btn-group">
+      <view class="btn-cancel" hover-class="btn-cancel-hover" bindtap="onCancel">
         <view class="btn-label">取消</view>
-      </button>
+      </view>
     </view>
 
     <!-- 紧急联系人信息 -->
     <view class="contacts-section">
-      <view class="contacts-title">已绑定紧急联系人</view>
+      <view class="contacts-header">
+        <text class="contacts-title">已绑定紧急联系人</text>
+        <text class="contacts-manage" catchtap="onManageContacts">管理 ></text>
+      </view>
+
       <view class="contacts-list" wx:if="{{emergencyContacts.length > 0}}">
         <block wx:for="{{emergencyContacts}}" wx:key="id">
-          <view class="contact-item">
-            <view class="contact-name">{{item.name}}</view>
-            <view class="contact-phone">{{item.phone}}</view>
+          <view class="contact-item" bindtap="onCallContact" data-phone="{{item.phone}}">
+            <view class="contact-avatar">{{item.avatar}}</view>
+            <view class="contact-info">
+              <view class="contact-name">{{item.name}}</view>
+              <view class="contact-phone">{{item.phone}}</view>
+            </view>
             <view class="contact-relation">{{item.relation}}</view>
+            <view class="contact-call">📞</view>
           </view>
         </block>
+        <view class="contacts-hint">点击联系人可直接拨号</view>
       </view>
-      <view class="contacts-empty" wx:else>
-        <text>暂无绑定联系人，请到"亲属绑定"中添加</text>
+
+      <view class="contacts-empty" wx:else bindtap="onManageContacts">
+        <text class="contacts-empty-text">暂无绑定紧急联系人，请到"我的紧急联系人"中添加</text>
+        <text class="contacts-empty-link">去添加 ></text>
       </view>
     </view>
   </view>
-</view>
+</scroll-view>

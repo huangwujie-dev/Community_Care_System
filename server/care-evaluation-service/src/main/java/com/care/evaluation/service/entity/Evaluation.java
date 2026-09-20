@@ -7,6 +7,8 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
+import java.time.LocalDateTime;
+
 
 /**
  * 评价与投诉 实体类
@@ -53,5 +55,9 @@ public class Evaluation implements java.io.Serializable {
     /** 是否投诉 */
     @TableField(value = "is_complaint")
     private Integer isComplaint;
+
+    /** 评价时间（数据库默认当前时间，插入时不传由 DB 补齐） */
+    @TableField(value = "created_at")
+    private LocalDateTime createdAt;
 
 }

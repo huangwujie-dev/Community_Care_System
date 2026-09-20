@@ -12,6 +12,21 @@
     <text class="status-bar__desc" wx:if="{{orderDetail.statusDesc}}">{{orderDetail.statusDesc}}</text>
   </view>
 
+  <!-- 我的评价：订单已评价时显示在页面上方 -->
+  <view class="section section--review" wx:if="{{hasReview}}">
+    <view class="section__title">我的评价</view>
+    <view class="review-top">
+      <text class="review-stars">{{review.stars}}</text>
+      <text class="review-score">{{review.scoreText}}</text>
+      <text class="review-time">{{review.time}}</text>
+    </view>
+    <view class="review-tags" wx:if="{{review.tagList.length > 0}}">
+      <text class="review-tag" wx:for="{{review.tagList}}" wx:key="*this">{{item}}</text>
+    </view>
+    <view class="review-content" wx:if="{{review.content}}">{{review.content}}</view>
+    <view class="review-reply" wx:if="{{review.reply}}">服务商回复：{{review.reply}}</view>
+  </view>
+
   <!-- 服务信息卡片 -->
   <view class="section">
     <view class="section__title">服务信息</view>
@@ -26,6 +41,11 @@
     <view class="info-row">
       <text class="info-row__label">服务人员</text>
       <text class="info-row__value">{{orderDetail.staffName}}</text>
+    </view>
+    <view class="info-row {{orderDetail.hasStaffPhone ? 'info-row--tappable' : ''}}"
+          bindtap="callStaff">
+      <text class="info-row__label">联系电话</text>
+      <text class="info-row__value {{orderDetail.hasStaffPhone ? 'info-row__value--link' : ''}}">{{orderDetail.hasStaffPhone ? orderDetail.staffPhone : '暂未提供'}}</text>
     </view>
     <view class="info-row">
       <text class="info-row__label">预约时间</text>

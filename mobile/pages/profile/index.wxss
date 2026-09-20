@@ -73,30 +73,39 @@ page {
 }
 
 .menu-icon {
-  width: 44rpx;
-  height: 44rpx;
-  border-radius: 12rpx;
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 14rpx;
   margin-right: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.menu-icon-img {
+  width: 30rpx;
+  height: 30rpx;
 }
 
 .menu-icon-orders {
-  background: #0d9488;
+  background: #ccfbf1;
 }
 
 .menu-icon-health {
-  background: #16a34a;
+  background: #dcfce7;
 }
 
 .menu-icon-family {
-  background: #0891b2;
+  background: #cffafe;
 }
 
 .menu-icon-emergency {
-  background: #d97706;
+  background: #fef3c7;
 }
 
 .menu-icon-settings {
-  background: #78716c;
+  background: #f5f5f4;
 }
 
 .menu-label {
@@ -114,7 +123,7 @@ page {
 .menu-divider {
   height: 1rpx;
   background: #f0efed;
-  margin-left: 100rpx;
+  margin-left: 112rpx;
 }
 
 /* 退出登录 */

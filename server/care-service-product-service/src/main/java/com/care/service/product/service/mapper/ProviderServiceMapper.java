@@ -35,7 +35,10 @@ public interface ProviderServiceMapper extends BaseMapper<ProviderService> {
             "SELECT ps.id, ps.provider_id AS providerId, ps.item_id AS itemId, " +
             "si.category_id AS categoryId, " +
             "si.name, si.description, si.unit, ps.price, ps.status, " +
-            "p.org_name AS providerName " +
+            "p.org_name AS providerName, " +
+            // 销量：该服务商该服务项下"未取消"的工单数（0待分配/1待接单/2已派单/3服务中/4待评价/5已完成，6为已取消）
+            "(SELECT COUNT(*) FROM care_work_order wo " +
+            " WHERE wo.provider_id = ps.provider_id AND wo.item_id = ps.item_id AND wo.status != 6) AS salesCount " +
             "FROM care_provider_service ps " +
             "LEFT JOIN care_service_item si ON ps.item_id = si.id " +
             "INNER JOIN care_provider p ON ps.provider_id = p.id AND p.status = 1 " +
@@ -65,10 +68,25 @@ public interface ProviderServiceMapper extends BaseMapper<ProviderService> {
     @Select("SELECT ps.id, ps.provider_id AS providerId, ps.item_id AS itemId, " +
             "si.category_id AS categoryId, " +
             "si.name, si.description, si.unit, ps.price, ps.status, " +
-            "p.org_name AS providerName, ps.audit_remark AS auditRemark " +
+            "p.org_name AS providerName, ps.audit_remark AS auditRemark, " +
+            // 销量口径同上（未取消工单数）
+            "(SELECT COUNT(*) FROM care_work_order wo " +
+            " WHERE wo.provider_id = ps.provider_id AND wo.item_id = ps.item_id AND wo.status != 6) AS salesCount " +
             "FROM care_provider_service ps " +
             "LEFT JOIN care_service_item si ON ps.item_id = si.id " +
             "LEFT JOIN care_provider p ON ps.provider_id = p.id " +
             "WHERE ps.id = #{id}")
     ProviderServiceVO getDetailVO(@Param("id") Long id);
+
+    /**
+     * 查询服务商资质审核状态（0待审核/1通过/2拒绝/3补充材料），上架前校验用
+     */
+    @Select("SELECT status FROM care_provider WHERE id = #{providerId}")
+    Integer getProviderStatus(@Param("providerId") Long providerId);
+
+    /**
+     * 根据登录用户 id 取所属服务商机构 id（角色 3 时用于归属校验）
+     */
+    @Select("SELECT provider_id FROM care_user WHERE id = #{userId}")
+    Long getProviderIdByUserId(@Param("userId") Long userId);
 }

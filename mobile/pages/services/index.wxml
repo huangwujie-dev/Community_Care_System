@@ -62,7 +62,10 @@
           <text class="service-card__name">{{item.name}}</text>
           <text class="service-card__desc">{{item.description}}</text>
           <text class="service-card__provider" wx:if="{{item.providerName}}">{{item.providerName}}</text>
-          <text class="service-card__price">{{item.price}}</text>
+          <view class="service-card__meta">
+            <text class="service-card__price">{{item.price}}</text>
+            <text class="service-card__sales">已售 {{item.salesCount}}{{item.unit}}</text>
+          </view>
         </view>
       </view>
       <view class="service-card__action" catchtap="goToDetail" data-id="{{item.id}}">

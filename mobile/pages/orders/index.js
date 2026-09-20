@@ -1,13 +1,14 @@
 const api = require('../../utils/api.js')
 const { resolveTargetElderly } = require('../../utils/family.js')
+const nav = require('../../utils/nav.js')
 
-// 后端 status 整数 → 前端状态分组
+// 后端 status 整数 → 前端状态分组（分组名同时用于 Tab 筛选与状态标签配色）
 const STATUS_MAP = {
   0: { group: 'pending', label: '待分配' },
   1: { group: 'pending', label: '待接单' },
   2: { group: 'ongoing', label: '已派单' },
   3: { group: 'ongoing', label: '服务中' },
-  4: { group: 'done', label: '待评价' },
+  4: { group: 'rating', label: '待评价' },
   5: { group: 'done', label: '已完成' },
   6: { group: 'cancelled', label: '已取消' }
 }
@@ -19,11 +20,13 @@ Page({
       { label: '全部', value: 'all' },
       { label: '待服务', value: 'pending' },
       { label: '进行中', value: 'ongoing' },
+      { label: '待评价', value: 'rating' },
       { label: '已完成', value: 'done' },
       { label: '已取消', value: 'cancelled' }
     ],
     orders: [],
     filteredOrders: [],
+    refreshing: false,
     // 订单列表可用高度（px）。Skyline 下竖向 scroll-view 必须有明确高度，
     // 拿不到测量值时留空，由 wxss 的 calc 兜底
     listHeight: 0
@@ -39,7 +42,15 @@ Page({
   },
 
   onShow() {
-    this.loadOrders()
+    // 返回本页即解锁导航，保证「返回后立刻点另一个卡片」一定有效
+    nav.reset()
+    // 等 navigateBack 转场结束再刷新，避免 setData 重建列表落在转场窗口内吞掉点击
+    nav.afterTransition(this, () => this.loadOrders(true))
+  },
+
+  // 离开页面时取消待执行的刷新
+  onHide() {
+    nav.cancelTransition(this)
   },
 
   /* 计算订单列表可用高度：视口高度 - 列表顶部偏移 - 底部 tabBar */
@@ -72,12 +83,20 @@ Page({
     }
   },
 
-  loadOrders() {
+  /* 下拉刷新：等列表真正加载完再收起刷新动画 */
+  onRefresh() {
+    this.setData({ refreshing: true })
+    this.loadOrders().then(() => this.setData({ refreshing: false }))
+  },
+
+  loadOrders(silent) {
     // 老人查自己的订单；家属查绑定老人的订单
-    resolveTargetElderly().then((t) => {
+    // 返回 Promise：onRefresh 依赖它决定何时收起下拉动画
+    // silent=true：返回页面时的静默刷新，内容没变则不 setData
+    return resolveTargetElderly().then((t) => {
       const userId = t ? t.id : (wx.getStorageSync('userInfo') || {}).id
-      if (!userId) return
-      api.getOrdersByElderly(userId).then(res => {
+      if (!userId) return null
+      return api.getOrdersByElderly(userId).then(res => {
         const list = (res.data || res || []).map(item => {
           const sm = STATUS_MAP[item.status] || { group: 'pending', label: '未知' }
           return {
@@ -85,6 +104,11 @@ Page({
             serviceName: item.serviceName || '服务',
             status: sm.group,
             statusLabel: sm.label,
+            rawStatus: item.status,
+            // 待评价卡片上直接跳评价页需要的信息
+            providerId: item.providerId || '',
+            provider: item.providerName || '',
+            staffName: item.staffName || '',
             appointmentTime: (item.appointmentDate || '') + (item.appointmentTime ? ' ' + item.appointmentTime : ''),
             address: item.address || '',
             amount: item.amount != null ? item.amount : '-',
@@ -98,8 +122,13 @@ Page({
           if (b.createTime) return 1
           return Number(b.id) - Number(a.id)
         })
+        // 静默刷新且内容完全一致 → 不 setData，避免重建列表节点吞掉返回瞬间的点击
+        const signature = sorted.map(o => o.id + ':' + o.rawStatus).join('|')
+        if (silent && this._orderSignature === signature) return
+        this._orderSignature = signature
         this.setData({ orders: sorted }, () => this.filterOrders())
       }).catch(() => {
+        if (silent) return
         this.setData({ orders: [] }, () => this.filterOrders())
       })
     })
@@ -127,8 +156,18 @@ Page({
 
   goDetail(e) {
     const id = e.currentTarget.dataset.id
-    wx.navigateTo({
-      url: '/pages/order-detail/index?id=' + id
-    })
+    nav.open('/pages/order-detail/index?id=' + id)
+  },
+
+  /* 待评价订单卡片上的「去评价」：直接进评价页，参数与订单详情页保持一致 */
+  goReview(e) {
+    const id = e.currentTarget.dataset.id
+    const item = (this.data.orders || []).find(o => String(o.id) === String(id))
+    if (!item) return
+    nav.open('/pages/evaluation/index?orderId=' + item.id +
+      '&providerId=' + (item.providerId || '') +
+      '&serviceName=' + encodeURIComponent(item.serviceName || '服务') +
+      '&providerName=' + encodeURIComponent(item.provider || '') +
+      '&staffName=' + encodeURIComponent(item.staffName || ''))
   }
 })

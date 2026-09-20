@@ -1,0 +1,127 @@
+page {
+  background: #fafaf9;
+}
+
+/* Skyline 铁律：竖向滚动的 scroll-view 必须有明确高度（顶部扣除固定导航栏） */
+/* calc 写两遍：第二遍多减底部安全区，env 不支持时自动退回第一遍 */
+.page-scroll {
+  height: calc(100vh - 44px - env(safe-area-inset-top));
+  height: calc(100vh - 44px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+
+.page {
+  padding: 0 16rpx;
+}
+
+/* 列表头部 */
+.list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 28rpx 16rpx 16rpx;
+}
+
+.list-head__title {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #1c1917;
+}
+
+.list-head__count {
+  font-size: 24rpx;
+  color: #a8a29e;
+}
+
+/* 公告卡片 */
+.announcement-card {
+  background: #ffffff;
+  border-radius: 16rpx;
+  padding: 28rpx 28rpx 20rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 2rpx 16rpx rgba(0, 0, 0, 0.06);
+}
+
+.announcement-card:active {
+  background: #fafaf9;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.card-tag {
+  font-size: 22rpx;
+  color: #ffffff;
+  background: #ef4444;
+  border-radius: 8rpx;
+  padding: 4rpx 14rpx;
+  flex-shrink: 0;
+}
+
+/* 按公告类型配色：通知-红 活动-绿 提醒-蓝 */
+.card-tag.tag--activity {
+  background: #22c55e;
+}
+
+.card-tag.tag--remind {
+  background: #3b82f6;
+}
+
+.card-time {
+  font-size: 22rpx;
+  color: #a8a29e;
+}
+
+.card-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #1c1917;
+  line-height: 44rpx;
+  margin-top: 18rpx;
+}
+
+.card-summary {
+  font-size: 26rpx;
+  color: #78716c;
+  line-height: 38rpx;
+  margin-top: 10rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 18rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx solid #f5f5f4;
+}
+
+.card-publisher {
+  font-size: 24rpx;
+  color: #a8a29e;
+}
+
+.card-arrow {
+  font-size: 32rpx;
+  color: #d6d3d1;
+}
+
+/* 空态 */
+.list-empty {
+  display: flex;
+  justify-content: center;
+  padding: 160rpx 0;
+  font-size: 26rpx;
+  color: #a8a29e;
+}
+
+.bottom-placeholder {
+  height: 60rpx;
+}

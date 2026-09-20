@@ -252,7 +252,7 @@ async function handleComplete(row) {
   try {
     const res = await completeOrder(row.id, getProviderId())
     if (res.data.code === 200) {
-      ElMessage.success('工单已完成')
+      ElMessage.success('服务已完成，等待用户评价')
       await loadTodayTasks()
     } else {
       ElMessage.error(res.data.message || '完成工单失败')
@@ -287,8 +287,8 @@ async function loadTodayTasks() {
       // 待服务：今天已派/服务中但还没完成的
       statCards.value[1].value = String(todays.filter(o => o.status === 1 || o.status === 2 || o.status === 3).length)
 
-      // 本月收入：本月已完成订单的单价合计
-      const monthDone = all.filter(o => String(o.appointmentDate).startsWith(month) && o.status === 5)
+      // 本月收入：本月服务已完成的订单（待评价 4 / 已完成 5）单价合计
+      const monthDone = all.filter(o => String(o.appointmentDate).startsWith(month) && (o.status === 4 || o.status === 5))
       const income = monthDone.reduce((s, o) => s + Number(o.unitPrice || 0), 0)
       statCards.value[2].value = '¥' + income.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
     } else {

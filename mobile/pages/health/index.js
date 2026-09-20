@@ -1,5 +1,6 @@
 const api = require('../../utils/api.js')
 const { resolveTargetElderly } = require('../../utils/family.js')
+const nav = require('../../utils/nav.js')
 
 Page({
   data: {
@@ -22,7 +23,15 @@ Page({
   },
 
   onShow() {
-    this.loadHealthRecords()
+    // 返回本页即解锁导航
+    nav.reset()
+    // 等转场结束再刷新，避免 setData 重建列表落在转场窗口内吞掉点击
+    nav.afterTransition(this, () => this.loadHealthRecords())
+  },
+
+  // 离开页面时取消待执行的刷新
+  onHide() {
+    nav.cancelTransition(this)
   },
 
   loadHealthRecords() {
@@ -91,9 +100,7 @@ Page({
   },
 
   onAddRecord() {
-    wx.navigateTo({
-      url: '/pages/health-record-add/index'
-    })
+    nav.open('/pages/health-record-add/index')
   },
 
   goBack() {

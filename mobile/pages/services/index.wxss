@@ -210,10 +210,28 @@
   max-width: 100%;
 }
 
+/* 价格 + 销量同一行 */
+.service-card__meta {
+  display: flex;
+  align-items: baseline;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
 .service-card__price {
   font-size: 28rpx;
   font-weight: 600;
   color: #0d9488;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 真实销量：该服务的未取消工单数 */
+.service-card__sales {
+  flex-shrink: 0;
+  margin-left: 16rpx;
+  font-size: 22rpx;
+  color: #78716c;
 }
 
 .service-card__action {

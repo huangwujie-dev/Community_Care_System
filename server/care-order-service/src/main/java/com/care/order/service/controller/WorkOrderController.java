@@ -75,10 +75,16 @@ public class WorkOrderController {
 
     /**
      * 平台分配服务商（0 → 1 待接单）
+     *
+     * 这是工单进入服务商端的唯一入口：派单成功后服务商才能在「我的工单」看到该工单。
      */
     @PostMapping("/assignProvider/{orderId}")
     public R<Boolean> assignProvider(@PathVariable Long orderId, @RequestParam Long providerId, @RequestParam(required = false) Long operatorId) {
-        return R.ok(workOrderService.assignProvider(orderId, providerId, operatorId));
+        try {
+            return R.ok(workOrderService.assignProvider(orderId, providerId, operatorId));
+        } catch (RuntimeException e) {
+            return R.error(400, e.getMessage());
+        }
     }
 
     /**

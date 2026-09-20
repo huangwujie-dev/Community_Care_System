@@ -39,6 +39,12 @@ public class ProviderServiceVO implements java.io.Serializable {
     /** 状态：0下架 1上架 2待审核 3审核拒绝 */
     private Integer status;
 
+    /**
+     * 销量：该服务商该服务项下"未取消"的工单数（care_work_order.status &lt;&gt; 6）
+     * 小程序服务预约卡片展示用
+     */
+    private Integer salesCount;
+
     /** 服务商机构名称（审核列表用） */
     private String providerName;
 

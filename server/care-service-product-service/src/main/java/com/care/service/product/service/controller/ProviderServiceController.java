@@ -34,6 +34,24 @@ public class ProviderServiceController {
         return R.ok(providerServiceService.listByStatus(status));
     }
 
+    /**
+     * 服务商自主上下架（status：0 下架 / 1 上架）
+     * <p>身份取网关注入的 X-User-Role / X-User-Id，仅本机构服务商或平台管理员可操作。</p>
+     */
+    @PutMapping("/toggleStatus/{id}")
+    public R<Boolean> toggleStatus(@PathVariable Long id,
+                                   @RequestParam Integer status,
+                                   @RequestHeader(value = "X-User-Role", required = false) String role,
+                                   @RequestHeader(value = "X-User-Id", required = false) String userId) {
+        try {
+            return R.ok(providerServiceService.toggleOnShelf(id, status, role, userId));
+        } catch (SecurityException e) {
+            return R.error(403, e.getMessage());
+        } catch (IllegalArgumentException e) {
+            return R.error(400, e.getMessage());
+        }
+    }
+
     @PutMapping("/audit/{id}")
     public R<Boolean> audit(@PathVariable Long id, @RequestParam Integer status, @RequestParam(required = false) String remark) {
         return R.ok(providerServiceService.audit(id, status, remark));

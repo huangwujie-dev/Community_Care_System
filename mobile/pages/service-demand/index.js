@@ -80,7 +80,7 @@ Page({
 
   /* 提交需求 */
   onSubmit() {
-    const { description, appointmentDate, appointmentTime, address } = this.data.form
+    const { description, appointmentDate, appointmentTime, address, remark } = this.data.form
     if (!description.trim()) {
       wx.showToast({ title: '请填写服务描述', icon: 'none' })
       return

@@ -6,6 +6,11 @@ set "SRV=D:\DICBSECSPBMA\server"
 set "JAVA=D:\Java\jdk-22.0.2\bin\java.exe"
 set "LOGDIR=%SRV%\logs"
 
+rem 清除可能被外部注入的端口环境变量，避免 Spring Boot 宽松绑定劫持 server.port
+set "SERVER__PORT="
+set "SERVER__HOST="
+set "PORT="
+
 if not exist "%LOGDIR%" mkdir "%LOGDIR%"
 
 echo ============================================
@@ -14,30 +19,30 @@ echo ============================================
 echo.
 
 echo [1/8] Starting gateway (8080)...
-start "Gateway-8080" "%JAVA%" -jar "%SRV%\care-gateway\target\care-gateway-1.0.0-SNAPSHOT.jar" > "%LOGDIR%\gateway.log" 2>&1
+start "Gateway-8080" "%JAVA%" -jar "%SRV%\care-gateway\target\care-gateway-1.0.0-SNAPSHOT.jar" --server.port=8080 > "%LOGDIR%\gateway.log" 2>&1
 echo Waiting 15s for gateway...
 ping -n 15 127.0.0.1 >nul
 
 echo [2/8] Starting user-service (9001)...
-start "User-9001" "%JAVA%" -jar "%SRV%\care-user-service\target\care-user-service-1.0.0-SNAPSHOT.jar" > "%LOGDIR%\user-service.log" 2>&1
+start "User-9001" "%JAVA%" -jar "%SRV%\care-user-service\target\care-user-service-1.0.0-SNAPSHOT.jar" --server.port=9001 > "%LOGDIR%\user-service.log" 2>&1
 
 echo [3/8] Starting provider-service (9002)...
-start "Provider-9002" "%JAVA%" -jar "%SRV%\care-provider-service\target\care-provider-service-1.0.0-SNAPSHOT.jar" > "%LOGDIR%\provider-service.log" 2>&1
+start "Provider-9002" "%JAVA%" -jar "%SRV%\care-provider-service\target\care-provider-service-1.0.0-SNAPSHOT.jar" --server.port=9002 > "%LOGDIR%\provider-service.log" 2>&1
 
 echo [4/8] Starting product-service (9003)...
-start "Product-9003" "%JAVA%" -jar "%SRV%\care-service-product-service\target\care-service-product-service-1.0.0-SNAPSHOT.jar" > "%LOGDIR%\product-service.log" 2>&1
+start "Product-9003" "%JAVA%" -jar "%SRV%\care-service-product-service\target\care-service-product-service-1.0.0-SNAPSHOT.jar" --server.port=9003 > "%LOGDIR%\product-service.log" 2>&1
 
 echo [5/8] Starting order-service (9004)...
-start "Order-9004" "%JAVA%" -jar "%SRV%\care-order-service\target\care-order-service-1.0.0-SNAPSHOT.jar" > "%LOGDIR%\order-service.log" 2>&1
+start "Order-9004" "%JAVA%" -jar "%SRV%\care-order-service\target\care-order-service-1.0.0-SNAPSHOT.jar" --server.port=9004 > "%LOGDIR%\order-service.log" 2>&1
 
 echo [6/8] Starting health-service (9005)...
-start "Health-9005" "%JAVA%" -jar "%SRV%\care-health-service\target\care-health-service-1.0.0-SNAPSHOT.jar" > "%LOGDIR%\health-service.log" 2>&1
+start "Health-9005" "%JAVA%" -jar "%SRV%\care-health-service\target\care-health-service-1.0.0-SNAPSHOT.jar" --server.port=9005 > "%LOGDIR%\health-service.log" 2>&1
 
 echo [7/8] Starting evaluation-service (9006)...
-start "Eval-9006" "%JAVA%" -jar "%SRV%\care-evaluation-service\target\care-evaluation-service-1.0.0-SNAPSHOT.jar" > "%LOGDIR%\evaluation-service.log" 2>&1
+start "Eval-9006" "%JAVA%" -jar "%SRV%\care-evaluation-service\target\care-evaluation-service-1.0.0-SNAPSHOT.jar" --server.port=9006 > "%LOGDIR%\evaluation-service.log" 2>&1
 
 echo [8/8] Starting notice-service (9007)...
-start "Notice-9007" "%JAVA%" -jar "%SRV%\care-notice-service\target\care-notice-service-1.0.0-SNAPSHOT.jar" > "%LOGDIR%\notice-service.log" 2>&1
+start "Notice-9007" "%JAVA%" -jar "%SRV%\care-notice-service\target\care-notice-service-1.0.0-SNAPSHOT.jar" --server.port=9007 > "%LOGDIR%\notice-service.log" 2>&1
 
 echo.
 echo ============================================

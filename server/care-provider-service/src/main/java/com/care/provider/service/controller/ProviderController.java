@@ -1,6 +1,7 @@
 package com.care.provider.service.controller;
 
 import com.care.common.R;
+import com.care.provider.service.dto.CommunityContactVO;
 import com.care.provider.service.dto.ProviderRegisterRequest;
 import com.care.provider.service.entity.Provider;
 import com.care.provider.service.service.ProviderService;
@@ -57,6 +58,20 @@ public class ProviderController {
     @DeleteMapping("/{id}")
     public R<Boolean> delete(@PathVariable Long id) {
         return R.ok(providerService.removeRecordById(id));
+    }
+
+    /**
+     * 社区服务商联系方式（小程序一键 SOS「呼叫社区」用它取拨号号码）
+     */
+    @GetMapping("/communityContact")
+    public R<CommunityContactVO> communityContact(@RequestParam(required = false) Long userId,
+                                                  @RequestParam(required = false) Integer communityId,
+                                                  @RequestParam(required = false) String communityName) {
+        CommunityContactVO vo = providerService.getCommunityContact(userId, communityId, communityName);
+        if (vo == null) {
+            return R.error(404, "暂无服务商联系电话");
+        }
+        return R.ok(vo);
     }
 
     /**

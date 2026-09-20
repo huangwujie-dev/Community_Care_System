@@ -2,6 +2,7 @@ package com.care.provider.service.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.care.provider.service.dto.CommunityContactVO;
 import com.care.provider.service.dto.ProviderRegisterRequest;
 import com.care.provider.service.entity.Provider;
 import com.care.provider.service.entity.User;
@@ -40,6 +41,38 @@ public class ProviderService extends ServiceImpl<ProviderMapper, Provider> {
      */
     public boolean removeRecordById(Long id) {
         return this.removeById(id);
+    }
+
+    /**
+     * 社区服务商联系方式（小程序一键 SOS「呼叫社区」拨号用）
+     * 优先按老人所属社区匹配服务商；匹配不到再兜底取第一个已审核通过且有电话的服务商
+     */
+    public CommunityContactVO getCommunityContact(Long userId, Integer communityId, String communityName) {
+        Integer cid = communityId;
+        if (cid == null && userId != null) {
+            cid = baseMapper.selectCommunityIdByUserId(userId);
+        }
+        String cname = communityName;
+        if ((cname == null || cname.isEmpty()) && cid != null) {
+            cname = baseMapper.selectCommunityNameById(cid);
+        }
+        Provider p = baseMapper.selectByCommunity(
+                cid == null ? "" : String.valueOf(cid),
+                cname == null ? "" : cname);
+        if (p == null) {
+            // 兜底：不区分社区，取第一个已审核且有电话的服务商
+            p = baseMapper.selectFirstWithPhone();
+        }
+        if (p == null) {
+            return null;
+        }
+        CommunityContactVO vo = new CommunityContactVO();
+        vo.setProviderId(p.getId());
+        vo.setOrgName(p.getOrgName());
+        vo.setContactName(p.getContactName());
+        vo.setContactPhone(p.getContactPhone());
+        vo.setCommunityName(cname);
+        return vo;
     }
 
     /**

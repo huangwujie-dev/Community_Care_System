@@ -8,6 +8,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import com.care.common.BaseEntity;
 
 /**
@@ -63,6 +64,10 @@ public class WorkOrder extends BaseEntity implements java.io.Serializable {
     /** 0待分配 1待接单 2已接单 3服务中 4待评价 5已完成 6已取消 */
     @TableField(value = "status")
     private Integer status;
+
+    /** 平台派单给服务商的时间；为空表示平台尚未派单，服务商端不可见 */
+    @TableField(value = "assigned_at")
+    private LocalDateTime assignedAt;
 
     /** 备注 */
     @TableField(value = "remark")

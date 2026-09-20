@@ -165,23 +165,23 @@ page {
   white-space: nowrap;
 }
 
-/* 家属账号：4 个入口，图标整体放大 */
+/* 家属账号：5 个入口（服务预约/订单查询/健康档案/发布需求/社区公告），一行铺满并放大 */
 .quick--large .quick-item {
-  width: 25%;
+  width: 20%;
 }
 
 .quick--large .quick-icon-box {
-  width: 92rpx;
-  height: 92rpx;
+  width: 84rpx;
+  height: 84rpx;
   margin-bottom: 12rpx;
 }
 
 .quick--large .quick-icon {
-  font-size: 44rpx;
+  font-size: 40rpx;
 }
 
 .quick--large .quick-label {
-  font-size: 26rpx;
+  font-size: 24rpx;
 }
 
 /* 区域标题 */
@@ -234,12 +234,13 @@ page {
 
 /* 社区公告 */
 /* 公告列表：Skyline 铁律，竖向 scroll-view 必须有明确高度，多条时可上下滑动 */
+/* 可视区高度 = 单条 .announcement-item 128rpx x 2 条 + 容器上下内边距 8rpx x 2 = 272rpx，正好展示 2 条 */
 .announcement-list {
   background: #ffffff;
   border-radius: 16rpx;
   padding: 8rpx 24rpx;
   box-shadow: 0 2rpx 16rpx rgba(0, 0, 0, 0.06);
-  height: 400rpx;
+  height: 272rpx;
   box-sizing: border-box;
 }
 
@@ -260,7 +261,9 @@ page {
 .announcement-item {
   display: flex;
   align-items: center;
-  padding: 24rpx 0;
+  height: 128rpx;
+  box-sizing: border-box;
+  padding: 20rpx 0;
   border-bottom: 1rpx solid #f5f5f4;
 }
 
@@ -299,8 +302,8 @@ page {
 
 .announcement-title {
   font-size: 28rpx;
+  line-height: 40rpx;
   color: #1c1917;
-  line-height: 1.4;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -308,6 +311,7 @@ page {
 
 .announcement-time {
   font-size: 22rpx;
+  line-height: 32rpx;
   color: #a8a29e;
   margin-top: 6rpx;
 }

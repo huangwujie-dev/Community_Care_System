@@ -12,7 +12,8 @@ Page({
       price: '',
       unit: '',
       providerName: '',
-      categoryId: ''
+      categoryId: '',
+      salesCount: 0
     },
     showBooking: false,
     bookingForm: {
@@ -22,6 +23,11 @@ Page({
       remark: ''
     },
     today: '',
+    // 服务评价（该服务商下所有用户的评价）
+    reviews: [],
+    reviewCount: 0,
+    avgRating: '',
+    hasReviews: false,
     // 详情滚动区可用高度（px）。Skyline 下竖向 scroll-view 必须有明确高度，
     // 拿不到测量值时留空，由 wxss 的 calc 兜底
     bodyHeight: 0
@@ -89,11 +95,48 @@ Page({
           price: item.price != null ? ('¥' + item.price + '/' + unit) : '面议',
           unit,
           providerName: item.providerName || item.provider || '',
-          categoryId: String(item.categoryId || '')
+          categoryId: String(item.categoryId || ''),
+          // 真实销量：该服务未取消的工单数
+          salesCount: item.salesCount != null ? Number(item.salesCount) : 0
         }
       })
+      // 顺带加载评价：按「服务商 + 服务项」查询，只展示当前这项服务的评价
+      this.loadReviews(item.providerId, item.itemId)
     }).catch(() => {
       wx.showToast({ title: '加载详情失败', icon: 'none' })
+    })
+  },
+
+  /* 加载服务评价：按服务商 + 服务项查询，只展示当前这项服务的评价（最新的在前） */
+  loadReviews(providerId, itemId) {
+    if (!providerId) return
+    api.getEvaluationsByProvider(providerId, itemId).then(res => {
+      const list = res.data || res || []
+      const arr = (Array.isArray(list) ? list : []).map(e => {
+        const rating = Number(e.rating) || 0
+        return {
+          id: String(e.id),
+          name: e.fromUserName || '匿名用户',
+          // 评价人头像：与该账号头像一致，没有则用默认头像图标
+          avatarUrl: e.fromUserAvatar || '/images/default-avatar.png',
+          rating,
+          stars: '★★★★★'.slice(0, rating) + '☆☆☆☆☆'.slice(0, 5 - rating),
+          tagList: String(e.tags || '').split(/[、,，\s]+/).filter(t => t),
+          content: e.content || '',
+          serviceName: e.serviceName || '',
+          time: e.createdAt ? String(e.createdAt).replace('T', ' ').slice(0, 16) : ''
+        }
+      })
+      const sum = arr.reduce((s, x) => s + x.rating, 0)
+      this.setData({
+        reviews: arr,
+        reviewCount: arr.length,
+        hasReviews: arr.length > 0,
+        avgRating: arr.length ? (Math.round((sum / arr.length) * 10) / 10).toFixed(1) : ''
+      })
+    }).catch(() => {
+      // 评价加载失败不影响详情展示
+      this.setData({ reviews: [], reviewCount: 0, hasReviews: false, avgRating: '' })
     })
   },
 

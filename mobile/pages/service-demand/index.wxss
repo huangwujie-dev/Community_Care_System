@@ -7,13 +7,19 @@ page {
 .page {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  /* Skyline 铁律：必须是 height 而非 min-height，否则子级 flex 高度算不出来 */
+  height: 100vh;
   background-color: #fafaf9;
 }
 
 .demand-body {
-  flex: 1;
+  /* Skyline 铁律：竖向 scroll-view 必须显式高度；不能用 flex:1 让父级分配 */
+  flex-shrink: 0;
+  /* 可用高度 = 100vh - 导航栏(44px) - 底部按钮栏(padding 20rpx×2 + 按钮 88rpx = 64px)；第二遍多减安全区 */
+  height: calc(100vh - 108px);
+  height: calc(100vh - 108px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   padding: 16rpx 32rpx 0;
+  box-sizing: border-box;
 }
 
 .form-item {

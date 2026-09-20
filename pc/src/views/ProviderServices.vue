@@ -15,7 +15,7 @@
         type="info"
         :closable="false"
         show-icon
-        title="新增或修改服务后需平台运营审核，审核通过后自动上架；审核拒绝时会展示审核意见，修改后可重新提交"
+        title="新增或修改服务后需平台运营审核，审核通过后自动上架；审核拒绝时会展示审核意见，修改后可重新提交。已上架的服务可自主下架，下架后用户端不再展示，可随时重新上架"
       />
 
       <div v-loading="loading" class="service-list-wrapper">
@@ -41,6 +41,36 @@
                 审核意见：{{ service.auditRemark }}
               </div>
               <div class="service-actions">
+                <!-- 已上架 → 下架；已下架 → 上架；待审核/审核拒绝 → 置灰并说明原因 -->
+                <el-tooltip
+                  v-if="service.status === 2 || service.status === 3"
+                  :content="onShelfDisabledTip(service.status)"
+                  placement="top"
+                >
+                  <span class="action-disabled">
+                    <el-button size="small" disabled>上架</el-button>
+                  </span>
+                </el-tooltip>
+                <el-button
+                  v-else-if="service.status === 1"
+                  size="small"
+                  type="warning"
+                  plain
+                  :loading="togglingId === service.id"
+                  @click="handleToggleOnShelf(service, 0)"
+                >
+                  下架
+                </el-button>
+                <el-button
+                  v-else
+                  size="small"
+                  type="success"
+                  plain
+                  :loading="togglingId === service.id"
+                  @click="handleToggleOnShelf(service, 1)"
+                >
+                  上架
+                </el-button>
                 <el-button size="small" @click="openEditDialog(service)">编辑</el-button>
                 <el-button size="small" type="danger" @click="handleDelete(service)">删除</el-button>
               </div>
@@ -126,6 +156,7 @@ import {
   saveProviderService,
   updateProviderService,
   deleteProviderService,
+  toggleProviderServiceStatus,
   getServiceItems
 } from '../api.js'
 
@@ -283,6 +314,52 @@ async function handleSubmit() {
   })
 }
 
+// 正在上下架的服务 id（按钮 loading）
+const togglingId = ref(null)
+
+// 待审核/审核拒绝时上架按钮的禁用说明
+function onShelfDisabledTip(status) {
+  return status === 2
+    ? '服务正在平台审核中，审核通过后自动上架'
+    : '服务审核未通过，请编辑修改后重新提交审核'
+}
+
+/**
+ * 服务上下架：target 0=下架 1=上架
+ */
+async function handleToggleOnShelf(row, target) {
+  const isUp = target === 1
+  try {
+    await ElMessageBox.confirm(
+      isUp
+        ? `确认上架服务「${row.name || row.id}」吗？上架后用户即可在小程序端看到并预约。`
+        : `确认下架服务「${row.name || row.id}」吗？下架后用户端将不再展示该服务，已有订单不受影响。`,
+      isUp ? '上架确认' : '下架确认',
+      {
+        confirmButtonText: isUp ? '确认上架' : '确认下架',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }
+    )
+  } catch {
+    return
+  }
+  togglingId.value = row.id
+  try {
+    const res = await toggleProviderServiceStatus(row.id, target)
+    if (res.data.code === 200) {
+      ElMessage.success(isUp ? '服务已上架' : '服务已下架')
+      await loadServices()
+    } else {
+      ElMessage.error(res.data.message || (isUp ? '上架失败' : '下架失败'))
+    }
+  } catch (err) {
+    ElMessage.error(err.response?.data?.message || (isUp ? '上架失败' : '下架失败'))
+  } finally {
+    togglingId.value = null
+  }
+}
+
 async function handleDelete(row) {
   try {
     await ElMessageBox.confirm(
@@ -387,6 +464,15 @@ onMounted(() => {
 .service-actions {
   display: flex;
   gap: 8px;
+}
+
+.action-disabled {
+  display: inline-block;
+  cursor: not-allowed;
+}
+
+.action-disabled .el-button {
+  pointer-events: none;
 }
 
 .add-service-card {

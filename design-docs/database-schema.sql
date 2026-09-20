@@ -145,6 +145,7 @@ CREATE TABLE `care_work_order` (
   `address` VARCHAR(255) DEFAULT NULL COMMENT '服务地址',
   `amount` DECIMAL(10,2) DEFAULT NULL COMMENT '订单金额',
   `status` TINYINT NOT NULL DEFAULT 0 COMMENT '0待分配 1待接单 2已接单 3服务中 4待评价 5已完成 6已取消',
+  `assigned_at` DATETIME DEFAULT NULL COMMENT '平台派单给服务商的时间（NULL=平台尚未派单，服务商端不可见）',
   `remark` VARCHAR(500) DEFAULT NULL COMMENT '备注',
   `community_id` INT UNSIGNED DEFAULT NULL COMMENT '社区ID',
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -203,6 +204,20 @@ CREATE TABLE `care_emergency_event` (
   KEY `idx_emergency_user` (`user_id`),
   KEY `idx_emergency_status` (`status`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='紧急求助事件';
+
+-- 12.1 紧急联系人（小程序「我的紧急联系人」页：手机号直接绑定，可改可删，SOS 页展示）
+CREATE TABLE `care_emergency_contact` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `user_id` BIGINT UNSIGNED NOT NULL COMMENT '绑定人（老人）',
+  `name` VARCHAR(50) DEFAULT NULL COMMENT '联系人称呼',
+  `phone` VARCHAR(20) NOT NULL COMMENT '联系人手机号',
+  `relation` VARCHAR(20) DEFAULT NULL COMMENT '与本人关系',
+  `sort_order` INT NOT NULL DEFAULT 0 COMMENT '展示顺序',
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_emg_contact_user_phone` (`user_id`, `phone`),
+  KEY `idx_emg_contact_user` (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='紧急联系人';
 
 -- 13. 评价与投诉
 CREATE TABLE `care_evaluation` (

@@ -1,4 +1,5 @@
 const api = require('../../utils/api')
+const nav = require('../../utils/nav.js')
 
 const RELATIONS = ['子女', '配偶', '孙子女', '兄弟姐妹', '其他亲属']
 
@@ -24,8 +25,15 @@ Page({
   },
 
   onShow() {
-    // 绑定成功返回页面后刷新列表
-    this.loadBinds()
+    // 返回本页即解锁导航
+    nav.reset()
+    // 绑定成功返回页面后刷新列表；等转场结束再刷新，避免 setData 落在转场窗口内吞掉点击
+    nav.afterTransition(this, () => this.loadBinds())
+  },
+
+  // 离开页面时取消待执行的刷新
+  onHide() {
+    nav.cancelTransition(this)
   },
 
   // 查询当前老人已绑定的亲属（联亲属账号取姓名/手机号）；done 为可选完成回调（下拉刷新用）

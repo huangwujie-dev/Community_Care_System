@@ -1,6 +1,7 @@
 package com.care.evaluation.service.controller;
 
 import com.care.common.R;
+import com.care.evaluation.service.dto.EvaluationVO;
 import com.care.evaluation.service.entity.Evaluation;
 import com.care.evaluation.service.service.EvaluationService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,6 +25,23 @@ public class EvaluationController {
     @GetMapping("/list")
     public R<List<Evaluation>> list() {
         return R.ok(evaluationService.list());
+    }
+
+    /**
+     * 按工单查评价（订单详情页展示「我的评价」）
+     */
+    @GetMapping("/listByOrder")
+    public R<EvaluationVO> listByOrder(@RequestParam("orderId") Long orderId) {
+        return R.ok(evaluationService.getVOByOrderId(orderId));
+    }
+
+    /**
+     * 按服务商查评价（服务详情页展示所有用户的评价），不传 itemId 即该服务商的全部评价
+     */
+    @GetMapping("/listByProvider")
+    public R<List<EvaluationVO>> listByProvider(@RequestParam("providerId") Long providerId,
+                                                @RequestParam(value = "itemId", required = false) Integer itemId) {
+        return R.ok(evaluationService.listVO(providerId, itemId));
     }
 
     /**

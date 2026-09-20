@@ -7,13 +7,17 @@ page {
 .page {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  /* Skyline 铁律：必须是 height 而非 min-height，否则子级 flex 高度算不出来 */
+  height: 100vh;
   padding-bottom: 40rpx;
 }
 
 /* 滚动容器 */
 .health-scroll {
-  flex: 1;
+  /* Skyline 铁律：竖向 scroll-view 必须显式高度，不能用 flex:1 让父级分配 */
+  flex-shrink: 0;
+  height: calc(100vh - 64px);
+  height: calc(100vh - 64px - env(safe-area-inset-top));
 }
 
 /* 老人横幅 */

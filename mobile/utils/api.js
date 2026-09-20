@@ -54,6 +54,8 @@ module.exports = {
   // 服务人员
   getStaffByCommunity: (communityId) => request({ url: `/provider/providerStaff/listByCommunity/${communityId}` }),
   getStaffByProvider: (providerId) => request({ url: `/provider/providerStaff/listByProvider/${providerId}` }),
+  // 社区服务商联系方式（一键 SOS「呼叫社区」拨号：号码取 care_provider.contact_phone）
+  getCommunityProvider: (userId) => request({ url: '/provider/communityContact' + (userId ? ('?userId=' + userId) : '') }),
 
   // 服务分类与服务项
   getServiceCategories: () => request({ url: '/service/serviceCategory/list' }),
@@ -67,6 +69,12 @@ module.exports = {
   // 紧急事件
   createEmergency: (data) => request({ url: '/health/emergencyEvent/save', method: 'POST', data }),
 
+  // 紧急联系人（我的紧急联系人页：手机号直接绑定，可改可删）
+  getEmergencyContacts: (userId) => request({ url: `/health/emergencyContact/list?userId=${userId}` }),
+  saveEmergencyContact: (data) => request({ url: '/health/emergencyContact/save', method: 'POST', data }),
+  updateEmergencyContact: (data) => request({ url: '/health/emergencyContact/update', method: 'PUT', data }),
+  deleteEmergencyContact: (id, userId) => request({ url: `/health/emergencyContact/${id}?userId=${userId}`, method: 'DELETE' }),
+
   // 家属绑定
   getFamilyBinds: (userId) => request({ url: `/user/familyBind/list?elderlyUserId=${userId}` }),
   saveFamilyBind: (data) => request({ url: '/user/familyBind/save', method: 'POST', data }),
@@ -75,6 +83,14 @@ module.exports = {
   // 评价
   createEvaluation: (data) => request({ url: '/evaluation/save', method: 'POST', data }),
   getEvaluations: () => request({ url: '/evaluation/list' }),
+  // 按工单查评价（订单详情页「我的评价」）
+  getEvaluationByOrder: (orderId) => request({ url: `/evaluation/listByOrder?orderId=${orderId}` }),
+  // 按服务商查评价（服务详情页展示所有用户的评价）
+  getEvaluationsByProvider: (providerId, itemId) => request({
+    url: itemId
+      ? `/evaluation/listByProvider?providerId=${providerId}&itemId=${itemId}`
+      : `/evaluation/listByProvider?providerId=${providerId}`
+  }),
 
   // 社区
   getCommunities: () => request({ url: '/user/community/list' }),

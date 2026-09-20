@@ -12,8 +12,11 @@
     <!-- 服务名称 -->
     <text class="detail-name">{{serviceDetail.name}}</text>
 
-    <!-- 价格 -->
-    <text class="detail-price">{{serviceDetail.price}}</text>
+    <!-- 价格 + 真实销量 -->
+    <view class="detail-meta">
+      <text class="detail-price">{{serviceDetail.price}}</text>
+      <text class="detail-sales">已售 {{serviceDetail.salesCount}}{{serviceDetail.unit}}</text>
+    </view>
 
     <!-- 分割线 -->
     <view class="divider"></view>
@@ -28,6 +31,33 @@
     <view class="section" wx:if="{{serviceDetail.providerName}}">
       <text class="section-title">服务提供商</text>
       <text class="section-desc">{{serviceDetail.providerName}}</text>
+    </view>
+
+    <!-- 服务评价：只展示当前这项服务的评价 -->
+    <view class="section review-section">
+      <view class="review-header">
+        <text class="section-title">服务评价</text>
+        <text class="review-summary" wx:if="{{hasReviews}}">平均 {{avgRating}} 分 · 共 {{reviewCount}} 条</text>
+      </view>
+
+      <view class="review-empty" wx:if="{{!hasReviews}}">该服务暂无评价</view>
+
+      <block wx:else>
+        <view class="review-item" wx:for="{{reviews}}" wx:key="id">
+          <view class="review-item__head">
+            <image class="review-avatar" src="{{item.avatarUrl}}" mode="aspectFill" />
+            <view class="review-item__meta">
+              <text class="review-name">{{item.name}}</text>
+              <text class="review-time">{{item.time}}</text>
+            </view>
+            <text class="review-stars">{{item.stars}}</text>
+          </view>
+          <view class="review-tags" wx:if="{{item.tagList.length > 0}}">
+            <text class="review-tag" wx:for="{{item.tagList}}" wx:for-item="tag" wx:key="*this">{{tag}}</text>
+          </view>
+          <view class="review-content" wx:if="{{item.content}}">{{item.content}}</view>
+        </view>
+      </block>
     </view>
 
     <!-- 底部占位 -->

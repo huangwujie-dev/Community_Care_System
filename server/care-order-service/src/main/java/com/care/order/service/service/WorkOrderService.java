@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -38,8 +39,15 @@ public class WorkOrderService extends ServiceImpl<WorkOrderMapper, WorkOrder> {
 
     /**
      * 新增或更新记录
+     *
+     * 兜底：凡是状态已推进到 1~5（说明已进入服务商流程）但派单时间为空的记录，
+     * 补上派单时间，避免历史/旁路写入的数据在服务商端「凭空消失」。
      */
     public boolean saveOrUpdateRecord(WorkOrder record) {
+        if (record.getAssignedAt() == null && record.getStatus() != null
+                && record.getStatus() >= 1 && record.getStatus() <= 5) {
+            record.setAssignedAt(LocalDateTime.now());
+        }
         return this.saveOrUpdate(record);
     }
 
@@ -54,7 +62,7 @@ public class WorkOrderService extends ServiceImpl<WorkOrderMapper, WorkOrder> {
      * 条件查询工单（联表返回）
      */
     public List<WorkOrderVO> listByCondition(Long elderlyUserId, Integer status, Long providerId) {
-        return this.baseMapper.listVO(elderlyUserId, status, providerId, null);
+        return this.baseMapper.listVO(elderlyUserId, status, providerId, null, null);
     }
 
     /**
@@ -87,14 +95,18 @@ public class WorkOrderService extends ServiceImpl<WorkOrderMapper, WorkOrder> {
      * 按社区查询工单（联表返回老人姓名/社区名/员工姓名）
      */
     public List<WorkOrderVO> listByCommunity(Integer communityId) {
-        return this.baseMapper.listVO(null, null, null, communityId);
+        return this.baseMapper.listVO(null, null, null, communityId, null);
     }
 
     /**
      * 按服务商查询工单（联表返回老人姓名/社区名/员工姓名）
+     *
+     * 业务规则：用户在微信小程序下单后，工单先进入平台运营的工单管理，服务商端不显示；
+     * 只有平台把工单派给该服务商（assignProvider 写入 assigned_at）之后，
+     * 该服务商才能在「我的工单」里看到这张工单。因此这里按 assigned_at 非空过滤。
      */
     public List<WorkOrderVO> listByProvider(Long providerId) {
-        return this.baseMapper.listVO(null, null, providerId, null);
+        return this.baseMapper.listVO(null, null, providerId, null, true);
     }
 
     /**
@@ -127,14 +139,33 @@ public class WorkOrderService extends ServiceImpl<WorkOrderMapper, WorkOrder> {
     }
 
     /**
-     * 平台分配服务商（0 → 1 待接单）
+     * 平台分配/改派服务商（0 → 1 待接单）
+     *
+     * 派单是服务商端可见该工单的唯一入口：写入 assigned_at 后，
+     * 该服务商才能在「我的工单」看到这条订单。
      */
     public boolean assignProvider(Long orderId, Long providerId, Long operatorId) {
+        if (providerId == null) throw new RuntimeException("请选择服务商");
         WorkOrder order = this.getById(orderId);
         if (order == null) return false;
+        Integer status = order.getStatus();
+        if (status != null && status == 6) throw new RuntimeException("工单已取消，无法派单");
+        if (status != null && (status == 4 || status == 5)) throw new RuntimeException("工单已完成，无法派单");
+        if (status != null && status >= 2) throw new RuntimeException("服务商已接单，如需改派请先与机构协商取消");
+
+        Long oldProviderId = order.getProviderId();
+        boolean reassign = order.getAssignedAt() != null && oldProviderId != null
+                && !oldProviderId.equals(providerId);
+
         Integer oldStatus = order.getStatus();
         order.setProviderId(providerId);
         order.setStatus(1); // 待接单
+        if (order.getAssignedAt() == null) {
+            order.setAssignedAt(LocalDateTime.now()); // 首次派单时间；改派保留首次时间
+        }
+        if (reassign) {
+            order.setStaffId(null); // 换了机构，原服务人员作废
+        }
         boolean ok = this.updateById(order);
         if (ok) {
             WorkOrderLog log = new WorkOrderLog();
@@ -143,7 +174,9 @@ public class WorkOrderService extends ServiceImpl<WorkOrderMapper, WorkOrder> {
             log.setNewStatus(1);
             log.setOperatorId(operatorId);
             log.setOperatorType(1); // 平台
-            log.setNote("平台分配服务商ID:" + providerId);
+            log.setNote(reassign
+                    ? ("平台改派服务商ID:" + oldProviderId + " → " + providerId)
+                    : ("平台分配服务商ID:" + providerId));
             workOrderLogService.save(log);
         }
         return ok;
@@ -172,7 +205,8 @@ public class WorkOrderService extends ServiceImpl<WorkOrderMapper, WorkOrder> {
     }
 
     /**
-     * 完成工单
+     * 完成工单：服务商/老人确认服务完成后，工单进入「待评价」(4)。
+     * 评价提交后由评价流程把工单推进到「已完成」(5)。
      */
     public boolean complete(Long orderId, Long operatorId) {
         WorkOrder order = this.getById(orderId);
@@ -181,16 +215,16 @@ public class WorkOrderService extends ServiceImpl<WorkOrderMapper, WorkOrder> {
             throw new RuntimeException("当前订单状态不可完成");
         }
         Integer oldStatus = order.getStatus();
-        order.setStatus(5); // 已完成
+        order.setStatus(4); // 待评价
         boolean ok = this.updateById(order);
         if (ok) {
             WorkOrderLog log = new WorkOrderLog();
             log.setOrderId(orderId);
             log.setOldStatus(oldStatus);
-            log.setNewStatus(5);
+            log.setNewStatus(4);
             log.setOperatorId(operatorId);
             log.setOperatorType(2); // 服务商
-            log.setNote("工单完成");
+            log.setNote("服务已完成，等待用户评价");
             workOrderLogService.save(log);
         }
         return ok;

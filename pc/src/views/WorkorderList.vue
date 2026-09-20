@@ -1,10 +1,19 @@
 <template>
   <div class="workorder-list-page">
+    <el-alert
+      class="flow-tip"
+      type="info"
+      :closable="false"
+      show-icon
+      title="小程序用户下单后，工单先进入这里等待平台派单；派单成功后才会出现在对应服务商的「我的工单」中"
+    />
+
     <div class="status-tabs">
       <el-radio-group v-model="activeStatus" @change="handleStatusChange">
         <el-radio-button value="all">全部</el-radio-button>
         <el-radio-button value="pending">待分配</el-radio-button>
         <el-radio-button value="processing">进行中</el-radio-button>
+        <el-radio-button value="rating">待评价</el-radio-button>
         <el-radio-button value="completed">已完成</el-radio-button>
         <el-radio-button value="cancelled">已取消</el-radio-button>
       </el-radio-group>
@@ -14,24 +23,53 @@
       <template #header>
         <div class="card-header"><span>工单列表</span></div>
       </template>
-      <el-table v-loading="loading" :data="filteredWorkorders" stripe style="width: 100%">
-        <el-table-column prop="orderNo" label="工单号" min-width="180" />
-        <el-table-column prop="serviceName" label="服务类型" min-width="120" />
-        <el-table-column label="服务简介" min-width="220" show-overflow-tooltip>
+      <el-table v-loading="loading" :data="filteredWorkorders" stripe style="width: 100%" class="workorder-table">
+        <el-table-column prop="orderNo" label="工单号" min-width="145" show-overflow-tooltip />
+        <el-table-column prop="serviceName" label="服务类型" min-width="96" show-overflow-tooltip />
+        <el-table-column label="服务简介" min-width="150" show-overflow-tooltip>
           <template #default="{ row }">{{ row.serviceDescription || '-' }}</template>
         </el-table-column>
-        <el-table-column label="老人" width="110">
+        <el-table-column label="老人" width="78">
           <template #default="{ row }">{{ row.elder }}</template>
         </el-table-column>
-        <el-table-column label="服务商" min-width="160">
-          <template #default="{ row }">{{ row.provider }}</template>
+        <el-table-column label="服务商" min-width="125">
+          <template #default="{ row }">
+            <template v-if="row.assigned">
+              <el-tooltip v-if="row.providerName" :content="row.providerName" placement="top" :show-after="200">
+                <span class="cell-ellipsis">{{ row.providerName }}</span>
+              </el-tooltip>
+              <span v-else class="text-muted">-</span>
+            </template>
+            <template v-else>
+              <el-tag type="info" effect="plain" size="small" round>未派单</el-tag>
+              <div v-if="row.providerName" class="text-muted cell-ellipsis">意向：{{ row.providerName }}</div>
+            </template>
+          </template>
         </el-table-column>
-        <el-table-column label="状态" width="100">
+        <el-table-column label="下单时间" width="110" align="center">
+          <template #default="{ row }">
+            <div v-if="row.createTime" class="time-cell">
+              <span>{{ formatTime(row.createTime).slice(0, 10) }}</span>
+              <span>{{ formatTime(row.createTime).slice(11) }}</span>
+            </div>
+            <span v-else class="text-muted">-</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="派单时间" width="110" align="center">
+          <template #default="{ row }">
+            <div v-if="row.assignedAt" class="time-cell">
+              <span>{{ formatTime(row.assignedAt).slice(0, 10) }}</span>
+              <span>{{ formatTime(row.assignedAt).slice(11) }}</span>
+            </div>
+            <span v-else class="text-muted">-</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="状态" width="84">
           <template #default="{ row }">
             <el-tag :type="statusType(row.status)" effect="light" round>{{ statusText(row.status) }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="130" align="center">
+        <el-table-column label="操作" width="92" align="center">
           <template #default="{ row }">
             <el-button v-if="row.status === 0" link type="primary" @click="openAssign(row)">分配服务商</el-button>
             <el-button v-else-if="row.status === 5 || row.status === 6" link type="danger" @click="handleDelete(row)">删除</el-button>
@@ -76,7 +114,8 @@ const statusType = (s) => {
 }
 const statusGroup = (s) => {
   if (s === 6) return 'cancelled'
-  if (s >= 4) return 'completed'
+  if (s === 5) return 'completed'
+  if (s === 4) return 'rating'
   if (s >= 1) return 'processing'
   return 'pending'
 }
@@ -87,6 +126,13 @@ const filteredWorkorders = computed(() => {
 })
 
 const handleStatusChange = () => {}
+
+/** 后端返回 ISO 字符串（如 2026-09-20T20:10:41），转为 2026-09-20 20:10 */
+function formatTime(v) {
+  if (!v) return '-'
+  const s = String(v).replace('T', ' ')
+  return s.length > 16 ? s.slice(0, 16) : s
+}
 
 async function loadWorkorders() {
   loading.value = true
@@ -99,7 +145,11 @@ async function loadWorkorders() {
         serviceName: item.serviceName || (item.itemId ? '服务#' + item.itemId : '服务'),
         serviceDescription: item.serviceDescription || '',
         elder: item.elderlyName || (item.elderlyUserId ? ('老人#' + item.elderlyUserId) : '-'),
-        provider: item.providerName || '未分配',
+        // 是否已由平台派单给服务商：以派单时间（assignedAt）为准
+        assigned: !!item.assignedAt,
+        assignedAt: item.assignedAt,
+        providerName: item.providerName || '',
+        createTime: item.createTime,
         status: item.status,
         group: statusGroup(item.status)
       }))
@@ -178,11 +228,48 @@ onMounted(loadWorkorders)
 </script>
 
 <style scoped>
+.flow-tip {
+  margin-bottom: 16px;
+}
+
 .status-tabs {
   margin-bottom: 24px;
 }
 
+.text-muted {
+  color: var(--care-text-secondary, #a8a29e);
+  font-size: 12px;
+}
+
 .card-header {
   font-weight: 600;
+}
+
+/* 紧凑表格：让 9 列在 1366 宽度下也能一屏放下，不出左右滚动条 */
+.workorder-table :deep(.el-table__cell) {
+  padding: 9px 0;
+}
+.workorder-table :deep(.cell) {
+  padding: 0 8px;
+}
+
+.cell-ellipsis {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 时间列两行显示：上行日期、下行时间，省一半列宽 */
+.time-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.time-cell span:last-child {
+  color: var(--care-text-secondary, #a8a29e);
+  font-size: 12px;
 }
 </style>

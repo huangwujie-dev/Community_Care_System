@@ -1,5 +1,6 @@
 // 服务预约页逻辑
 const api = require('../../utils/api.js')
+const nav = require('../../utils/nav.js')
 
 Page({
   data: {
@@ -69,9 +70,18 @@ Page({
   },
 
   onShow() {
-    // 返回页面时刷新列表：平台运营审核通过后，回到本页能立即看到最新上架结果
+    // 返回本页即解锁导航，保证「返回后立刻点另一个卡片」一定有效
+    nav.reset()
+    // 返回页面时刷新列表：平台运营审核通过后，回到本页能立即看到最新上架结果。
+    // 但必须等 navigateBack 的转场动画（约 300ms）结束再刷新——否则 setData 重建
+    // 列表正好落在转场窗口内，用户此刻的点击会连同被替换的节点一起被吞掉
     if (!this.loaded) return
-    this.loadServices()
+    nav.afterTransition(this, () => this.loadServices(true))
+  },
+
+  // 离开页面时取消待执行的刷新
+  onHide() {
+    nav.cancelTransition(this)
   },
 
   /* 下拉刷新 */
@@ -94,9 +104,10 @@ Page({
     })
   },
 
-  /* 加载服务项：接口只返回"平台审核通过 + 已上架 + 服务商正常"的数据 */
-  loadServices() {
-    this.setData({ loading: true })
+  /* 加载服务项：接口只返回"平台审核通过 + 已上架 + 服务商正常"的数据
+     silent=true：返回页面时的静默刷新——不闪加载态；内容没变则不 setData */
+  loadServices(silent) {
+    if (!silent) this.setData({ loading: true })
     return api.getServices().then(res => {
       const body = res || {}
       const list = Array.isArray(body.data) ? body.data : (Array.isArray(body) ? body : [])
@@ -110,12 +121,20 @@ Page({
         providerName: item.providerName || '',
         unit: item.unit || '次',
         status: item.status,
+        // 真实销量：该服务商该服务项下未取消的工单数（后端 listOnShelf 直接统计）
+        salesCount: item.salesCount != null ? Number(item.salesCount) : 0,
         price: item.price != null ? ('¥' + item.price + '/' + (item.unit || '次')) : '面议'
       }))
+      // 静默刷新且内容完全一致 → 不 setData。没有 setData 就没有节点重建，
+      // 返回瞬间的点击不会被「消失的节点」吃掉
+      const signature = serviceList.map(it => it.id + ':' + it.price + ':' + it.salesCount).join('|')
+      if (silent && this._listSignature === signature) return
+      this._listSignature = signature
       this.setData({ serviceList, loading: false }, () => {
         this.filterServices()
       })
     }).catch(() => {
+      if (silent) return
       this.setData({ loading: false })
       wx.showToast({ title: '加载服务失败', icon: 'none' })
     })
@@ -186,13 +205,13 @@ Page({
     const id = e.currentTarget.dataset.id
     const url = '/pages/service-detail/index?id=' + id +
       (this.elderlyUserId ? '&elderlyUserId=' + this.elderlyUserId : '')
-    wx.navigateTo({ url })
+    nav.open(url)
   },
 
   /* 发布需求 */
   goToDemand() {
     const url = '/pages/service-demand/index' +
       (this.elderlyUserId ? '?elderlyUserId=' + this.elderlyUserId : '')
-    wx.navigateTo({ url })
+    nav.open(url)
   }
 })

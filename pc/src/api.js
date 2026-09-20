@@ -84,6 +84,7 @@ export function getProviderServices(providerId) { return request.get(`/service/p
 export function saveProviderService(data) { return request.post('/service/providerService/save', data) }
 export function updateProviderService(data) { return request.put('/service/providerService/update', data) }
 export function deleteProviderService(id) { return request.delete(`/service/providerService/${id}`) }
+export function toggleProviderServiceStatus(id, status) { return request.put(`/service/providerService/toggleStatus/${id}?status=${status}`) }
 
 // === 平台服务项目录 ===
 export function getServiceItems() { return request.get('/service/serviceItem/list') }

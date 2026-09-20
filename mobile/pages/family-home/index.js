@@ -1,5 +1,6 @@
 // 家属关怀页逻辑
 const api = require('../../utils/api.js')
+const nav = require('../../utils/nav.js')
 
 Page({
   data: {
@@ -12,10 +13,17 @@ Page({
   },
 
   onShow() {
-    // 返回页面时刷新数据
+    // 返回本页即解锁导航，保证「返回后立刻点另一个卡片」一定有效
+    nav.reset()
+    // 返回页面时刷新数据；等转场结束再刷新，避免 setData 落在转场窗口内吞掉点击
     if (this.data.elderlyList.length > 0) {
-      this.loadFamilyBinds()
+      nav.afterTransition(this, () => this.loadFamilyBinds())
     }
+  },
+
+  // 离开页面时取消待执行的刷新
+  onHide() {
+    nav.cancelTransition(this)
   },
 
   /* 加载家属绑定列表 */
@@ -99,26 +107,20 @@ Page({
   /* 代叫服务 */
   onProxyOrder(e) {
     const elderlyUserId = e.currentTarget.dataset.id
-    wx.navigateTo({
-      url: '/pages/services/index?elderlyUserId=' + elderlyUserId
-    })
+    nav.open('/pages/services/index?elderlyUserId=' + elderlyUserId)
   },
 
   /* 查看健康数据 */
   onNavigateToHealthData(e) {
     const elderlyUserId = e.currentTarget.dataset.id
-    wx.navigateTo({
-      url: '/pages/family-health/index?elderlyUserId=' + elderlyUserId
-    })
+    nav.open('/pages/family-health/index?elderlyUserId=' + elderlyUserId)
   },
 
   /* 查看工单详情 */
   onOrderDetail(e) {
     const id = e.currentTarget.dataset.id
     if (!id) return
-    wx.navigateTo({
-      url: '/pages/order-detail/index?id=' + id
-    })
+    nav.open('/pages/order-detail/index?id=' + id)
   },
 
   goBack() {

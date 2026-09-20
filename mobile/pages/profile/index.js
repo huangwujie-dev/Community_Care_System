@@ -1,9 +1,15 @@
+const nav = require('../../utils/nav.js')
+
 Page({
   data: {
+    // 账号头像（登录时后端返回）；没有则用默认头像图标
+    avatarUrl: '/images/default-avatar.png',
     userInfo: {
-      name: '张爷爷',
-      phone: '13812341234'
-    }
+      name: '',
+      phone: ''
+    },
+    // 家属账号(role 2)：不显示「我的紧急联系人」（该功能是老人 SOS 专用配置）
+    isFamily: false
   },
 
   onLoad() {
@@ -11,11 +17,28 @@ Page({
     const userInfo = wx.getStorageSync('userInfo')
     if (userInfo) {
       this.setData({
+        avatarUrl: userInfo.avatar || '/images/default-avatar.png',
         userInfo: {
           name: userInfo.realName || '用户',
           phone: userInfo.phone || ''
         }
       })
+    }
+    // 首帧即确定角色，避免菜单项先显示再被隐藏
+    this.applyRole(userInfo)
+  },
+
+  // 返回本页即解锁导航，保证「返回后立刻点另一个菜单项」一定有效
+  onShow() {
+    nav.reset()
+    this.applyRole(wx.getStorageSync('userInfo'))
+  },
+
+  /** 家属账号不显示「我的紧急联系人」 */
+  applyRole(userInfo) {
+    const isFamily = !!userInfo && Number(userInfo.role) === 2
+    if (isFamily !== this.data.isFamily) {
+      this.setData({ isFamily })
     }
   },
 
@@ -24,33 +47,23 @@ Page({
   },
 
   onNavigateToOrders() {
-    wx.navigateTo({
-      url: '/pages/orders/index'
-    })
+    nav.open('/pages/orders/index')
   },
 
   onNavigateToHealth() {
-    wx.navigateTo({
-      url: '/pages/health/index'
-    })
+    nav.open('/pages/health/index')
   },
 
   onNavigateToFamily() {
-    wx.navigateTo({
-      url: '/pages/family/index'
-    })
+    nav.open('/pages/family-bind/index')
   },
 
   onNavigateToEmergency() {
-    wx.navigateTo({
-      url: '/pages/emergency-contacts/index'
-    })
+    nav.open('/pages/emergency-contacts/index')
   },
 
   onNavigateToSettings() {
-    wx.navigateTo({
-      url: '/pages/settings/index'
-    })
+    nav.open('/pages/settings/index')
   },
 
   onLogout() {

@@ -1,0 +1,39 @@
+<!-- 导航栏固定在顶部，不随内容滚动 -->
+<navigation-bar title="社区公告" background="#ffffff" color="#1c1917" back="{{true}}" />
+<!-- 下拉刷新 -->
+<scroll-view class="page-scroll" scroll-y show-scrollbar="{{false}}"
+             refresher-enabled="{{true}}" refresher-default-style="black"
+             refresher-triggered="{{refreshing}}" bindrefresherrefresh="onRefresh">
+  <view class="page">
+    <!-- 公告总数 -->
+    <view class="list-head" wx:if="{{list.length > 0}}">
+      <text class="list-head__title">全部公告</text>
+      <text class="list-head__count">共 {{list.length}} 条</text>
+    </view>
+
+    <!-- 公告列表 -->
+    <view class="announcement-card"
+          wx:for="{{list}}"
+          wx:key="id"
+          data-id="{{item.id}}"
+          bindtap="onAnnouncementTap">
+      <view class="card-head">
+        <text class="card-tag {{item.tagClass}}">{{item.tag}}</text>
+        <text class="card-time">{{item.time}}</text>
+      </view>
+      <view class="card-title">{{item.title}}</view>
+      <view class="card-summary" wx:if="{{item.summary}}">{{item.summary}}…</view>
+      <view class="card-foot">
+        <text class="card-publisher">发布者：{{item.publisher}}</text>
+        <text class="card-arrow">›</text>
+      </view>
+    </view>
+
+    <!-- 空态 -->
+    <view class="list-empty" wx:if="{{loaded && list.length === 0}}">
+      <text>暂无公告</text>
+    </view>
+
+    <view class="bottom-placeholder"></view>
+  </view>
+</scroll-view>

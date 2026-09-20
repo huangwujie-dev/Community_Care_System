@@ -23,6 +23,10 @@ public class WorkOrderVO {
     private String address;
     private BigDecimal amount;
     private Integer status;
+
+    /** 平台派单给服务商的时间（为空=尚未派单） */
+    private LocalDateTime assignedAt;
+
     private String remark;
     private Integer communityId;
 

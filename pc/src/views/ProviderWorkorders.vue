@@ -8,30 +8,39 @@
         </div>
       </template>
 
+      <el-alert
+        class="flow-tip"
+        type="info"
+        :closable="false"
+        show-icon
+        title="平台派单给您之后，工单才会出现在这里；尚未派单的订单在平台运营侧处理，此处不显示"
+      />
+
       <el-table
         v-loading="loading"
         :data="workorders"
         stripe
         class="center-table"
         :row-class-name="rowClassName"
+        empty-text="平台还未派单给您，暂无可处理的工单"
         style="width: 100%"
       >
-        <el-table-column prop="id" label="工单ID" width="70" align="center" />
-        <el-table-column prop="orderNo" label="工单号" min-width="110" align="center">
+        <el-table-column prop="id" label="工单ID" width="62" align="center" />
+        <el-table-column prop="orderNo" label="工单号" min-width="100" align="center">
           <template #default="{ row }">
             <el-tooltip :content="row.orderNo" placement="top" :show-after="200">
               <span class="cell-ellipsis">{{ row.orderNo }}</span>
             </el-tooltip>
           </template>
         </el-table-column>
-        <el-table-column label="服务类型" min-width="80" align="center">
+        <el-table-column label="服务类型" min-width="76" align="center">
           <template #default="{ row }">
             <span v-if="row.serviceName">{{ row.serviceName }}</span>
             <span v-else-if="row.itemId" class="text-muted">服务#{{ row.itemId }}</span>
             <span v-else class="text-muted">-</span>
           </template>
         </el-table-column>
-        <el-table-column label="服务简介" min-width="100" align="center">
+        <el-table-column label="服务简介" min-width="86" align="center">
           <template #default="{ row }">
             <el-tooltip
               v-if="row.serviceDescription"
@@ -44,36 +53,54 @@
             <span v-else class="text-muted">-</span>
           </template>
         </el-table-column>
-        <el-table-column label="单价" width="76" align="center">
+        <el-table-column label="单价" width="68" align="center">
           <template #default="{ row }">
             <span v-if="row.unitPrice != null">¥{{ row.unitPrice }}</span>
             <span v-else class="text-muted">-</span>
           </template>
         </el-table-column>
-        <el-table-column label="老人姓名" min-width="65" align="center">
+        <el-table-column label="老人姓名" width="72" align="center">
           <template #default="{ row }">
             <span v-if="row.elderlyName">{{ row.elderlyName }}</span>
             <span v-else-if="row.elderlyUserId" class="text-muted">用户#{{ row.elderlyUserId }}</span>
             <span v-else class="text-muted">-</span>
           </template>
         </el-table-column>
-        <el-table-column prop="appointmentDate" label="预约日期" min-width="88" align="center" />
+        <el-table-column prop="appointmentDate" label="预约日期" min-width="96" align="center" />
         <el-table-column prop="appointmentTime" label="预约时间" width="64" align="center" />
-        <el-table-column label="所属社区" min-width="80" align="center">
+        <el-table-column label="所属社区" min-width="72" align="center">
           <template #default="{ row }">
             <span v-if="row.communityName">{{ row.communityName }}</span>
             <span v-else-if="row.communityId" class="text-muted">社区#{{ row.communityId }}</span>
             <span v-else class="text-muted">未分配</span>
           </template>
         </el-table-column>
-        <el-table-column label="服务人员" min-width="65" align="center">
+        <el-table-column label="服务人员" min-width="60" align="center">
           <template #default="{ row }">
             <span v-if="row.staffName">{{ row.staffName }}</span>
             <span v-else-if="row.staffId" class="text-muted">员工#{{ row.staffId }}</span>
             <span v-else class="text-muted">未指派</span>
           </template>
         </el-table-column>
-        <el-table-column label="状态" width="68" align="center">
+        <el-table-column label="下单时间" width="92" align="center">
+          <template #default="{ row }">
+            <div v-if="row.createTime" class="time-cell">
+              <span>{{ formatTime(row.createTime).slice(0, 10) }}</span>
+              <span>{{ formatTime(row.createTime).slice(11) }}</span>
+            </div>
+            <span v-else class="text-muted">-</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="派单时间" width="92" align="center">
+          <template #default="{ row }">
+            <div v-if="row.assignedAt" class="time-cell">
+              <span>{{ formatTime(row.assignedAt).slice(0, 10) }}</span>
+              <span>{{ formatTime(row.assignedAt).slice(11) }}</span>
+            </div>
+            <span v-else class="text-muted">-</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="状态" width="64" align="center">
           <template #default="{ row }">
             <el-tag :type="statusType(row.status)" effect="light" round>
               {{ statusText(row.status) }}
@@ -219,6 +246,13 @@ const statusMap = {
 const statusText = (status) => statusMap[status]?.text || '未知'
 const statusType = (status) => statusMap[status]?.type || 'info'
 
+/** 后端返回 ISO 字符串（如 2026-09-20T20:10:41），转为 2026-09-20 20:10 */
+function formatTime(v) {
+  if (!v) return '-'
+  const s = String(v).replace('T', ' ')
+  return s.length > 16 ? s.slice(0, 16) : s
+}
+
 async function loadWorkorders() {
   const providerId = getProviderId()
   if (!providerId) {
@@ -307,7 +341,7 @@ async function handleComplete(row) {
   try {
     const res = await completeOrder(row.id, operatorId)
     if (res.data.code === 200) {
-      ElMessage.success('工单已完成')
+      ElMessage.success('服务已完成，等待用户评价')
       await loadWorkorders()
     } else {
       ElMessage.error(res.data.message || '完成工单失败')
@@ -328,6 +362,10 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.flow-tip {
+  margin-bottom: 16px;
+}
+
 /* 首页「详情」跳转过来的高亮行 */
 :deep(.el-table .highlight-row) {
   background-color: #ecfdf5 !important;
@@ -368,5 +406,18 @@ onMounted(() => {
 /* 收紧单元格左右内边距，避免出现横向滚动条 */
 .center-table :deep(.el-table .cell) {
   padding: 0 6px;
+}
+
+/* 时间列两行显示：上行日期、下行时间，省一半列宽 */
+.time-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.time-cell span:last-child {
+  color: var(--care-text-secondary);
+  font-size: 12px;
 }
 </style>
