@@ -17,6 +17,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.Map;
+import com.care.user.service.util.ImageCompressor;
 import java.util.UUID;
 
 /**
@@ -86,6 +87,15 @@ public class FileController {
         else return R.error(400, "仅支持 png/jpg/webp/gif 图片");
 
         // ---- 落盘：upload/avatar/yyyy/MM/uuid.ext（数据库只存这段相对路径） ----
+        // 先压缩：手机原图可达数 MB，小程序加载慢；压缩成功则存 JPEG（.jpg），失败存原文件
+        byte[] compressed = null;
+        try {
+            compressed = ImageCompressor.compress(file.getBytes());
+        } catch (IOException ignored) {
+        }
+        if (compressed != null) {
+            ext = ".jpg";
+        }
         String relPath;
         try {
             String dateDir = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy/MM"));
@@ -101,7 +111,11 @@ public class FileController {
             if (!dest.startsWith(root)) {
                 return R.error(400, "非法文件路径");
             }
-            file.transferTo(dest.toFile());
+            if (compressed != null) {
+                Files.write(dest, compressed);
+            } else {
+                file.transferTo(dest.toFile());
+            }
         } catch (IOException e) {
             return R.error(500, "保存文件失败：" + e.getMessage());
         }
@@ -164,6 +178,16 @@ public class FileController {
         else return R.error(400, "仅支持 png/jpg/webp/gif 图片");
 
         // ---- 落盘：upload/service/yyyy/MM/uuid.ext（按内容分目录，与头像 avatar 区分） ----
+        // 先压缩：PC 上传的手机原图（PNG）可达 5MB，小程序服务预约页加载极慢；
+        // 压缩成功则存 JPEG（.jpg，通常 100~300KB），失败（webp/gif/无收益）存原文件
+        byte[] compressed = null;
+        try {
+            compressed = ImageCompressor.compress(file.getBytes());
+        } catch (IOException ignored) {
+        }
+        if (compressed != null) {
+            ext = ".jpg";
+        }
         String relPath;
         try {
             String dateDir = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy/MM"));
@@ -179,7 +203,11 @@ public class FileController {
             if (!dest.startsWith(root)) {
                 return R.error(400, "非法文件路径");
             }
-            file.transferTo(dest.toFile());
+            if (compressed != null) {
+                Files.write(dest, compressed);
+            } else {
+                file.transferTo(dest.toFile());
+            }
         } catch (IOException e) {
             return R.error(500, "保存文件失败：" + e.getMessage());
         }
