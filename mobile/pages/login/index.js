@@ -1,10 +1,16 @@
 // 登录注册页面
-// 真机调试/预览用电脑局域网 IP；开发者工具可用 localhost
-const BASE_URL = 'http://192.168.0.3:8080/api'
+// 接口基地址动态取自 utils/api.js（支持自动探测 IP + 登录页底部手动切换）
+const api = require('../../utils/api.js')
 const family = require('../../utils/family.js')
+
+const safeArea = require('../../utils/safe-area.js')
+// 真机 Skyline 上 env(safe-area-inset-*) 不可靠，统一 JS 取值注入行内样式
+const { statusBarHeight, safeBottom } = safeArea.getSafeArea()
 
 Page({
   data: {
+    statusBarHeight,
+    safeBottom,
     mode: 'login',        // login=登录 / register=注册 / reset=重置密码
     loginType: 'code',    // code=验证码登录 / password=密码登录
     phone: '',
@@ -14,7 +20,8 @@ Page({
     realName: '',
     idCard: '',
     role: 1,              // 1=老人 2=家属
-    countdown: 0
+    countdown: 0,
+    serverIp: ''          // 当前服务器地址（底部入口展示）
   },
 
   onLoad() {
@@ -23,6 +30,20 @@ Page({
     if (userInfo && userInfo.token) {
       wx.reLaunch({ url: '/pages/index/index' })
     }
+    // 启动时静默自动探测可用服务器地址（电脑 IP 变了也能自动连上）
+    this.setData({ serverIp: api.getServerIp() })
+    api.autoDetectServer().then((ip) => {
+      if (ip) this.setData({ serverIp: ip })
+    })
+  },
+
+  // 底部「服务器地址」入口：弹窗输入电脑 IPv4，保存并即时探测
+  onEditServer() {
+    api.promptServerAddress().then((ip) => {
+      if (!ip) return
+      this.setData({ serverIp: ip })
+      wx.showToast({ title: '已连接 ' + ip, icon: 'success' })
+    })
   },
 
   onPhoneInput(e) {
@@ -94,7 +115,7 @@ Page({
     }
 
     wx.request({
-      url: `${BASE_URL}/user/send-code?phone=${phone}`,
+      url: `${api.getBaseUrl()}/user/send-code?phone=${phone}`,
       method: 'POST',
       success: (res) => {
         if (res.data.code === 200) {
@@ -139,14 +160,14 @@ Page({
         wx.showToast({ title: '请输入密码', icon: 'none' })
         return
       }
-      url = `${BASE_URL}/user/app-login`
+      url = `${api.getBaseUrl()}/user/app-login`
       data = { phone, password }
     } else {
       if (!code) {
         wx.showToast({ title: '请输入验证码', icon: 'none' })
         return
       }
-      url = `${BASE_URL}/user/mobile-login`
+      url = `${api.getBaseUrl()}/user/mobile-login`
       data = { phone, code }
     }
 
@@ -218,7 +239,7 @@ Page({
     }
 
     wx.request({
-      url: `${BASE_URL}/user/register`,
+      url: `${api.getBaseUrl()}/user/register`,
       method: 'POST',
       data: { realName, idCard, role, phone, code, password },
       header: { 'Content-Type': 'application/json' },
@@ -259,7 +280,7 @@ Page({
     }
 
     wx.request({
-      url: `${BASE_URL}/user/set-password`,
+      url: `${api.getBaseUrl()}/user/set-password`,
       method: 'POST',
       data: { phone, code, password },
       header: { 'Content-Type': 'application/json' },

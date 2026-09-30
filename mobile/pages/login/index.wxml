@@ -1,5 +1,5 @@
 <!-- 登录注册页面（固定不滚动） -->
-<view class="page">
+<view class="page" style="padding-top: {{statusBarHeight}}px; padding-bottom: calc({{safeBottom}}px + 30rpx)">
     <!-- 顶部标题 -->
     <view class="header">
       <view class="logo">🏠</view>
@@ -130,5 +130,12 @@
       <view class="switch-text" bindtap="toLogin">
         想起密码了？<text class="link">返回登录</text>
       </view>
+    </view>
+
+    <!-- 服务器地址（真机连不上时点这里输入电脑新 IP） -->
+    <view class="server-bar" style="padding: 24rpx 0 calc(24rpx + {{safeBottom}}px)" bindtap="onEditServer">
+      <text class="server-dot"></text>
+      <text class="server-text">服务器：{{serverIp || '未连接'}}</text>
+      <text class="server-edit">点击修改</text>
     </view>
   </view>

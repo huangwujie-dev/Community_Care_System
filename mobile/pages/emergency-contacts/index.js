@@ -4,8 +4,14 @@ const nav = require('../../utils/nav.js')
 // 与本人的关系候选（与「亲属绑定」保持一致的可选值）
 const RELATIONS = ['子女', '配偶', '孙子女', '兄弟姐妹', '朋友', '邻居', '其他']
 
+const safeArea = require('../../utils/safe-area.js')
+// 真机 Skyline 上 env(safe-area-inset-*) 不可靠，统一 JS 取值注入行内样式
+const { statusBarHeight, safeBottom } = safeArea.getSafeArea()
+
 Page({
   data: {
+    statusBarHeight,
+    safeBottom,
     relations: RELATIONS,
     contacts: [],
     loading: false,

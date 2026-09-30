@@ -3,8 +3,14 @@ const api = require('../../utils/api.js')
 // 公告类型 → 标签配色类名（与首页保持一致）
 const TAG_CLASS = { '通知': 'tag--notice', '活动': 'tag--activity', '提醒': 'tag--remind' }
 
+const safeArea = require('../../utils/safe-area.js')
+// 真机 Skyline 上 env(safe-area-inset-*) 不可靠，统一 JS 取值注入行内样式
+const { statusBarHeight, safeBottom } = safeArea.getSafeArea()
+
 Page({
   data: {
+    statusBarHeight,
+    safeBottom,
     detail: null,
     timeText: '',
     tagClass: 'tag--notice',

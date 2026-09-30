@@ -1,6 +1,6 @@
 <!-- 紧急求助页：根级滚动（Skyline 下根节点不滚动，必须显式给高度） -->
 <scroll-view class="page-scroll" scroll-y show-scrollbar="{{false}}">
-  <view class="emergency-bg">
+  <view class="emergency-bg" style="padding: calc({{statusBarHeight}}px + 48rpx) 48rpx calc({{safeBottom}}px + 48rpx)">
     <!-- SOS 大字 -->
     <view class="sos-text">SOS</view>
 
@@ -64,7 +64,7 @@
       </view>
 
       <view class="contacts-empty" wx:else bindtap="onManageContacts">
-        <text class="contacts-empty-text">暂无绑定紧急联系人，请到"我的紧急联系人"中添加</text>
+        <text class="contacts-empty-text">暂无绑定紧急联系人，请到"紧急联系人"中添加</text>
         <text class="contacts-empty-link">去添加 ></text>
       </view>
     </view>

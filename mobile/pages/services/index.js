@@ -2,6 +2,21 @@
 const api = require('../../utils/api.js')
 const nav = require('../../utils/nav.js')
 
+/**
+ * 从服务照片 JSON 字符串中取第一张相对路径并拼成完整 URL（作卡片封面）
+ * images 形如 '["/upload/service/2026/09/x.jpg"]'；空/解析失败返回 ''（前端回退 emoji 图标）
+ */
+function coverOf(imagesJson) {
+  if (!imagesJson) return ''
+  try {
+    const arr = JSON.parse(imagesJson)
+    if (Array.isArray(arr) && arr.length > 0 && typeof arr[0] === 'string') {
+      return api.resolveFileUrl(arr[0])
+    }
+  } catch (e) { /* 脏数据按无封面处理 */ }
+  return ''
+}
+
 Page({
   data: {
     activeCategory: '',
@@ -14,6 +29,8 @@ Page({
     emptyText: '暂无相关服务',
     loading: false,
     refreshing: false,
+    // 我的小区暂无任何服务商覆盖时置 true（列表顶部显示黄色提示横幅）
+    noCommunityService: false,
     // 服务列表可用高度（px）。Skyline 下竖向 scroll-view 必须有明确高度，
     // 拿不到测量值时留空，由 wxss 的 calc 兜底
     listHeight: 0
@@ -23,6 +40,8 @@ Page({
     // 支持从首页分类入口带分类进入；支持家属代叫服务：携带 elderlyUserId 时记录下来用于下单
     this.elderlyUserId = options.elderlyUserId || ''
     const initCategory = options.categoryId ? String(options.categoryId) : ''
+    // 我的地址小区：拉取列表时传给后端，可服务该小区的服务商排最前（优先显示附近服务）
+    this.myCommunityName = (wx.getStorageSync('userInfo') || {}).communityName || ''
     // 首次进入由 onLoad 加载，避免 onShow 立即重复请求一次
     this.loaded = false
     this.loadCategories()
@@ -76,6 +95,9 @@ Page({
     // 但必须等 navigateBack 的转场动画（约 300ms）结束再刷新——否则 setData 重建
     // 列表正好落在转场窗口内，用户此刻的点击会连同被替换的节点一起被吞掉
     if (!this.loaded) return
+    // 我的地址可能刚改过（community 页选择后返回），同步最新小区再刷新
+    const communityName = (wx.getStorageSync('userInfo') || {}).communityName || ''
+    this.myCommunityName = communityName
     nav.afterTransition(this, () => this.loadServices(true))
   },
 
@@ -108,7 +130,7 @@ Page({
      silent=true：返回页面时的静默刷新——不闪加载态；内容没变则不 setData */
   loadServices(silent) {
     if (!silent) this.setData({ loading: true })
-    return api.getServices().then(res => {
+    return api.getServices(null, this.myCommunityName).then(res => {
       const body = res || {}
       const list = Array.isArray(body.data) ? body.data : (Array.isArray(body) ? body : [])
       const serviceList = list.map(item => ({
@@ -123,14 +145,20 @@ Page({
         status: item.status,
         // 真实销量：该服务商该服务项下未取消的工单数（后端 listOnShelf 直接统计）
         salesCount: item.salesCount != null ? Number(item.salesCount) : 0,
-        price: item.price != null ? ('¥' + item.price + '/' + (item.unit || '次')) : '面议'
+        price: item.price != null ? ('¥' + item.price + '/' + (item.unit || '次')) : '面议',
+        // 该服务商是否可服务我的小区（后端传了 communityName 才有值）
+        nearby: item.nearby != null ? Number(item.nearby) : 0,
+        // 服务照片：images 为相对路径 JSON 数组字符串，取第一张作封面；无图回退 emoji 图标
+        cover: coverOf(item.images)
       }))
+      // 我的小区没有任何服务商可服务 → 顶部提示「暂无服务内容，请等待后续扩张」
+      const noCommunityService = !!this.myCommunityName && serviceList.length > 0 && !serviceList.some(it => it.nearby === 1)
       // 静默刷新且内容完全一致 → 不 setData。没有 setData 就没有节点重建，
       // 返回瞬间的点击不会被「消失的节点」吃掉
       const signature = serviceList.map(it => it.id + ':' + it.price + ':' + it.salesCount).join('|')
       if (silent && this._listSignature === signature) return
       this._listSignature = signature
-      this.setData({ serviceList, loading: false }, () => {
+      this.setData({ serviceList, noCommunityService, loading: false }, () => {
         this.filterServices()
       })
     }).catch(() => {

@@ -4,8 +4,14 @@ const nav = require('../../utils/nav.js')
 // 公告类型 → 标签配色类名（与首页/详情页保持一致：通知-红 活动-绿 提醒-蓝）
 const TAG_CLASS = { '通知': 'tag--notice', '活动': 'tag--activity', '提醒': 'tag--remind' }
 
+const safeArea = require('../../utils/safe-area.js')
+// 真机 Skyline 上 env(safe-area-inset-*) 不可靠，统一 JS 取值注入行内样式
+const { statusBarHeight, safeBottom } = safeArea.getSafeArea()
+
 Page({
   data: {
+    statusBarHeight,
+    safeBottom,
     list: [],
     loaded: false,
     refreshing: false

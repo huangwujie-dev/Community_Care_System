@@ -27,6 +27,14 @@ spring:
           filters:
             - StripPrefix=1
 
+        # 静态上传文件（头像等图片访问；上传接口 /api/upload/user/avatar/upload 走 token）
+        - id: care-user-upload
+          uri: lb://care-user-service
+          predicates:
+            - Path=/api/upload/**
+          filters:
+            - StripPrefix=1
+
         # 服务商服务
         - id: care-provider-service
           uri: lb://care-provider-service

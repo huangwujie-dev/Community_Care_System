@@ -47,12 +47,25 @@ public class ProviderServiceService extends ServiceImpl<ProviderServiceMapper, P
     }
 
     public List<ProviderServiceVO> listOnShelf() {
-        return this.baseMapper.listOnShelf(null);
+        return this.baseMapper.listOnShelf(null, null);
     }
 
     /** 小程序端上架服务列表，可按服务分类过滤 */
     public List<ProviderServiceVO> listOnShelf(Integer categoryId) {
-        return this.baseMapper.listOnShelf(categoryId);
+        return this.baseMapper.listOnShelf(categoryId, null);
+    }
+
+    /**
+     * 小程序端上架服务列表（可按分类过滤）。
+     * <p>communityName 非空时「可服务该社区的服务商」排在最前（FIND_IN_SET 匹配
+     * care_provider.service_area），其余服务仍展示——「优先显示附近服务商」。</p>
+     */
+    public List<ProviderServiceVO> listOnShelf(Integer categoryId, String communityName) {
+        String name = communityName == null ? null : communityName.trim();
+        if (name != null && name.isEmpty()) {
+            name = null;
+        }
+        return this.baseMapper.listOnShelf(categoryId, name);
     }
 
     public List<ProviderServiceVO> listByStatus(Integer status) {

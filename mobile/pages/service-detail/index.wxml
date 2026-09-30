@@ -1,11 +1,19 @@
 <!-- 服务详情页 -->
 <view class="page">
   <!-- 自定义导航栏 -->
-  <navigation-bar title="服务详情" background="#ffffff" color="#1c1917" showBack="{{true}}" />
+  <navigation-bar title="服务详情" background="#ffffff" color="#1c1917" back="{{true}}" />
 
   <scroll-view class="detail-body" style="{{bodyHeight ? 'height:' + bodyHeight + 'px' : ''}}" scroll-y enable-flex show-scrollbar="{{false}}">
-    <!-- 服务图标 -->
-    <view class="detail-icon">
+    <!-- 服务照片轮播：有照片时全宽轮播；无照片回退图标 -->
+    <swiper wx:if="{{photos.length > 0}}" class="photo-swiper" circular="{{photos.length > 1}}" bindchange="onPhotoChange">
+      <swiper-item wx:for="{{photos}}" wx:key="*this">
+        <image class="photo-swiper__img" src="{{item}}" mode="aspectFill" />
+      </swiper-item>
+    </swiper>
+    <view wx:if="{{photos.length > 1}}" class="photo-dots">
+      <view wx:for="{{photos}}" wx:key="*this" class="photo-dot {{photoIndex === index ? 'photo-dot--active' : ''}}"></view>
+    </view>
+    <view wx:if="{{photos.length === 0}}" class="detail-icon">
       <text class="detail-emoji">🛎</text>
     </view>
 
@@ -65,7 +73,7 @@
   </scroll-view>
 
   <!-- 底部固定按钮 -->
-  <view class="bottom-bar">
+  <view class="bottom-bar" style="padding-bottom: calc(20rpx + {{safeBottom}}px)">
     <view class="btn-book" bindtap="openBooking">
       <text>预约服务</text>
     </view>
@@ -73,7 +81,7 @@
 
   <!-- 预约表单弹层 -->
   <view class="booking-mask" wx:if="{{showBooking}}" bindtap="closeBooking"></view>
-  <view class="booking-panel" wx:if="{{showBooking}}">
+  <view class="booking-panel" style="padding-bottom: calc(32rpx + {{safeBottom}}px)" wx:if="{{showBooking}}">
     <view class="booking-header">
       <text class="booking-title">预约服务</text>
       <text class="booking-close" bindtap="closeBooking">×</text>

@@ -20,6 +20,7 @@ import WorkorderList from '../views/WorkorderList.vue'
 import StaffSchedule from '../views/StaffSchedule.vue'
 import EvaluationManagement from '../views/EvaluationManagement.vue'
 import AnnouncementManagement from '../views/AnnouncementManagement.vue'
+import CommunityManagement from '../views/CommunityManagement.vue'
 import Settings from '../views/Settings.vue'
 
 // 服务商工作台视图
@@ -29,6 +30,7 @@ import ProviderWorkorders from '../views/ProviderWorkorders.vue'
 import ProviderStaff from '../views/ProviderStaff.vue'
 import ProviderEvaluations from '../views/ProviderEvaluations.vue'
 import ProviderAnnouncements from '../views/ProviderAnnouncements.vue'
+import ProviderCommunities from '../views/ProviderCommunities.vue'
 import ProviderAccount from '../views/ProviderAccount.vue'
 
 const routes = [
@@ -112,6 +114,12 @@ const routes = [
         meta: { title: '公告管理' }
       },
       {
+        path: 'communities',
+        name: 'CommunityManagement',
+        component: CommunityManagement,
+        meta: { title: '社区管理' }
+      },
+      {
         path: 'settings',
         name: 'Settings',
         component: Settings,
@@ -161,6 +169,12 @@ const routes = [
         name: 'ProviderAnnouncements',
         component: ProviderAnnouncements,
         meta: { title: '公告发布' }
+      },
+      {
+        path: 'communities',
+        name: 'ProviderCommunities',
+        component: ProviderCommunities,
+        meta: { title: '可服务社区' }
       },
       {
         path: 'account',

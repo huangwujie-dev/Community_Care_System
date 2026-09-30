@@ -15,6 +15,24 @@
 
       <el-table v-loading="loading" :data="list" border stripe>
         <el-table-column prop="id" label="ID" width="70" />
+        <el-table-column label="服务照片" width="96">
+          <template #default="{ row }">
+            <el-image
+              v-if="parseImages(row.images).length > 0"
+              :src="'/api' + parseImages(row.images)[0]"
+              :preview-src-list="parseImages(row.images).map((p) => '/api' + p)"
+              :initial-index="0"
+              preview-teleported
+              fit="cover"
+              class="audit-photo"
+            >
+              <template #error>
+                <div class="audit-photo--broken">加载失败</div>
+              </template>
+            </el-image>
+            <div v-else class="audit-photo--empty">无照片</div>
+          </template>
+        </el-table-column>
         <el-table-column label="服务名称" min-width="140">
           <template #default="{ row }">{{ row.name || '-' }}</template>
         </el-table-column>
@@ -60,6 +78,17 @@ const statusMap = {
 }
 const statusText = (s) => statusMap[s]?.text || '未知'
 const statusType = (s) => statusMap[s]?.type || 'info'
+
+/** images 为相对路径 JSON 数组字符串；解析失败按无照片处理 */
+function parseImages(raw) {
+  if (!raw) return []
+  try {
+    const arr = JSON.parse(raw)
+    return Array.isArray(arr) ? arr.filter((p) => typeof p === 'string') : []
+  } catch {
+    return []
+  }
+}
 
 async function loadList() {
   loading.value = true
@@ -124,5 +153,27 @@ onMounted(loadList)
   align-items: center;
   justify-content: space-between;
   font-weight: 600;
+}
+
+/* 审核列表照片缩略图：60x60 圆角，点击放大预览全部 */
+.audit-photo {
+  width: 60px;
+  height: 60px;
+  border-radius: 6px;
+  display: block;
+  cursor: zoom-in;
+}
+
+.audit-photo--broken,
+.audit-photo--empty {
+  width: 60px;
+  height: 60px;
+  border-radius: 6px;
+  border: 1px dashed var(--care-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: var(--care-text-secondary);
 }
 </style>

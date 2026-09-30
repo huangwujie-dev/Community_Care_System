@@ -93,6 +93,21 @@ export function updateServiceItem(data) { return request.put('/service/serviceIt
 export function deleteServiceItem(id) { return request.delete(`/service/serviceItem/${id}`) }
 export function getServiceCategories() { return request.get('/service/serviceCategory/list') }
 
+/**
+ * 上传服务照片（服务商上架服务时用，可多张）
+ * @param {File} file 图片文件（png/jpg/webp/gif，≤5MB）
+ * @returns {Promise<{data: {code: number, data: {path: string, url: string}}}>}
+ *          path 为相对路径（入库值），图片访问用 FILE_BASE/拼接（PC 端即 '/api' + path）
+ */
+export function uploadServiceImage(file) {
+  const formData = new FormData()
+  formData.append('file', file)
+  return request.post('/user/serviceImage/upload', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+    timeout: 30000
+  })
+}
+
 // === 服务上架审核 ===
 export function getServiceAuditList(status) { return request.get(`/service/providerService/listByStatus/${status}`) }
 export function auditService(id, status, remark) {
@@ -106,6 +121,19 @@ export function updateCommunity(userId, communityId) {
 export function getUserList() { return request.get('/user/list') }
 export function updateUser(data) { return request.put('/user/update', data) }
 export function getCommunities() { return request.get('/user/community/list') }
+
+// === 社区管理（平台运营） ===
+export function saveCommunity(data) { return request.post('/user/community/save', data) }
+export function updateCommunityRecord(data) { return request.put('/user/community/update', data) }
+export function deleteCommunity(id) { return request.delete(`/user/community/${id}`) }
+
+// === 服务商可服务社区 ===
+export function getProviderServiceArea(providerId) {
+  return request.get('/provider/serviceArea' + (providerId ? `?providerId=${providerId}` : ''))
+}
+export function saveProviderServiceArea(names, providerId) {
+  return request.put('/provider/serviceArea' + (providerId ? `?providerId=${providerId}` : ''), { names })
+}
 
 // === 评价 ===
 export function getEvaluations() { return request.get('/evaluation/list') }

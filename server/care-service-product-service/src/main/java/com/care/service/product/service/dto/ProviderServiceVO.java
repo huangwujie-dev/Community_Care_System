@@ -50,4 +50,17 @@ public class ProviderServiceVO implements java.io.Serializable {
 
     /** 审核备注 */
     private String auditRemark;
+
+    /**
+     * 服务照片相对路径 JSON 数组字符串，如 ["/upload/service/2026/09/x.jpg"]。
+     * 第一张为封面；前端用 FILE_BASE_URL 拼接完整 URL
+     */
+    private String images;
+
+    /**
+     * 是否可服务用户所选小区（1=是 0=否/null=未传小区）。
+     * 传 communityName 时输出：FIND_IN_SET(小区名, care_provider.service_area)。
+     * 小程序端用它判断「你所在社区暂无服务内容」提示。
+     */
+    private Integer nearby;
 }

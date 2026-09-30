@@ -34,4 +34,10 @@ public class LoginResponse {
 
     /** 登录令牌（存入 Redis，后续请求携带） */
     private String token;
+
+    /** 所属社区ID（老人/家属「我的地址」选择的小区） */
+    private Integer communityId;
+
+    /** 所属社区名称（老人/家属「我的地址」选择的小区） */
+    private String communityName;
 }

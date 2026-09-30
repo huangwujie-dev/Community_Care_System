@@ -2,8 +2,14 @@
 const api = require('../../utils/api.js')
 const nav = require('../../utils/nav.js')
 
+const safeArea = require('../../utils/safe-area.js')
+// 真机 Skyline 上 env(safe-area-inset-*) 不可靠，统一 JS 取值注入行内样式
+const { statusBarHeight, safeBottom } = safeArea.getSafeArea()
+
 Page({
   data: {
+    statusBarHeight,
+    safeBottom,
     elderlyList: [],
     loading: false
   },

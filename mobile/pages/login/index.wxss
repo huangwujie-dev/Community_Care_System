@@ -154,3 +154,29 @@
 .link {
   color: #4A90D9;
 }
+
+/* 底部服务器地址入口（真机连不上时点这里切换电脑 IP） */
+.server-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  padding: 24rpx 0 calc(24rpx + env(safe-area-inset-bottom));
+}
+
+.server-dot {
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+  background: #10b981;
+}
+
+.server-text {
+  font-size: 24rpx;
+  color: #78716c;
+}
+
+.server-edit {
+  font-size: 24rpx;
+  color: #4A90D9;
+}

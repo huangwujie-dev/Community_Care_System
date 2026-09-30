@@ -38,7 +38,9 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
             "/api/user/app-login",
             "/api/user/set-password",
             "/api/user/register",
-            "/api/provider/register"
+            "/api/provider/register",
+            // 上传的静态图片（头像/服务照片等）无需 token 直接访问；上传接口本身仍需 token
+            "/api/upload/"
     );
 
     @Override

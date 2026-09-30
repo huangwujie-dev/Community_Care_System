@@ -26,12 +26,22 @@ page {
   overflow: hidden;
   background: #e7e5e4;
   margin-bottom: 20rpx;
-  border: 4rpx solid #0d9488;
+  border: 4rpx solid #ffffff;
 }
 
 .avatar-img {
   width: 100%;
   height: 100%;
+}
+
+.avatar {
+  position: relative;
+}
+
+.avatar-tip {
+  font-size: 20rpx;
+  color: #a8a29e;
+  margin-top: 8rpx;
 }
 
 .user-name {
@@ -100,6 +110,10 @@ page {
   background: #cffafe;
 }
 
+.menu-icon-address {
+  background: #e0e7ff;
+}
+
 .menu-icon-emergency {
   background: #fef3c7;
 }
@@ -112,6 +126,17 @@ page {
   font-size: 30rpx;
   color: #1c1917;
   font-weight: 500;
+}
+
+/* 我的地址：菜单项右侧的当前小区副标题 */
+.menu-sub {
+  font-size: 22rpx;
+  color: #a8a29e;
+  margin-left: 12rpx;
+  max-width: 260rpx;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .menu-arrow {

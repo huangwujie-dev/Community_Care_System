@@ -23,7 +23,8 @@
   "window": {
     "navigationBarTextStyle": "black",
     "navigationBarBackgroundColor": "#ffffff",
-    "navigationStyle": "custom"
+    "navigationStyle": "custom",
+    "viewportFit": "cover"
   },
   "style": "v2",
   "renderer": "skyline",
@@ -39,5 +40,13 @@
   },
   "componentFramework": "glass-easel",
   "sitemapLocation": "sitemap.json",
-  "lazyCodeLoading": "requiredComponents"
+  "lazyCodeLoading": "requiredComponents",
+  "permission": {
+    "scope.userLocation": {
+      "desc": "用于展示您所在城市的实时天气"
+    }
+  },
+  "requiredPrivateInfos": [
+    "getLocation"
+  ]
 }

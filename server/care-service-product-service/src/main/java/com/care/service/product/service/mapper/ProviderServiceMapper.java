@@ -20,7 +20,7 @@ public interface ProviderServiceMapper extends BaseMapper<ProviderService> {
      */
     @Select("SELECT ps.id, ps.provider_id AS providerId, ps.item_id AS itemId, " +
             "si.category_id AS categoryId, " +
-            "si.name, si.description, si.unit, ps.price, ps.status, ps.audit_remark AS auditRemark " +
+            "si.name, si.description, si.unit, ps.price, ps.status, ps.audit_remark AS auditRemark, ps.images " +
             "FROM care_provider_service ps " +
             "LEFT JOIN care_service_item si ON ps.item_id = si.id " +
             "WHERE ps.provider_id = #{providerId} " +
@@ -30,23 +30,30 @@ public interface ProviderServiceMapper extends BaseMapper<ProviderService> {
     /**
      * 查询已上架且机构审核通过的服务（小程序端展示）
      * <p>categoryId 为 null 时返回全部分类；否则只返回该分类下的服务项。</p>
+     * <p>communityName 非空时可服务该社区的服务商排最前（「优先显示附近服务商」）。</p>
      */
     @Select("<script>" +
             "SELECT ps.id, ps.provider_id AS providerId, ps.item_id AS itemId, " +
             "si.category_id AS categoryId, " +
             "si.name, si.description, si.unit, ps.price, ps.status, " +
-            "p.org_name AS providerName, " +
+            "p.org_name AS providerName, ps.images, " +
             // 销量：该服务商该服务项下"未取消"的工单数（0待分配/1待接单/2已派单/3服务中/4待评价/5已完成，6为已取消）
             "(SELECT COUNT(*) FROM care_work_order wo " +
             " WHERE wo.provider_id = ps.provider_id AND wo.item_id = ps.item_id AND wo.status != 6) AS salesCount " +
+            // 传了小区时输出 nearby 标记（1=该服务商可服务此小区），小程序判断「社区暂无服务」用
+            "<if test='communityName != null'> , CASE WHEN FIND_IN_SET(#{communityName}, p.service_area) &gt; 0 THEN 1 ELSE 0 END AS nearby </if>" +
             "FROM care_provider_service ps " +
             "LEFT JOIN care_service_item si ON ps.item_id = si.id " +
             "INNER JOIN care_provider p ON ps.provider_id = p.id AND p.status = 1 " +
             "WHERE ps.status = 1 " +
             "<if test='categoryId != null'> AND si.category_id = #{categoryId} </if>" +
-            "ORDER BY ps.id DESC" +
+            "<choose>" +
+            "  <when test='communityName != null'> ORDER BY CASE WHEN FIND_IN_SET(#{communityName}, p.service_area) > 0 THEN 0 ELSE 1 END, ps.id DESC </when>" +
+            "  <otherwise> ORDER BY ps.id DESC </otherwise>" +
+            "</choose>" +
             "</script>")
-    List<ProviderServiceVO> listOnShelf(@Param("categoryId") Integer categoryId);
+    List<ProviderServiceVO> listOnShelf(@Param("categoryId") Integer categoryId,
+                                        @Param("communityName") String communityName);
 
     /**
      * 按状态查询（管理员审核列表）
@@ -54,7 +61,7 @@ public interface ProviderServiceMapper extends BaseMapper<ProviderService> {
     @Select("SELECT ps.id, ps.provider_id AS providerId, ps.item_id AS itemId, " +
             "si.category_id AS categoryId, " +
             "si.name, si.description, si.unit, ps.price, ps.status, " +
-            "p.org_name AS providerName, ps.audit_remark AS auditRemark " +
+            "p.org_name AS providerName, ps.audit_remark AS auditRemark, ps.images " +
             "FROM care_provider_service ps " +
             "LEFT JOIN care_service_item si ON ps.item_id = si.id " +
             "LEFT JOIN care_provider p ON ps.provider_id = p.id " +
@@ -68,7 +75,7 @@ public interface ProviderServiceMapper extends BaseMapper<ProviderService> {
     @Select("SELECT ps.id, ps.provider_id AS providerId, ps.item_id AS itemId, " +
             "si.category_id AS categoryId, " +
             "si.name, si.description, si.unit, ps.price, ps.status, " +
-            "p.org_name AS providerName, ps.audit_remark AS auditRemark, " +
+            "p.org_name AS providerName, ps.audit_remark AS auditRemark, ps.images, " +
             // 销量口径同上（未取消工单数）
             "(SELECT COUNT(*) FROM care_work_order wo " +
             " WHERE wo.provider_id = ps.provider_id AND wo.item_id = ps.item_id AND wo.status != 6) AS salesCount " +

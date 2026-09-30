@@ -47,6 +47,12 @@
     refresher-triggered="{{refreshing}}"
     bindrefresherrefresh="onRefresh"
   >
+    <!-- 我的小区暂无服务商覆盖：仍展示其他服务，但给出明确提示 -->
+    <view class="community-notice" wx:if="{{noCommunityService}}">
+      <text class="community-notice__icon">📍</text>
+      <text class="community-notice__text">你所在社区暂无服务内容，请等待后续扩张</text>
+    </view>
+
     <view
       wx:for="{{filteredServiceList}}"
       wx:key="id"
@@ -55,7 +61,8 @@
       bindtap="goToDetail"
     >
       <view class="service-card__left">
-        <view class="service-card__icon">
+        <image wx:if="{{item.cover}}" class="service-card__photo" src="{{item.cover}}" mode="aspectFill" />
+        <view wx:else class="service-card__icon">
           <text class="service-card__emoji">🛎</text>
         </view>
         <view class="service-card__info">

@@ -1,23 +1,35 @@
-<!-- 首页滚动容器 -->
-<scroll-view scroll-y class="page-scroll" show-scrollbar="{{false}}">
-  <!-- 顶部导航栏 -->
+<!-- 首页滚动容器（支持下滑刷新） -->
+<scroll-view
+  scroll-y
+  class="page-scroll"
+  show-scrollbar="{{false}}"
+  refresher-enabled
+  refresher-triggered="{{refreshing}}"
+  bindrefresherrefresh="onRefresh"
+>
+  <!-- 顶部导航栏：左侧显示「我的地址」小区，点击可切换（平台维护的支持服务的小区） -->
   <navigation-bar title="首页" background="#ffffff" color="#1c1917" back="{{false}}">
-    <view slot="left" class="navbar-dots">
-      <view class="dot"></view>
-      <view class="dot"></view>
+    <view slot="left" class="navbar-community" bindtap="onCommunityTap">
+      <text class="navbar-community-name">{{communityName || '选择小区'}}</text>
+      <text class="navbar-community-arrow">›</text>
     </view>
   </navigation-bar>
 
-  <!-- 问候卡片 -->
+  <!-- 问候卡片（左侧头像 + 问候信息） -->
   <view class="greeting-card">
     <view class="greeting-left">
-      <view class="greeting-text">{{greeting}}，{{userInfo.name}}</view>
-      <view class="greeting-community" wx:if="{{communityName}}">所在社区：{{communityName}}</view>
-      <view class="greeting-date">{{dateText}}</view>
+      <image class="greeting-avatar" src="{{avatarUrl}}" mode="aspectFill" bindtap="onTapAvatar" />
+      <view class="greeting-info">
+        <view class="greeting-text">{{greeting}}，{{userInfo.name}}</view>
+        <view class="greeting-community" wx:if="{{communityName}}">所在社区：{{communityName}}</view>
+        <view class="greeting-date">{{dateText}}</view>
+      </view>
     </view>
-    <view class="greeting-right">
-      <text class="weather-icon">☀</text>
-      <text class="weather-temp">24°C</text>
+    <view class="greeting-right" bindtap="onTapWeather">
+      <text class="weather-city" wx:if="{{weather.city}}">{{weather.city}}</text>
+      <text class="weather-city weather-city--fail" wx:elif="{{weatherFail}}">点击定位</text>
+      <text class="weather-icon">{{weather.icon}}</text>
+      <text class="weather-temp">{{weather.temp || (weatherFail ? '--' : '…°C')}}</text>
     </view>
   </view>
 
@@ -33,8 +45,8 @@
     <text class="family-banner__text" wx:else>暂未绑定老人账号，请联系老人在「亲属绑定」中绑定您</text>
   </view>
 
-  <!-- 快捷服务：家属账号去掉亲属绑定/我的社区后放大展示 -->
-  <view class="quick-services {{isFamily ? 'quick--large' : ''}}">
+  <!-- 快捷服务：两端同规格放大展示（老人 4 项 / 家属 5 项，均一行铺满） -->
+  <view class="quick-services quick--large {{isFamily ? 'cols-5' : 'cols-4'}}">
     <view
       class="quick-item"
       wx:for="{{quickServices}}"

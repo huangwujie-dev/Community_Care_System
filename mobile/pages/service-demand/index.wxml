@@ -3,7 +3,7 @@
   <!-- 自定义导航栏 -->
   <navigation-bar title="发布服务需求" background="#ffffff" color="#1c1917" back="{{true}}" />
 
-  <scroll-view class="demand-body" scroll-y enable-flex show-scrollbar="{{false}}">
+  <scroll-view class="demand-body" style="height: calc(100vh - 108px - {{statusBarHeight}}px - {{safeBottom}}px)" scroll-y enable-flex show-scrollbar="{{false}}">
     <!-- 服务分类 -->
     <view class="form-item">
       <text class="form-label">服务分类</text>
@@ -81,7 +81,7 @@
   </scroll-view>
 
   <!-- 底部提交按钮 -->
-  <view class="bottom-bar">
+  <view class="bottom-bar" style="padding-bottom: calc(20rpx + {{safeBottom}}px)">
     <view class="btn-submit" bindtap="onSubmit">
       <text>提交需求</text>
     </view>

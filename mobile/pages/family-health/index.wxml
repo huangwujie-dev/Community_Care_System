@@ -16,7 +16,7 @@
     </view>
   </view>
 
-  <scroll-view class="health-scroll" scroll-y enable-flex show-scrollbar="{{false}}">
+  <scroll-view class="health-scroll" style="height: calc(100vh - 64px - {{statusBarHeight}}px)" scroll-y enable-flex show-scrollbar="{{false}}">
     <!-- 被照护老人 -->
     <view class="elderly-banner" wx:if="{{elderlyName}}">
       <text class="elderly-banner__label">被照护老人：</text>

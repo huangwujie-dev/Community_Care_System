@@ -3,7 +3,7 @@
   <!-- 自定义导航栏 -->
   <navigation-bar title="家属关怀" background="#ffffff" color="#1c1917" back="{{true}}" />
 
-  <scroll-view class="elderly-scroll" scroll-y enable-flex show-scrollbar="{{false}}">
+  <scroll-view class="elderly-scroll" style="height: calc(100vh - 64px - {{statusBarHeight}}px)" scroll-y enable-flex show-scrollbar="{{false}}">
     <!-- 空状态 -->
     <view class="empty-state" wx:if="{{!loading && elderlyList.length === 0}}">
       <text>暂未绑定老人，请先在"我的"中绑定亲属</text>

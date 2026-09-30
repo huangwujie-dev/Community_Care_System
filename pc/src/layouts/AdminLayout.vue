@@ -58,20 +58,15 @@
           <el-icon><Bell /></el-icon>
           <span>公告管理</span>
         </el-menu-item>
+        <el-menu-item index="/admin/communities">
+          <el-icon><OfficeBuilding /></el-icon>
+          <span>社区管理</span>
+        </el-menu-item>
         <el-menu-item index="/admin/settings">
           <el-icon><Setting /></el-icon>
           <span>系统设置</span>
         </el-menu-item>
       </el-menu>
-
-      <div class="user-info">
-        <el-avatar :size="36" :icon="UserFilled" class="user-avatar" />
-        <div class="user-meta">
-          <p class="user-name">{{ auth?.realName || '平台管理员' }}</p>
-          <p class="user-role">{{ auth?.roleName || '平台运营' }}</p>
-        </div>
-        <el-button :icon="SwitchButton" circle size="small" @click="handleLogout" title="退出登录" />
-      </div>
     </aside>
 
     <!-- 右侧内容区 -->
@@ -79,6 +74,15 @@
       <header class="top-header">
         <h1 class="page-title">{{ pageTitle }}</h1>
         <div class="header-actions">
+          <!-- 当前登录用户：头像 + 姓名/角色 + 退出登录（消息图标左侧） -->
+          <div class="header-user">
+            <el-avatar :size="32" :icon="UserFilled" class="user-avatar" />
+            <div class="user-meta">
+              <p class="user-name">{{ auth?.realName || '平台管理员' }}</p>
+              <p class="user-role">{{ auth?.roleName || '平台运营' }}</p>
+            </div>
+            <el-button :icon="SwitchButton" circle size="small" @click="handleLogout" title="退出登录" />
+          </div>
           <el-badge is-dot class="action-badge">
             <el-button :icon="Bell" circle />
           </el-badge>
@@ -107,6 +111,7 @@ import {
   ChatDotRound,
   Setting,
   Bell,
+  OfficeBuilding,
   SwitchButton
 } from '@element-plus/icons-vue'
 import { getAuth, clearAuth } from '../auth'
@@ -190,29 +195,38 @@ async function handleLogout() {
   letter-spacing: 0.05em;
 }
 
-.user-info {
-  padding: 16px;
-  border-top: 1px solid var(--care-border);
+/* 顶栏右侧当前登录用户（消息图标左侧） */
+.header-user {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  padding-right: 14px;
+  border-right: 1px solid var(--care-border);
+  margin-right: 2px;
 }
 
 .user-avatar {
   background-color: var(--care-border);
   color: var(--care-text-secondary);
+  flex-shrink: 0;
+}
+
+.user-meta {
+  line-height: 1.25;
 }
 
 .user-name {
   font-size: 14px;
   font-weight: 500;
   margin: 0;
+  white-space: nowrap;
 }
 
 .user-role {
   font-size: 12px;
   color: var(--care-text-secondary);
   margin: 0;
+  white-space: nowrap;
 }
 
 .main-area {

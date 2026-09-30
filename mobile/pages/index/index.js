@@ -1,6 +1,7 @@
 const api = require('../../utils/api.js')
 const { resolveTargetElderly } = require('../../utils/family.js')
 const nav = require('../../utils/nav.js')
+const { loadWeather, locationDenied } = require('../../utils/weather.js')
 
 // 公告类型 → 标签配色类名（通知-红 活动-绿 提醒-蓝）
 const TAG_CLASS = { '通知': 'tag--notice', '活动': 'tag--activity', '提醒': 'tag--remind' }
@@ -16,6 +17,11 @@ Page({
     greeting: '上午好',
     dateText: '',
     communityName: '',
+    // 问候卡片左侧头像（与我的页同源：DB 相对路径 → FILE_BASE_URL 拼接）
+    avatarUrl: '/images/default-avatar.png',
+    // 定位城市实时天气（定位/接口失败时显示占位并可点击重试）
+    weather: { city: '', icon: '⛅', temp: '' },
+    weatherFail: false,
     // 家属视角：隐藏 SOS，显示正在查看的老人
     isFamily: false,
     targetName: '',
@@ -48,10 +54,15 @@ Page({
       }
     ],
     announcements: [],
-    // 老人账号完整快捷入口
+    refreshing: false,
+    // 老人账号快捷入口（4 项，图标放大与家属端一致）
+    elderlyQuickServices: [
+      { id: 'health', icon: '❤', name: '健康档案' },
+      { id: 'family', icon: '👨‍👩‍👧', name: '亲属绑定' },
+      { id: 'demand', icon: '✏', name: '发布需求' },
+      { id: 'announcements', icon: '📢', name: '社区公告' }
+    ],
     quickServices: [
-      { id: 'services', icon: '📋', name: '服务预约' },
-      { id: 'orders', icon: '📦', name: '订单查询' },
       { id: 'health', icon: '❤', name: '健康档案' },
       { id: 'family', icon: '👨‍👩‍👧', name: '亲属绑定' },
       { id: 'demand', icon: '✏', name: '发布需求' },
@@ -73,12 +84,7 @@ Page({
 
     // 从本地存储读取登录用户信息
     const userInfo = wx.getStorageSync('userInfo')
-    if (userInfo) {
-      this.setData({
-        'userInfo.name': userInfo.realName || '用户',
-        communityName: userInfo.communityName || ''
-      })
-    }
+    this.applyUserInfo(userInfo)
 
     // 【首帧同步】角色必须在 onLoad（首次渲染前）就定下来：
     // 底部 tabBar 切页用的是 reLaunch，页面会重建，
@@ -87,21 +93,16 @@ Page({
 
     this.loadAnnouncements()
     this.loadServiceCategories()
+    this.loadWeather()
   },
 
   onShow() {
     // 返回本页即解锁导航，保证「返回后立刻点另一个卡片」一定有效
     nav.reset()
-    // 每次显示时刷新问候语和日期，并同步社区信息
+    // 每次显示时刷新问候语和日期，并同步社区信息与头像（我的页换头像后回来即刷新）
     this.updateGreetingAndDate()
-    const userInfo = wx.getStorageSync('userInfo')
-    if (userInfo) {
-      this.setData({
-        'userInfo.name': userInfo.realName || '用户',
-        communityName: userInfo.communityName || ''
-      })
-    }
-    this.applyRole(userInfo)
+    this.applyUserInfo(wx.getStorageSync('userInfo'))
+    this.applyRole(wx.getStorageSync('userInfo'))
     // 家属账号：解析绑定的老人，供订单/健康/预约等页面共用
     resolveTargetElderly().then((t) => {
       if (t) {
@@ -122,6 +123,25 @@ Page({
   },
 
   /**
+   * 同步本地存储中的用户信息（姓名/社区/头像）到视图
+   */
+  applyUserInfo(userInfo) {
+    if (!userInfo) return
+    this.setData({
+      'userInfo.name': userInfo.realName || '用户',
+      communityName: userInfo.communityName || '',
+      avatarUrl: api.resolveFileUrl(userInfo.avatar) || '/images/default-avatar.png'
+    })
+  },
+
+  /**
+   * 点击问候卡片头像：进入我的页（可拍照/相册更换头像，换完回来 onShow 自动刷新）
+   */
+  onTapAvatar() {
+    wx.reLaunch({ url: '/pages/profile/index' })
+  },
+
+  /**
    * 按登录角色切换首页视图
    * 老人(role 1)：显示「一键 SOS」，快捷入口 6 项
    * 家属(role 2)：不显示 SOS（显示正在查看的老人），快捷入口 5 项
@@ -131,7 +151,7 @@ Page({
     const isFamily = !!userInfo && Number(userInfo.role) === 2
     this.setData({
       isFamily,
-      quickServices: isFamily ? this.data.familyQuickServices : this.data.quickServices
+      quickServices: isFamily ? this.data.familyQuickServices : this.data.elderlyQuickServices
     })
   },
 
@@ -161,7 +181,7 @@ Page({
 
   /* 加载社区公告（数据库已发布公告，按发布时间倒序） */
   loadAnnouncements() {
-    api.getAnnouncements().then(res => {
+    return api.getAnnouncements().then(res => {
       // request 返回的是 R 结构体 {code, data}
       const list = Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : [])
       const announcements = list.map(item => ({
@@ -177,6 +197,21 @@ Page({
     })
   },
 
+  /* 下滑刷新：重新拉取公告与服务分类（顺带刷天气），完成后收起刷新动画 */
+  onRefresh() {
+    if (this._refreshing) return
+    this._refreshing = true
+    this.setData({ refreshing: true })
+    Promise.all([
+      this.loadAnnouncements(),
+      this.loadServiceCategories(),
+      this.loadWeather()
+    ]).catch(() => {}).then(() => {
+      this.setData({ refreshing: false })
+      this._refreshing = false
+    })
+  },
+
   // 点击公告查看详情
   onAnnouncementTap(e) {
     const id = e.currentTarget.dataset.id
@@ -185,7 +220,7 @@ Page({
 
   /* 加载平台服务分类（与后台维护的分类保持一致） */
   loadServiceCategories() {
-    api.getServiceCategories().then(res => {
+    return api.getServiceCategories().then(res => {
       const body = res || {}
       const list = Array.isArray(body.data) ? body.data : (Array.isArray(body) ? body : [])
       if (!list.length) return
@@ -202,6 +237,38 @@ Page({
     }).catch(() => {
       // 接口未就绪时保留默认分类卡片
     })
+  },
+
+  /* 加载定位城市实时天气（Open-Meteo + BigDataCloud 逆地理，失败标记可重试） */
+  loadWeather() {
+    return loadWeather().then(w => {
+      if (w) this.setData({ weather: w, weatherFail: false })
+      else this.setData({ weatherFail: true })
+    })
+  },
+
+  /* 点击天气区：定位失败时重试；授权被拒时引导去设置页打开 */
+  async onTapWeather() {
+    if (!this.data.weatherFail) return
+    const denied = await locationDenied()
+    if (denied) {
+      wx.showModal({
+        title: '开启定位',
+        content: '需要定位权限才能显示当地天气，请在设置中开启「位置信息」',
+        confirmText: '去设置',
+        success(res) {
+          if (res.confirm) wx.openSetting({})
+        }
+      })
+      return
+    }
+    wx.showToast({ title: '定位中...', icon: 'none', duration: 800 })
+    this.loadWeather()
+  },
+
+  /* 点击导航栏小区：去「我的地址」选择小区（平台维护的支持服务的小区） */
+  onCommunityTap() {
+    nav.open('/pages/community/index')
   },
 
   // 一键 SOS 紧急求助

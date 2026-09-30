@@ -129,6 +129,28 @@
         <el-form-item label="计价单位">
           <el-input :model-value="currentItemUnit" disabled />
         </el-form-item>
+        <el-form-item label="服务照片（第一张为封面，最多 6 张）">
+          <div class="photo-uploader">
+            <div v-for="(p, idx) in form.images" :key="p" class="photo-thumb">
+              <img :src="'/api' + p" alt="服务照片" />
+              <div class="photo-cover-tag" v-if="idx === 0">封面</div>
+              <div class="photo-remove" @click="removePhoto(idx)">×</div>
+            </div>
+            <div v-if="form.images.length < 6" class="photo-add" :class="{ uploading: photoUploading }" @click="triggerPhotoSelect">
+              <el-icon size="22"><Plus /></el-icon>
+              <span>{{ photoUploading ? '上传中…' : '上传照片' }}</span>
+            </div>
+            <input
+              ref="photoInputRef"
+              type="file"
+              accept="image/png,image/jpeg,image/webp,image/gif"
+              multiple
+              style="display: none"
+              @change="onPhotosSelected"
+            />
+          </div>
+          <div class="photo-tip">支持 png/jpg/webp/gif，单张 ≤5MB；照片将展示在小程序服务卡片与详情页</div>
+        </el-form-item>
         <el-alert
           type="warning"
           :closable="false"
@@ -157,7 +179,8 @@ import {
   updateProviderService,
   deleteProviderService,
   toggleProviderServiceStatus,
-  getServiceItems
+  getServiceItems,
+  uploadServiceImage
 } from '../api.js'
 
 const loading = ref(false)
@@ -175,8 +198,62 @@ const form = reactive({
   id: null,
   providerId: null,
   itemId: null,
-  price: null
+  price: null,
+  images: []
 })
+
+// ===== 服务照片多图上传 =====
+const photoUploading = ref(false)
+const photoInputRef = ref()
+const MAX_PHOTOS = 6
+
+function triggerPhotoSelect() {
+  photoInputRef.value?.click()
+}
+
+async function onPhotosSelected(e) {
+  const files = Array.from(e.target.files || [])
+  // 选择后立即清空 input，同一张照片可再次选择
+  e.target.value = ''
+  if (!files.length) return
+  const room = MAX_PHOTOS - form.images.length
+  if (files.length > room) {
+    ElMessage.warning(`最多上传 ${MAX_PHOTOS} 张，本次只取前 ${room} 张`)
+  }
+  photoUploading.value = true
+  for (const file of files.slice(0, room)) {
+    if (file.size > 5 * 1024 * 1024) {
+      ElMessage.warning(`「${file.name}」超过 5MB，已跳过`)
+      continue
+    }
+    try {
+      const res = await uploadServiceImage(file)
+      if (res.data.code === 200 && res.data.data?.path) {
+        form.images.push(res.data.data.path)
+      } else {
+        ElMessage.error(res.data.message || `「${file.name}」上传失败`)
+      }
+    } catch (err) {
+      ElMessage.error(err.response?.data?.message || `「${file.name}」上传失败`)
+    }
+  }
+  photoUploading.value = false
+}
+
+function removePhoto(idx) {
+  form.images.splice(idx, 1)
+}
+
+/** 编辑回填：images 存的是 JSON 数组字符串，解析失败按无照片处理 */
+function parseImages(raw) {
+  if (!raw) return []
+  try {
+    const arr = JSON.parse(raw)
+    return Array.isArray(arr) ? arr.filter((p) => typeof p === 'string') : []
+  } catch {
+    return []
+  }
+}
 
 const rules = {
   itemId: [{ required: true, message: '请选择服务项', trigger: 'change' }],
@@ -266,6 +343,7 @@ function resetForm() {
   form.providerId = getProviderId()
   form.itemId = null
   form.price = null
+  form.images = []
 }
 
 function openAddDialog() {
@@ -281,6 +359,7 @@ function openEditDialog(row) {
   form.providerId = row.providerId || getProviderId()
   form.itemId = row.itemId
   form.price = row.price ?? null
+  form.images = parseImages(row.images)
   ensureServiceItems()
   formDialogVisible.value = true
 }
@@ -291,7 +370,7 @@ async function handleSubmit() {
     if (!valid) return
     submitting.value = true
     try {
-      const payload = { ...form }
+      const payload = { ...form, images: JSON.stringify(form.images) }
       const res = isEdit.value
         ? await updateProviderService(payload)
         : await saveProviderService(payload)
@@ -497,5 +576,94 @@ onMounted(() => {
 .add-text {
   margin-top: 8px;
   font-size: 14px;
+}
+
+/* 服务照片上传 */
+.photo-uploader {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.photo-thumb {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--care-border);
+}
+
+.photo-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.photo-cover-tag {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  right: 0;
+  background: rgba(13, 148, 136, 0.85);
+  color: #fff;
+  font-size: 11px;
+  text-align: center;
+  line-height: 18px;
+}
+
+.photo-remove {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 20px;
+  height: 20px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  border-radius: 0 0 0 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.photo-remove:hover {
+  background: rgba(220, 38, 38, 0.85);
+}
+
+.photo-add {
+  width: 84px;
+  height: 84px;
+  border: 1px dashed var(--care-border);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: var(--care-text-secondary);
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.photo-add:hover {
+  border-color: var(--care-primary);
+  color: var(--care-primary);
+}
+
+.photo-add.uploading {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.photo-tip {
+  width: 100%;
+  font-size: 12px;
+  color: var(--care-text-secondary);
+  line-height: 1.5;
 }
 </style>

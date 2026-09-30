@@ -8,6 +8,7 @@ import com.care.user.service.dto.LoginResponse;
 import com.care.user.service.dto.MobileLoginRequest;
 import com.care.user.service.dto.RegisterRequest;
 import com.care.user.service.dto.SetPasswordRequest;
+import com.care.user.service.entity.Community;
 import com.care.user.service.entity.User;
 import com.care.user.service.mapper.UserMapper;
 import lombok.extern.slf4j.Slf4j;
@@ -27,6 +28,9 @@ public class UserService extends ServiceImpl<UserMapper, User> {
 
     @Autowired
     private StringRedisTemplate redisTemplate;
+
+    @Autowired
+    private com.care.user.service.service.CommunityService communityService;
 
     /**
      * 根据 ID 查询详情
@@ -273,6 +277,15 @@ public class UserService extends ServiceImpl<UserMapper, User> {
         resp.setRoleName(role == 1 ? "老人" : "家属");
         resp.setProviderId(user.getProviderId());
         resp.setToken(token);
+
+        // 我的地址（所属小区）：登录即带回，小程序端无需重新选择
+        if (user.getCommunityId() != null) {
+            resp.setCommunityId(user.getCommunityId());
+            Community community = communityService.getById(user.getCommunityId());
+            if (community != null) {
+                resp.setCommunityName(community.getName());
+            }
+        }
 
         return resp;
     }

@@ -1,7 +1,7 @@
 <!-- 导航栏固定在顶部，不随内容滚动 -->
 <navigation-bar title="订单详情" background="#ffffff" color="#1c1917" back="{{true}}" />
 <!-- 下拉刷新 -->
-<scroll-view class="page-scroll" scroll-y show-scrollbar="{{false}}"
+<scroll-view class="page-scroll" style="height: calc(100vh - 44px - {{statusBarHeight}}px)" scroll-y show-scrollbar="{{false}}"
              refresher-enabled="{{true}}" refresher-default-style="black"
              refresher-triggered="{{refreshing}}" bindrefresherrefresh="onRefresh">
   <view class="page">
@@ -93,7 +93,7 @@
 </scroll-view>
 
   <!-- 底部操作按钮 -->
-  <view class="bottom-bar">
+  <view class="bottom-bar" style="padding-bottom: calc(20rpx + {{safeBottom}}px)">
     <block wx:if="{{orderDetail.status === 'pending'}}">
       <button class="btn btn--outline" bindtap="cancelOrder">取消订单</button>
     </block>

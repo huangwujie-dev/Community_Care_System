@@ -19,9 +19,15 @@ public class ProviderServiceController {
     @Autowired
     private ProviderServiceService providerServiceService;
 
+    /**
+     * 小程序端上架服务列表。
+     * <p>categoryId 可选按分类过滤；communityName 可选传「我的小区」，
+     * 可服务该社区的服务商服务排最前（优先显示附近）。</p>
+     */
     @GetMapping("/list")
-    public R<List<ProviderServiceVO>> list(@RequestParam(required = false) Integer categoryId) {
-        return R.ok(providerServiceService.listOnShelf(categoryId));
+    public R<List<ProviderServiceVO>> list(@RequestParam(required = false) Integer categoryId,
+                                           @RequestParam(required = false) String communityName) {
+        return R.ok(providerServiceService.listOnShelf(categoryId, communityName));
     }
 
     @GetMapping("/listByProvider/{providerId}")

@@ -17,19 +17,31 @@ page {
   height: 0;
 }
 
-/* 顶部导航栏左侧装饰点 */
-.navbar-dots {
+/* 顶部导航栏左侧：我的地址小区（点击切换） */
+.navbar-community {
   display: flex;
-  gap: 12rpx;
-  padding-left: 16rpx;
   align-items: center;
+  padding: 8rpx 20rpx 8rpx 16rpx;
+  margin-left: 8rpx;
+  background: #f0fdfa;
+  border-radius: 999rpx;
+  max-width: 340rpx;
 }
 
-.dot {
-  width: 16rpx;
-  height: 16rpx;
-  border-radius: 50%;
-  background: rgba(28, 25, 23, 0.3);
+.navbar-community-name {
+  font-size: 24rpx;
+  color: #0f766e;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin: 0 4rpx;
+}
+
+.navbar-community-arrow {
+  font-size: 26rpx;
+  color: #99f6e4;
+  flex-shrink: 0;
 }
 
 /* 问候卡片 */
@@ -42,6 +54,30 @@ page {
   justify-content: space-between;
   align-items: center;
   box-shadow: 0 2rpx 16rpx rgba(0, 0, 0, 0.06);
+}
+
+.greeting-left {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
+/* 问候卡片左侧头像（点击进入我的页可更换） */
+.greeting-avatar {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-right: 20rpx;
+  background: #f5f5f4;
+}
+
+.greeting-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
 }
 
 .greeting-text {
@@ -67,6 +103,17 @@ page {
   display: flex;
   flex-direction: column;
   align-items: center;
+  flex-shrink: 0;
+}
+
+/* 定位城市名（实时天气） */
+.weather-city {
+  font-size: 24rpx;
+  color: #78716c;
+  margin-bottom: 4rpx;
+  max-width: 180rpx;
+  white-space: nowrap;  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .weather-icon {
@@ -165,8 +212,12 @@ page {
   white-space: nowrap;
 }
 
-/* 家属账号：5 个入口（服务预约/订单查询/健康档案/发布需求/社区公告），一行铺满并放大 */
-.quick--large .quick-item {
+/* 放大规格（老人/家属同款）：老人 4 项、家属 5 项，各自一行铺满 */
+.quick--large.cols-4 .quick-item {
+  width: 25%;
+}
+
+.quick--large.cols-5 .quick-item {
   width: 20%;
 }
 
@@ -328,4 +379,8 @@ page {
 /* 底部留白（避开固定 tab-bar） */
 .bottom-placeholder {
   height: 160rpx;
+}
+/* 定位失败时的引导样式（可点击重试） */
+.weather-city--fail {
+  color: #4A90D9;
 }

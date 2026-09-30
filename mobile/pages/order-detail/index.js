@@ -11,8 +11,14 @@ const STATUS_MAP = {
   6: { icon: '❌', label: '已取消', desc: '该订单已被取消' }
 }
 
+const safeArea = require('../../utils/safe-area.js')
+// 真机 Skyline 上 env(safe-area-inset-*) 不可靠，统一 JS 取值注入行内样式
+const { statusBarHeight, safeBottom } = safeArea.getSafeArea()
+
 Page({
   data: {
+    statusBarHeight,
+    safeBottom,
     orderDetail: {},
     // 我的评价（订单被评价后展示在页面上方）
     hasReview: false,

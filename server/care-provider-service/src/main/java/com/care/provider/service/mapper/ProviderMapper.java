@@ -17,6 +17,12 @@ public interface ProviderMapper extends BaseMapper<Provider> {
     Integer selectCommunityIdByUserId(@Param("userId") Long userId);
 
     /**
+     * 根据登录用户 id 取所属服务商机构 id（role3「可服务社区」归属校验用）
+     */
+    @Select("SELECT provider_id FROM care_user WHERE id = #{userId}")
+    Long selectProviderIdByUserId(@Param("userId") Long userId);
+
+    /**
      * 查社区名称
      */
     @Select("SELECT c.name FROM care_community c WHERE c.id = #{id}")

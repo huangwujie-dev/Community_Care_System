@@ -4,11 +4,15 @@ import com.care.common.R;
 import com.care.provider.service.dto.CommunityContactVO;
 import com.care.provider.service.dto.ProviderRegisterRequest;
 import com.care.provider.service.entity.Provider;
+import com.care.provider.service.mapper.ProviderMapper;
 import com.care.provider.service.service.ProviderService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 服务商表 控制器
@@ -19,6 +23,9 @@ public class ProviderController {
 
     @Autowired
     private ProviderService providerService;
+
+    @Autowired
+    private ProviderMapper providerMapper;
 
     /**
      * 查询列表
@@ -100,5 +107,86 @@ public class ProviderController {
     @GetMapping("/listByStatus/{status}")
     public R<List<Provider>> listByStatus(@PathVariable Integer status) {
         return R.ok(providerService.lambdaQuery().eq(Provider::getStatus, status).list());
+    }
+
+    /**
+     * 查询可服务社区（服务商平台「可服务社区」设置页回显用）
+     * <p>role3 自动取本机构；role9 可传 providerId 查指定机构。返回逗号分隔原文与数组两种形式。</p>
+     */
+    @GetMapping("/serviceArea")
+    public R<Map<String, Object>> serviceArea(@RequestHeader(value = "X-User-Role", required = false) String role,
+                                              @RequestHeader(value = "X-User-Id", required = false) String userId,
+                                              @RequestParam(required = false) Long providerId) {
+        Long pid = resolveProviderId(role, userId, providerId);
+        if (pid == null) {
+            return R.error(403, "无权查看该机构服务范围");
+        }
+        Provider provider = providerService.getById(pid);
+        if (provider == null) {
+            return R.error(404, "机构不存在");
+        }
+        Map<String, Object> result = new HashMap<>();
+        result.put("providerId", pid);
+        result.put("serviceArea", provider.getServiceArea() == null ? "" : provider.getServiceArea());
+        List<String> names = new ArrayList<>();
+        if (provider.getServiceArea() != null && !provider.getServiceArea().trim().isEmpty()) {
+            for (String n : provider.getServiceArea().split(",")) {
+                if (n != null && !n.trim().isEmpty()) {
+                    names.add(n.trim());
+                }
+            }
+        }
+        result.put("communities", names);
+        return R.ok(result);
+    }
+
+    /**
+     * 保存可服务社区（服务商平台多选保存）
+     * <p>role3 只能改本机构；role9 可代改。names 为社区名称列表（care_provider.service_area 逗号分隔存储）。</p>
+     */
+    @PutMapping("/serviceArea")
+    public R<Boolean> saveServiceArea(@RequestHeader(value = "X-User-Role", required = false) String role,
+                                      @RequestHeader(value = "X-User-Id", required = false) String userId,
+                                      @RequestParam(required = false) Long providerId,
+                                      @RequestBody Map<String, Object> body) {
+        Long pid = resolveProviderId(role, userId, providerId);
+        if (pid == null) {
+            return R.error(403, "无权修改该机构服务范围");
+        }
+        Object raw = body == null ? null : body.get("names");
+        if (!(raw instanceof List)) {
+            return R.error(400, "参数格式错误：缺少 names 列表");
+        }
+        @SuppressWarnings("unchecked")
+        List<String> names = (List<String>) raw;
+        StringBuilder joined = new StringBuilder();
+        for (Object n : names) {
+            if (n == null) continue;
+            String name = String.valueOf(n).trim();
+            if (name.isEmpty() || name.contains(",")) continue;
+            if (joined.length() > 0) joined.append(',');
+            joined.append(name);
+        }
+        Provider record = new Provider();
+        record.setId(pid);
+        record.setServiceArea(joined.toString());
+        return R.ok(providerService.updateById(record));
+    }
+
+    /**
+     * 归属解析：role9 可指定任意机构；role3 只能操作自己所属机构；其余拒绝
+     */
+    private Long resolveProviderId(String role, String userId, Long providerId) {
+        if ("9".equals(role)) {
+            return providerId;
+        }
+        if ("3".equals(role) && userId != null) {
+            try {
+                return providerMapper.selectProviderIdByUserId(Long.parseLong(userId));
+            } catch (NumberFormatException e) {
+                return null;
+            }
+        }
+        return null;
     }
 }

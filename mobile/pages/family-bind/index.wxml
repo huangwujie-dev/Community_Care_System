@@ -1,7 +1,7 @@
 <!-- 导航栏固定在顶部，不随内容滚动 -->
 <navigation-bar title="亲属绑定" background="#ffffff" color="#1c1917" back="{{true}}" />
 <!-- 下拉刷新 -->
-<scroll-view class="page-scroll" scroll-y show-scrollbar="{{false}}"
+<scroll-view class="page-scroll" style="height: calc(100vh - 44px - {{statusBarHeight}}px)" scroll-y show-scrollbar="{{false}}"
              refresher-enabled="{{true}}" refresher-default-style="black"
              refresher-triggered="{{refreshing}}" bindrefresherrefresh="onRefresh">
   <view class="page">
@@ -79,7 +79,7 @@
 </scroll-view>
 
 <!-- 提交按钮：无背景，固定悬浮在底部 -->
-<view class="submit-bar">
+<view class="submit-bar" style="padding-bottom: calc(20rpx + {{safeBottom}}px)">
   <button class="btn-submit {{submitting ? 'btn-submit--disabled' : ''}}" bindtap="onSubmit">
     {{submitting ? '绑定中...' : '确认绑定'}}
   </button>

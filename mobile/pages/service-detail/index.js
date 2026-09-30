@@ -2,9 +2,33 @@
 const api = require('../../utils/api.js')
 const { resolveTargetElderly } = require('../../utils/family.js')
 
+/**
+ * 解析服务照片 JSON 字符串为完整 URL 数组
+ * images 形如 '["/upload/service/2026/09/x.jpg", ...]'；空/脏数据返回 []
+ */
+function parsePhotos(imagesJson) {
+  if (!imagesJson) return []
+  try {
+    const arr = JSON.parse(imagesJson)
+    if (!Array.isArray(arr)) return []
+    return arr.filter(p => typeof p === 'string' && p).map(p => api.resolveFileUrl(p))
+  } catch (e) {
+    return []
+  }
+}
+
+const safeArea = require('../../utils/safe-area.js')
+// 真机 Skyline 上 env(safe-area-inset-*) 不可靠，统一 JS 取值注入行内样式
+const { statusBarHeight, safeBottom } = safeArea.getSafeArea()
+
 Page({
   data: {
+    statusBarHeight,
+    safeBottom,
     serviceId: '',
+    // 服务照片轮播（相对路径已拼成完整 URL；空则回退 emoji 图标）
+    photos: [],
+    photoIndex: 0,
     serviceDetail: {
       id: '',
       name: '',
@@ -76,6 +100,11 @@ Page({
     }
   },
 
+  /* 轮播切换：更新指示点 */
+  onPhotoChange(e) {
+    this.setData({ photoIndex: e.detail.current })
+  },
+
   /* 加载服务详情 */
   loadServiceDetail(id) {
     if (!id) {
@@ -98,7 +127,10 @@ Page({
           categoryId: String(item.categoryId || ''),
           // 真实销量：该服务未取消的工单数
           salesCount: item.salesCount != null ? Number(item.salesCount) : 0
-        }
+        },
+        // 服务照片轮播：images 为相对路径 JSON 数组；空则回退 emoji 图标
+        photos: parsePhotos(item.images),
+        photoIndex: 0
       })
       // 顺带加载评价：按「服务商 + 服务项」查询，只展示当前这项服务的评价
       this.loadReviews(item.providerId, item.itemId)
@@ -118,7 +150,7 @@ Page({
           id: String(e.id),
           name: e.fromUserName || '匿名用户',
           // 评价人头像：与该账号头像一致，没有则用默认头像图标
-          avatarUrl: e.fromUserAvatar || '/images/default-avatar.png',
+          avatarUrl: api.resolveFileUrl(e.fromUserAvatar) || '/images/default-avatar.png',
           rating,
           stars: '★★★★★'.slice(0, rating) + '☆☆☆☆☆'.slice(0, 5 - rating),
           tagList: String(e.tags || '').split(/[、,，\s]+/).filter(t => t),

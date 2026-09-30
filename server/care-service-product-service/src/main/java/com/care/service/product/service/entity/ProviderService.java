@@ -41,6 +41,13 @@ public class ProviderService implements java.io.Serializable {
     @TableField("audit_remark")
     private String auditRemark;
 
+    /**
+     * 服务照片相对路径 JSON 数组，如 ["/upload/service/2026/09/x.jpg"]
+     * 第一张为封面（小程序服务卡片展示）；文件存项目 upload/ 目录，按内容分目录
+     */
+    @TableField("images")
+    private String images;
+
     /** 创建时间 */
     @TableField("created_at")
     private LocalDateTime createdAt;
