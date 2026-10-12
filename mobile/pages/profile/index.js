@@ -2,8 +2,16 @@ const nav = require('../../utils/nav.js')
 const api = require('../../utils/api.js')
 const family = require('../../utils/family.js')
 
+const safeArea = require('../../utils/safe-area.js')
+// 真机 Skyline 上 env(safe-area-inset-*) 不可靠，统一 JS 取值注入行内样式
+const { statusBarHeight, safeBottom } = safeArea.getSafeArea()
+
+const tabs = require('../../utils/tabs.js')
+
 Page({
   data: {
+    statusBarHeight,
+    safeBottom,
     // 账号头像（登录时后端返回）；没有则用默认头像图标
     avatarUrl: '/images/default-avatar.png',
     userInfo: {
@@ -17,6 +25,12 @@ Page({
     // 家人地址（仅家属端）：绑定老人当前所选小区
     familyCommunityName: ''
   },
+
+  /* 左右滑动切换底部 tab（左滑下一页 / 右滑上一页；竖向滚动不受影响） */
+  onTabTouchStart: tabs.onTabTouchStart,
+  onTabTouchMove: tabs.onTabTouchMove,
+  onTabTouchEnd: tabs.onTabTouchEnd,
+  onTabTouchCancel: tabs.onTabTouchCancel,
 
   onLoad() {
     // 从本地存储读取登录用户信息
@@ -77,12 +91,18 @@ Page({
     })
   },
 
-  /** 同步本地缓存中的用户信息（含我的地址小区名） */
+  /** 同步本地缓存中的用户信息（昵称 + 我的地址小区名） */
   applyUserInfo(userInfo) {
     if (!userInfo) return
+    const patch = {}
     if ((userInfo.communityName || '') !== this.data.communityName) {
-      this.setData({ communityName: userInfo.communityName || '' })
+      patch.communityName = userInfo.communityName || ''
     }
+    const name = userInfo.realName || '用户'
+    if (name !== this.data.userInfo.name) {
+      patch['userInfo.name'] = name
+    }
+    if (Object.keys(patch).length > 0) this.setData(patch)
   },
 
   /** 家属账号不显示「我的紧急联系人」 */
@@ -95,6 +115,70 @@ Page({
 
   goBack() {
     wx.navigateBack();
+  },
+
+  /**
+   * 点击昵称：修改昵称
+   * 落库（PUT /user/update）+ 同步本地缓存 → 首页问候语、健康档案姓名等所有读缓存处自动跟随
+   */
+  onTapName() {
+    const userInfo = wx.getStorageSync('userInfo') || {}
+    if (!userInfo.id) {
+      wx.showToast({ title: '登录状态异常，请重新登录', icon: 'none' })
+      return
+    }
+    const current = this.data.userInfo.name || ''
+    wx.showModal({
+      title: '修改昵称',
+      editable: true,
+      placeholderText: '请输入新昵称（最多 12 个字）',
+      // editable 模式下 content 作为输入框初始值；占位名「用户」不回填
+      content: current === '用户' ? '' : current,
+      success: (res) => {
+        if (!res.confirm) return
+        const name = String(res.content || '').trim()
+        if (!name) {
+          wx.showToast({ title: '昵称不能为空', icon: 'none' })
+          return
+        }
+        if (name.length > 12) {
+          wx.showToast({ title: '昵称最多 12 个字', icon: 'none' })
+          return
+        }
+        if (name === current) {
+          wx.showToast({ title: '昵称未修改', icon: 'none' })
+          return
+        }
+        this.saveNickname(userInfo, name)
+      }
+    })
+  },
+
+  /** 昵称落库并同步本地缓存与视图 */
+  saveNickname(userInfo, name) {
+    wx.showLoading({ title: '保存中', mask: true })
+    api.updateUser({ id: userInfo.id, realName: name }).then((r) => {
+      wx.hideLoading()
+      const okRes = r && (r.code === 200 || r.code === 0 || r.success)
+      if (!okRes) {
+        wx.showToast({ title: (r && r.message) || '保存失败', icon: 'none' })
+        return
+      }
+      // 缓存里只改昵称，其余字段（token/头像/小区）原样保留
+      const cached = wx.getStorageSync('userInfo') || {}
+      cached.realName = name
+      wx.setStorageSync('userInfo', cached)
+      this.setData({ 'userInfo.name': name })
+      wx.showToast({ title: '昵称已更新', icon: 'success' })
+    }).catch((err) => {
+      wx.hideLoading()
+      const msg = (err && err.errMsg) || ''
+      const tip = /:fail/i.test(msg)
+        ? '网络连接失败，请检查Wi-Fi与服务器地址'
+        : '保存失败，请重试'
+      console.warn('[nickname] update fail:', msg)
+      wx.showToast({ title: tip, icon: 'none' })
+    })
   },
 
   /** 点击头像：拍照上传 / 相册上传 */
@@ -151,11 +235,11 @@ Page({
   },
 
   onNavigateToOrders() {
-    nav.open('/pages/orders/index')
+    tabs.go('orders')
   },
 
   onNavigateToHealth() {
-    nav.open('/pages/health/index')
+    tabs.go('health')
   },
 
   onNavigateToFamily() {

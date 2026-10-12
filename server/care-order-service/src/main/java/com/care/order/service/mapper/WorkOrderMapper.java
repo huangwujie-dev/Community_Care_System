@@ -27,6 +27,12 @@ public interface WorkOrderMapper extends BaseMapper<WorkOrder> {
     Integer getCommunityId(@Param("userId") Long userId);
 
     /**
+     * 查服务商机构名（用于工单日志文案）
+     */
+    @Select("SELECT org_name FROM care_provider WHERE id = #{providerId} LIMIT 1")
+    String getProviderName(@Param("providerId") Long providerId);
+
+    /**
      * 查询订单详情（联表服务名/服务商名/老人姓名/社区名/员工姓名）
      */
     @Select("SELECT wo.id, wo.order_no AS orderNo, wo.elderly_user_id AS elderlyUserId, " +

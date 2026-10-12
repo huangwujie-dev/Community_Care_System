@@ -5,6 +5,17 @@ page {
 }
 
 .page {
+  /* Skyline 铁律：必须是 height 而非 min-height，否则页面被锁在一屏、溢出内容滑不动 */
+  height: 100vh;
+}
+
+/* 竖向 scroll-view 的兜底高度（行内样式按安全区动态覆盖） */
+.page-scroll {
+  height: calc(100vh - 44px);
+}
+
+/* 原 .page 的底部留白：保证末尾内容不被 「添加记录」按钮与 tabBar 遮住 */
+.page-body {
   padding-bottom: 300rpx;
 }
 
@@ -134,10 +145,34 @@ page {
   box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.03);
 }
 
+/* 记录卡片头部：时间（到分钟）+ 编辑入口 */
+.timeline-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8rpx;
+}
+
 .timeline-date {
   font-size: 24rpx;
   color: #a8a29e;
-  margin-bottom: 8rpx;
+  flex: 1;
+  min-width: 0;
+}
+
+.timeline-edit {
+  font-size: 24rpx;
+  color: #0d9488;
+  background: #f0fdfa;
+  border: 1rpx solid #99f6e4;
+  border-radius: 999rpx;
+  padding: 4rpx 18rpx;
+  margin-left: 16rpx;
+  flex-shrink: 0;
+}
+
+.timeline-edit-hover {
+  opacity: 0.6;
 }
 
 .timeline-metrics {

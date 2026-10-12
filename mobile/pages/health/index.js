@@ -2,8 +2,21 @@ const api = require('../../utils/api.js')
 const { resolveTargetElderly } = require('../../utils/family.js')
 const nav = require('../../utils/nav.js')
 
+const safeArea = require('../../utils/safe-area.js')
+// 真机 Skyline 上 env(safe-area-inset-*) 不可靠，统一 JS 取值注入行内样式
+const { statusBarHeight, safeBottom } = safeArea.getSafeArea()
+
+// 头像兜底图（用户未上传 / 图片加载失败时使用）
+const DEFAULT_AVATAR = '/images/default-avatar.png'
+
+const tabs = require('../../utils/tabs.js')
+
 Page({
   data: {
+    statusBarHeight,
+    safeBottom,
+    // 用户头像：接口返回的 avatar 优先，其次本地缓存，最后默认图
+    avatarUrl: DEFAULT_AVATAR,
     userInfo: {
       name: '',
       age: '',
@@ -18,7 +31,15 @@ Page({
     healthRecords: []
   },
 
+  /* 左右滑动切换底部 tab（左滑下一页 / 右滑上一页；竖向滚动不受影响） */
+  onTabTouchStart: tabs.onTabTouchStart,
+  onTabTouchMove: tabs.onTabTouchMove,
+  onTabTouchEnd: tabs.onTabTouchEnd,
+  onTabTouchCancel: tabs.onTabTouchCancel,
+
   onLoad() {
+    // 首帧先用本地缓存里的头像（刚在「我的」页换过可立即回显），随后由接口结果覆盖为最新值
+    this.applyLocalAvatar()
     this.loadHealthRecords()
   },
 
@@ -49,20 +70,33 @@ Page({
       api.getUserDetail(userId).then((r) => {
         const u = r.data || r || {}
         const parsed = this.parseIdCard(u.idCard)
-        if (parsed.age) this.setData({ 'userInfo.age': parsed.age })
-        if (parsed.gender) this.setData({ 'userInfo.gender': parsed.gender })
-      }).catch(() => {})
+        // 实时同步头像：老人取本人头像，家属取所绑定老人的头像（均来自后端 avatar 字段）
+        const patch = { avatarUrl: this.resolveAvatar(u, isFamily) }
+        if (parsed.age) patch['userInfo.age'] = parsed.age
+        if (parsed.gender) patch['userInfo.gender'] = parsed.gender
+        this.setData(patch)
+      }).catch(() => {
+        // 详情接口失败时退回本地缓存头像，避免头像位置空着
+        this.setData({ avatarUrl: this.resolveAvatar(null, isFamily) })
+      })
       api.getHealthRecords(userId).then(res => {
         const rawList = res.data || res || []
-        const list = rawList.map(item => ({
+        // 同一天可能有多条：按记录时间「从近到远」排序；时间相同时后添加的排在前
+        const sorted = rawList.slice().sort((a, b) => {
+          const ta = this.normalizeTime(a.recordDate)
+          const tb = this.normalizeTime(b.recordDate)
+          if (ta !== tb) return ta > tb ? -1 : 1
+          return Number(b.id || 0) - Number(a.id || 0)
+        })
+        const list = sorted.map(item => ({
           id: item.id,
-          date: item.recordDate || '',
+          date: this.normalizeTime(item.recordDate) || '--',
           metrics: this.buildMetrics(item),
           note: item.notes || ''
         }))
         let latestMetrics = { bloodPressure: '--/--', bloodSugar: '--', heartRate: '--' }
-        if (rawList.length > 0) {
-          const latest = rawList[0]
+        if (sorted.length > 0) {
+          const latest = sorted[0]
           latestMetrics = {
             bloodPressure: latest.bloodPressure || '--/--',
             bloodSugar: latest.bloodSugar != null ? latest.bloodSugar : '--',
@@ -74,6 +108,38 @@ Page({
         this.setData({ healthRecords: [] })
       })
     })
+  },
+
+  /**
+   * 首帧回显：直接读本地缓存里的头像。
+   * 家属端显示的是「被照护老人」，不能用家属自己的头像占位，故跳过。
+   */
+  applyLocalAvatar() {
+    const local = wx.getStorageSync('userInfo') || {}
+    if (Number(local.role) === 2) return
+    const url = api.resolveFileUrl(local.avatar)
+    if (url && url !== this.data.avatarUrl) this.setData({ avatarUrl: url })
+  },
+
+  /**
+   * 解析头像地址，优先级：接口返回的 avatar（家属场景即被照护老人）→ 本地缓存（仅本人）→ 默认头像
+   */
+  resolveAvatar(u, isFamily) {
+    const fromServer = api.resolveFileUrl((u && u.avatar) || '')
+    if (fromServer) return fromServer
+    if (!isFamily) {
+      const local = wx.getStorageSync('userInfo') || {}
+      const fromLocal = api.resolveFileUrl(local.avatar)
+      if (fromLocal) return fromLocal
+    }
+    return DEFAULT_AVATAR
+  },
+
+  /** 头像加载失败（服务器图片被删/网络异常）时回落默认头像，避免出现裂图 */
+  onAvatarError() {
+    if (this.data.avatarUrl !== DEFAULT_AVATAR) {
+      this.setData({ avatarUrl: DEFAULT_AVATAR })
+    }
   },
 
   // 从身份证号解析年龄与性别（支持 18 位；出生日期取第 7-14 位 YYYYMMDD）
@@ -91,6 +157,14 @@ Page({
     return { age: String(age), gender: genderDigit % 2 === 1 ? '男' : '女' }
   },
 
+  /**
+   * 统一成 "yyyy-MM-dd HH:mm"（精确到分钟，兼容后端带 T 的 ISO 串）。
+   * 定长字符串的字典序即时间序，故比较与展示都直接用它。
+   */
+  normalizeTime(v) {
+    return String(v || '').replace('T', ' ').slice(0, 16)
+  },
+
   buildMetrics(item) {
     const parts = []
     if (item.bloodPressure) parts.push('血压 ' + item.bloodPressure)
@@ -101,6 +175,21 @@ Page({
 
   onAddRecord() {
     nav.open('/pages/health-record-add/index')
+  },
+
+  /** 编辑已添加的记录：从底部弹出半屏弹层（家属只读，页面上不渲染该入口） */
+  onEditRecord(e) {
+    const ds = (e && e.currentTarget && e.currentTarget.dataset) || {}
+    if (!ds.id) return
+    const sheet = this.selectComponent('#recordSheet')
+    // 弹层取不到时退回原整页表单，保证功能不会因为组件异常而丢失
+    if (sheet) sheet.open(ds.id)
+    else nav.open('/pages/health-record-add/index?id=' + ds.id)
+  },
+
+  /** 弹层保存成功：重新拉取列表（弹层自己会收起） */
+  onRecordSaved() {
+    this.loadHealthRecords()
   },
 
   goBack() {

@@ -1,15 +1,28 @@
 .page {
-  min-height: 100vh;
+  /* Skyline 铁律：必须是 height 而非 min-height，否则页面被锁一屏、溢出内容滑不动 */
+  height: 100vh;
   background: linear-gradient(180deg, #4A90D9 0%, #ffffff 40%);
   padding: 0 48rpx;
-  padding-top: env(safe-area-inset-top);
-  padding-bottom: calc(env(safe-area-inset-bottom) + 30rpx);
   box-sizing: border-box;
-  /* 整体内容上下左右居中：内容不满一屏时垂直居中，超屏时仍可滚动 */
+}
+
+/* 竖向 scroll-view：占满视口，承载登录/注册/重置密码三种模式（超屏可滚） */
+.login-scroll {
+  height: 100vh;
+}
+
+/* 内容层：不满一屏时垂直居中（原 .page 的视觉效果），并把安全区留白放在这里 */
+.page-inner {
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
   justify-content: center;
+  box-sizing: border-box;
+  /* 真机 Skyline 上 env() 常返 0，行内像素值会覆盖这里 */
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: calc(env(safe-area-inset-bottom) + 30rpx);
 }
+
 
 .header {
   text-align: center;

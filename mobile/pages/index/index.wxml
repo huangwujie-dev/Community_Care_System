@@ -1,6 +1,11 @@
 <!-- 首页滚动容器（支持下滑刷新） -->
 <scroll-view
   scroll-y
+  bindtouchstart="onTabTouchStart"
+  bindtouchmove="onTabTouchMove"
+  bindtouchend="onTabTouchEnd"
+  bindtouchcancel="onTabTouchCancel"
+  data-tab="home"
   class="page-scroll"
   show-scrollbar="{{false}}"
   refresher-enabled

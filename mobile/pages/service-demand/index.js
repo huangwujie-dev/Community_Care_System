@@ -1,5 +1,6 @@
 // 发布服务需求页逻辑
 const api = require('../../utils/api.js')
+const tabs = require('../../utils/tabs.js')
 
 const safeArea = require('../../utils/safe-area.js')
 // 真机 Skyline 上 env(safe-area-inset-*) 不可靠，统一 JS 取值注入行内样式
@@ -27,7 +28,13 @@ Page({
     this.elderlyUserId = options.elderlyUserId || ''
     const now = new Date()
     const today = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0')
-    this.setData({ today })
+    const nowTime = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0')
+    // 预约日期/时间默认取当前（进入页面即可直接提交，无需先选）
+    this.setData({
+      today,
+      'form.appointmentDate': today,
+      'form.appointmentTime': nowTime
+    })
 
     // 预填社区地址
     const userInfo = wx.getStorageSync('userInfo') || {}
@@ -119,7 +126,7 @@ Page({
       if (res.code === 200 || res.code === 0 || res.success) {
         wx.showToast({ title: '发布成功', icon: 'success' })
         setTimeout(() => {
-          wx.redirectTo({ url: '/pages/orders/index' })
+          tabs.go('orders')
         }, 1200)
       } else {
         wx.showToast({ title: res.message || '提交失败', icon: 'none' })

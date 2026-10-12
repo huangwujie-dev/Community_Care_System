@@ -12,6 +12,10 @@
 
 .tabbar-item {
   flex: 1;
+  /* 显式高度 + border-box：整块（图标行+文字行）都是可点区域，
+     不再出现「只有正对图标才能点中」的情况 */
+  height: 100rpx;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;

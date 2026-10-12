@@ -79,10 +79,37 @@
     </view>
   </view>
 
-  <!-- 预约表单弹层 -->
-  <view class="booking-mask" wx:if="{{showBooking}}" bindtap="closeBooking"></view>
-  <view class="booking-panel" style="padding-bottom: calc(32rpx + {{safeBottom}}px)" wx:if="{{showBooking}}">
-    <view class="booking-header">
+  <!-- 预约表单弹层：从底部上滑弹出（非瞬现），顶部短横线可下拉关闭 -->
+  <view
+    class="booking-mask {{bookingShow ? 'booking-mask--show' : ''}}"
+    wx:if="{{bookingMounted}}"
+    bindtap="closeBooking"
+  ></view>
+  <view
+    class="booking-panel {{bookingDragging ? 'booking-panel--dragging' : ''}}"
+    style="padding-bottom: calc(32rpx + {{safeBottom}}px); transform: translateY({{bookingOffset}}px)"
+    wx:if="{{bookingMounted}}"
+  >
+    <!-- 顶部短横线：下拉关闭手柄 -->
+    <view
+      class="booking-grip"
+      data-zone="head"
+      bindtouchstart="onBookingTouchStart"
+      bindtouchmove="onBookingTouchMove"
+      bindtouchend="onBookingTouchEnd"
+      bindtouchcancel="onBookingTouchEnd"
+    >
+      <view class="booking-grip-bar"></view>
+    </view>
+
+    <view
+      class="booking-header"
+      data-zone="head"
+      bindtouchstart="onBookingTouchStart"
+      bindtouchmove="onBookingTouchMove"
+      bindtouchend="onBookingTouchEnd"
+      bindtouchcancel="onBookingTouchEnd"
+    >
       <text class="booking-title">预约服务</text>
       <text class="booking-close" bindtap="closeBooking">×</text>
     </view>

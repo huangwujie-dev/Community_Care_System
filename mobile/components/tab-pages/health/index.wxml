@@ -1,0 +1,83 @@
+<!-- ⚠️ 由 scripts/gen-tab-panes.cjs 从 pages/health/index.wxml 自动生成，请勿直接修改 -->
+<!-- 健康档案页 -->
+<view
+  class="page"
+>
+  <!-- 自定义导航栏 -->
+  <navigation-bar title="健康档案" background="#ffffff" color="#1c1917" back="{{false}}" />
+
+  <!-- Skyline 铁律：页面级滚动不可靠，内容区必须用显式高度的 scroll-view 承载 -->
+  <scroll-view
+    class="page-scroll"
+    style="height: calc(100vh - 44px - {{statusBarHeight}}px - {{safeBottom}}px)"
+    scroll-y
+    enable-flex
+    show-scrollbar="{{false}}"
+  >
+    <view class="page-body">
+
+      <!-- 用户信息卡片 -->
+      <view class="user-card">
+        <view class="user-avatar">
+          <image class="avatar-img" src="{{avatarUrl}}" mode="aspectFill" binderror="onAvatarError"></image>
+        </view>
+        <view class="user-info">
+          <view class="user-name">{{userInfo.name}}</view>
+          <view class="user-meta">{{userInfo.age}}岁 · {{userInfo.gender}}</view>
+        </view>
+      </view>
+
+      <!-- 健康指标卡片（3列） -->
+      <view class="metrics-row">
+        <view class="metric-card">
+          <view class="metric-label">血压</view>
+          <view class="metric-value">{{latestMetrics.bloodPressure}}</view>
+          <view class="metric-unit">mmHg</view>
+        </view>
+        <view class="metric-card">
+          <view class="metric-label">血糖</view>
+          <view class="metric-value">{{latestMetrics.bloodSugar}}</view>
+          <view class="metric-unit">mmol/L</view>
+        </view>
+        <view class="metric-card">
+          <view class="metric-label">心率</view>
+          <view class="metric-value">{{latestMetrics.heartRate}}</view>
+          <view class="metric-unit">bpm</view>
+        </view>
+      </view>
+
+      <!-- 健康记录时间线 -->
+      <view class="section">
+        <view class="section-title">健康记录</view>
+        <view class="timeline">
+          <block wx:for="{{healthRecords}}" wx:key="id">
+            <view class="timeline-item">
+              <view class="timeline-dot"></view>
+              <view class="timeline-line" wx:if="{{index < healthRecords.length - 1}}"></view>
+              <view class="timeline-content">
+                <view class="timeline-head">
+                  <text class="timeline-date">{{item.date}}</text>
+                  <view class="timeline-edit" wx:if="{{!isFamily}}" data-id="{{item.id}}" bindtap="onEditRecord" hover-class="timeline-edit-hover">编辑</view>
+                </view>
+                <view class="timeline-metrics">{{item.metrics}}</view>
+                <view class="timeline-note" wx:if="{{item.note}}">{{item.note}}</view>
+              </view>
+            </view>
+          </block>
+        </view>
+      </view>
+
+    </view>
+  </scroll-view>
+
+  <!-- 底部按钮（家属只读，不显示添加） -->
+  <view class="bottom-bar" wx:if="{{!isFamily}}">
+    <button class="btn-add" bindtap="onAddRecord">添加记录</button>
+  </view>
+
+  <!-- 编辑记录弹层：从底部上滑出现，顶部短横线可下拉关闭 -->
+  <record-sheet id="recordSheet" bind:saved="onRecordSaved" />
+
+  <!-- 底部自定义 tabBar -->
+  <tab-bar current="health" wx:if="{{!embedded}}" />
+</view>

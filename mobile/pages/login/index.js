@@ -2,6 +2,7 @@
 // 接口基地址动态取自 utils/api.js（支持自动探测 IP + 登录页底部手动切换）
 const api = require('../../utils/api.js')
 const family = require('../../utils/family.js')
+const tabs = require('../../utils/tabs.js')
 
 const safeArea = require('../../utils/safe-area.js')
 // 真机 Skyline 上 env(safe-area-inset-*) 不可靠，统一 JS 取值注入行内样式
@@ -28,7 +29,7 @@ Page({
     // 已登录则直接跳首页
     const userInfo = wx.getStorageSync('userInfo')
     if (userInfo && userInfo.token) {
-      wx.reLaunch({ url: '/pages/index/index' })
+      tabs.go('home')
     }
     // 启动时静默自动探测可用服务器地址（电脑 IP 变了也能自动连上）
     this.setData({ serverIp: api.getServerIp() })
@@ -182,7 +183,7 @@ Page({
           wx.setStorageSync('userInfo', res.data.data)
           wx.showToast({ title: '登录成功', icon: 'success' })
           setTimeout(() => {
-            wx.reLaunch({ url: '/pages/index/index' })
+            tabs.go('home')
           }, 1000)
         } else {
           const message = res.data.message || '登录失败'

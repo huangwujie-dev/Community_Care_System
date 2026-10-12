@@ -120,7 +120,7 @@ async function handleLogin() {
 }
 
 .login-card {
-  width: 400px;
+  width: min(400px, calc(100vw - 32px));
   background: #ffffff;
   border-radius: 16px;
   padding: 48px 40px 40px;

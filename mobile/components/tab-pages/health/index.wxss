@@ -1,0 +1,214 @@
+/* ⚠️ 由 scripts/gen-tab-panes.cjs 从 pages/health/index.wxss 自动生成，请勿直接修改 */
+/* 健康档案页样式 */
+.page {
+  background-color: #fafaf9;
+  position: relative;
+  /* Skyline 铁律：必须是 height 而非 min-height，否则页面被锁在一屏、溢出内容滑不动 */
+  height: 100vh;
+}
+
+/* 竖向 scroll-view 的兜底高度（行内样式按安全区动态覆盖） */
+.page-scroll {
+  height: calc(100vh - 44px);
+}
+
+/* 原 .page 的底部留白：保证末尾内容不被 「添加记录」按钮与 tabBar 遮住 */
+.page-body {
+  padding-bottom: 300rpx;
+}
+
+/* 用户信息卡片 */
+.user-card {
+  display: flex;
+  align-items: center;
+  background: #ffffff;
+  margin: 32rpx 32rpx;
+  padding: 32rpx;
+  border-radius: 20rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+}
+
+.user-avatar {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #e7e5e4;
+  margin-right: 24rpx;
+}
+
+.avatar-img {
+  width: 100%;
+  height: 100%;
+}
+
+.user-info {
+  flex: 1;
+}
+
+.user-name {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #1c1917;
+  margin-bottom: 8rpx;
+}
+
+.user-meta {
+  font-size: 26rpx;
+  color: #78716c;
+}
+
+/* 健康指标三列 */
+.metrics-row {
+  display: flex;
+  margin: 0 32rpx 24rpx;
+  gap: 16rpx;
+}
+
+.metric-card {
+  flex: 1;
+  background: #ffffff;
+  border-radius: 20rpx;
+  padding: 28rpx 16rpx;
+  text-align: center;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+}
+
+.metric-label {
+  font-size: 24rpx;
+  color: #78716c;
+  margin-bottom: 12rpx;
+}
+
+.metric-value {
+  font-size: 44rpx;
+  font-weight: 700;
+  color: #0d9488;
+  margin-bottom: 6rpx;
+}
+
+.metric-unit {
+  font-size: 20rpx;
+  color: #a8a29e;
+}
+
+/* 分区标题 */
+.section {
+  margin: 0 32rpx 24rpx;
+}
+
+.section-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #1c1917;
+  margin-bottom: 20rpx;
+}
+
+/* 时间线 */
+.timeline {
+  padding: 0 0 0 20rpx;
+}
+
+.timeline-item {
+  position: relative;
+  padding-left: 40rpx;
+  padding-bottom: 32rpx;
+}
+
+.timeline-dot {
+  position: absolute;
+  left: 0;
+  top: 6rpx;
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 50%;
+  background: #0d9488;
+  border: 4rpx solid #ccfbf1;
+}
+
+.timeline-line {
+  position: absolute;
+  left: 6rpx;
+  top: 28rpx;
+  width: 4rpx;
+  bottom: 0;
+  background: #e7e5e4;
+  height: calc(100% - 12rpx);
+}
+
+.timeline-content {
+  background: #ffffff;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.03);
+}
+
+/* 记录卡片头部：时间（到分钟）+ 编辑入口 */
+.timeline-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8rpx;
+}
+
+.timeline-date {
+  font-size: 24rpx;
+  color: #a8a29e;
+  flex: 1;
+  min-width: 0;
+}
+
+.timeline-edit {
+  font-size: 24rpx;
+  color: #0d9488;
+  background: #f0fdfa;
+  border: 1rpx solid #99f6e4;
+  border-radius: 999rpx;
+  padding: 4rpx 18rpx;
+  margin-left: 16rpx;
+  flex-shrink: 0;
+}
+
+.timeline-edit-hover {
+  opacity: 0.6;
+}
+
+.timeline-metrics {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #1c1917;
+  margin-bottom: 6rpx;
+}
+
+.timeline-note {
+  font-size: 24rpx;
+  color: #78716c;
+  line-height: 1.6;
+}
+
+/* 底部按钮 */
+.bottom-bar {
+  position: absolute;
+  bottom: calc(120rpx + env(safe-area-inset-bottom));
+  left: 0;
+  right: 0;
+  padding: 20rpx 32rpx;
+  background: #fafaf9;
+}
+
+.btn-add {
+  width: 100%;
+  height: 88rpx;
+  line-height: 88rpx;
+  background: #0d9488;
+  color: #ffffff;
+  font-size: 32rpx;
+  font-weight: 600;
+  border-radius: 44rpx;
+  border: none;
+  text-align: center;
+}
+
+.btn-add::after {
+  border: none;
+}

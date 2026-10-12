@@ -16,12 +16,13 @@ import java.util.List;
 public class HealthRecordService extends ServiceImpl<HealthRecordMapper, HealthRecord> {
 
     /**
-     * 按用户查询健康记录（时间倒序）
+     * 按用户查询健康记录（时间倒序；同一天按添加先后倒序，后添加的排在前）
      */
     public List<HealthRecord> listByUser(Long userId) {
         return this.lambdaQuery()
                 .eq(userId != null, HealthRecord::getUserId, userId)
                 .orderByDesc(HealthRecord::getRecordDate)
+                .orderByDesc(HealthRecord::getId)
                 .list();
     }
 

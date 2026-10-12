@@ -1,11 +1,15 @@
-<view class="tabbar">
+<!-- 底部自定义 tabBar
+     · 每一项用 catchtap 读 dataset.key（命中项本身时最精确）
+     · 根节点再兜一层 bindtap：手指落在项之外（安全区留白、项之间、图标与文字的行间隙）时
+       也能按 x 坐标算出目标 tab，保证整条底栏任何位置都能切页 -->
+<view class="tabbar" bindtap="onBarTap">
   <view
     wx:for="{{tabs}}"
     wx:key="key"
     class="tabbar-item {{current === item.key ? 'active' : ''}}"
     data-key="{{item.key}}"
     data-path="{{item.path}}"
-    bindtap="onSwitch"
+    catchtap="onSwitch"
   >
     <text class="tabbar-icon">{{item.icon}}</text>
     <text class="tabbar-label">{{item.label}}</text>

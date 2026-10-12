@@ -1,141 +1,156 @@
-<!-- 登录注册页面（固定不滚动） -->
-<view class="page" style="padding-top: {{statusBarHeight}}px; padding-bottom: calc({{safeBottom}}px + 30rpx)">
-    <!-- 顶部标题 -->
-    <view class="header">
-      <view class="logo">🏠</view>
-      <view class="title">智慧养老服务</view>
-      <view class="subtitle">{{mode === 'login' ? '欢迎回来' : (mode === 'register' ? '创建您的账户' : '重置登录密码')}}</view>
-    </view>
+<!-- 登录注册页面（三种模式共用一个滚动容器，内容超出可上下滑动） -->
+<view class="page">
 
-    <!-- ==================== 登录 ==================== -->
-    <view class="form" wx:if="{{mode === 'login'}}">
-      <!-- 登录方式切换 -->
-      <view class="tabs">
-        <view class="tab {{loginType === 'code' ? 'active' : ''}}" data-type="code" bindtap="onSwitchLoginType">验证码登录</view>
-        <view class="tab {{loginType === 'password' ? 'active' : ''}}" data-type="password" bindtap="onSwitchLoginType">密码登录</view>
-      </view>
+  <!-- Skyline 铁律：页面级滚动不可靠，内容交给占满视口的 scroll-view（注册模式超屏也能滚） -->
+  <scroll-view
+    class="login-scroll"
+    scroll-y
+    enable-flex
+    show-scrollbar="{{false}}"
+  >
+    <!-- 原 .page 的上下安全区留白 + 不满一屏时垂直居中 -->
+    <view
+      class="page-inner"
+      style="padding-top: {{statusBarHeight}}px; padding-bottom: calc({{safeBottom}}px + 30rpx)"
+    >
+        <!-- 顶部标题 -->
+        <view class="header">
+          <view class="logo">🏠</view>
+          <view class="title">智慧养老服务</view>
+          <view class="subtitle">{{mode === 'login' ? '欢迎回来' : (mode === 'register' ? '创建您的账户' : '重置登录密码')}}</view>
+        </view>
 
-      <view class="form-item">
-        <text class="label">手机号</text>
-        <input class="input" type="number" maxlength="11" placeholder="请输入手机号" value="{{phone}}" bindinput="onPhoneInput" />
-      </view>
+        <!-- ==================== 登录 ==================== -->
+        <view class="form" wx:if="{{mode === 'login'}}">
+          <!-- 登录方式切换 -->
+          <view class="tabs">
+            <view class="tab {{loginType === 'code' ? 'active' : ''}}" data-type="code" bindtap="onSwitchLoginType">验证码登录</view>
+            <view class="tab {{loginType === 'password' ? 'active' : ''}}" data-type="password" bindtap="onSwitchLoginType">密码登录</view>
+          </view>
 
-      <!-- 验证码登录 -->
-      <view class="form-item" wx:if="{{loginType === 'code'}}">
-        <text class="label">验证码</text>
-        <view class="code-row">
-          <input class="input code-input" type="number" maxlength="6" placeholder="请输入验证码" value="{{code}}" bindinput="onCodeInput" />
-          <view class="code-btn {{countdown > 0 ? 'disabled' : ''}}" bindtap="onSendCode">
-            {{countdown > 0 ? countdown + 's' : '获取验证码'}}
+          <view class="form-item">
+            <text class="label">手机号</text>
+            <input class="input" type="number" maxlength="11" placeholder="请输入手机号" value="{{phone}}" bindinput="onPhoneInput" />
+          </view>
+
+          <!-- 验证码登录 -->
+          <view class="form-item" wx:if="{{loginType === 'code'}}">
+            <text class="label">验证码</text>
+            <view class="code-row">
+              <input class="input code-input" type="number" maxlength="6" placeholder="请输入验证码" value="{{code}}" bindinput="onCodeInput" />
+              <view class="code-btn {{countdown > 0 ? 'disabled' : ''}}" bindtap="onSendCode">
+                {{countdown > 0 ? countdown + 's' : '获取验证码'}}
+              </view>
+            </view>
+          </view>
+
+          <!-- 密码登录 -->
+          <view class="form-item" wx:else>
+            <text class="label">密码</text>
+            <input class="input" password maxlength="20" placeholder="请输入登录密码" value="{{password}}" bindinput="onPasswordInput" />
+          </view>
+
+          <button class="btn-primary" bindtap="onLogin">登 录</button>
+
+          <!-- 密码登录：忘记密码 与 还没有账号 并排 -->
+          <view class="switch-row" wx:if="{{loginType === 'password'}}">
+            <text class="switch-text" bindtap="toReset">忘记密码？<text class="link">重置密码</text></text>
+            <text class="switch-text" bindtap="toRegister">还没有账号？<text class="link">立即注册</text></text>
+          </view>
+          <!-- 验证码登录：还没有账号 居中一行 -->
+          <view class="switch-row switch-row--center" wx:else>
+            <text class="switch-text" bindtap="toRegister">还没有账号？<text class="link">立即注册</text></text>
           </view>
         </view>
-      </view>
 
-      <!-- 密码登录 -->
-      <view class="form-item" wx:else>
-        <text class="label">密码</text>
-        <input class="input" password maxlength="20" placeholder="请输入登录密码" value="{{password}}" bindinput="onPasswordInput" />
-      </view>
+        <!-- ==================== 注册 ==================== -->
+        <view class="form" wx:elif="{{mode === 'register'}}">
+          <view class="form-item">
+            <text class="label">姓名</text>
+            <input class="input" maxlength="20" placeholder="请输入真实姓名" value="{{realName}}" bindinput="onNameInput" />
+          </view>
 
-      <button class="btn-primary" bindtap="onLogin">登 录</button>
+          <view class="form-item">
+            <text class="label">身份证号</text>
+            <input class="input" maxlength="18" placeholder="请输入身份证号" value="{{idCard}}" bindinput="onIdCardInput" />
+          </view>
 
-      <!-- 密码登录：忘记密码 与 还没有账号 并排 -->
-      <view class="switch-row" wx:if="{{loginType === 'password'}}">
-        <text class="switch-text" bindtap="toReset">忘记密码？<text class="link">重置密码</text></text>
-        <text class="switch-text" bindtap="toRegister">还没有账号？<text class="link">立即注册</text></text>
-      </view>
-      <!-- 验证码登录：还没有账号 居中一行 -->
-      <view class="switch-row switch-row--center" wx:else>
-        <text class="switch-text" bindtap="toRegister">还没有账号？<text class="link">立即注册</text></text>
-      </view>
-    </view>
+          <view class="form-item">
+            <text class="label">手机号</text>
+            <input class="input" type="number" maxlength="11" placeholder="请输入手机号" value="{{phone}}" bindinput="onPhoneInput" />
+          </view>
 
-    <!-- ==================== 注册 ==================== -->
-    <view class="form" wx:elif="{{mode === 'register'}}">
-      <view class="form-item">
-        <text class="label">姓名</text>
-        <input class="input" maxlength="20" placeholder="请输入真实姓名" value="{{realName}}" bindinput="onNameInput" />
-      </view>
+          <view class="form-item">
+            <text class="label">验证码</text>
+            <view class="code-row">
+              <input class="input code-input" type="number" maxlength="6" placeholder="请输入验证码" value="{{code}}" bindinput="onCodeInput" />
+              <view class="code-btn {{countdown > 0 ? 'disabled' : ''}}" bindtap="onSendCode">
+                {{countdown > 0 ? countdown + 's' : '获取验证码'}}
+              </view>
+            </view>
+          </view>
 
-      <view class="form-item">
-        <text class="label">身份证号</text>
-        <input class="input" maxlength="18" placeholder="请输入身份证号" value="{{idCard}}" bindinput="onIdCardInput" />
-      </view>
+          <view class="form-item">
+            <text class="label">设置密码</text>
+            <input class="input" password maxlength="20" placeholder="请设置 6-20 位登录密码" value="{{password}}" bindinput="onPasswordInput" />
+          </view>
 
-      <view class="form-item">
-        <text class="label">手机号</text>
-        <input class="input" type="number" maxlength="11" placeholder="请输入手机号" value="{{phone}}" bindinput="onPhoneInput" />
-      </view>
+          <view class="form-item">
+            <text class="label">确认密码</text>
+            <input class="input" password maxlength="20" placeholder="请再次输入密码" value="{{confirmPassword}}" bindinput="onConfirmInput" />
+          </view>
 
-      <view class="form-item">
-        <text class="label">验证码</text>
-        <view class="code-row">
-          <input class="input code-input" type="number" maxlength="6" placeholder="请输入验证码" value="{{code}}" bindinput="onCodeInput" />
-          <view class="code-btn {{countdown > 0 ? 'disabled' : ''}}" bindtap="onSendCode">
-            {{countdown > 0 ? countdown + 's' : '获取验证码'}}
+          <view class="hint">密码和验证码都可以登录，忘记密码时可用验证码重置</view>
+
+          <button class="btn-primary" bindtap="onRegister">注 册</button>
+
+          <view class="switch-row switch-row--center">
+            <text class="switch-text" bindtap="toLogin">已有账号？<text class="link">去登录</text></text>
           </view>
         </view>
-      </view>
 
-      <view class="form-item">
-        <text class="label">设置密码</text>
-        <input class="input" password maxlength="20" placeholder="请设置 6-20 位登录密码" value="{{password}}" bindinput="onPasswordInput" />
-      </view>
+        <!-- ==================== 重置密码 ==================== -->
+        <view class="form" wx:else>
+          <view class="form-item">
+            <text class="label">手机号</text>
+            <input class="input" type="number" maxlength="11" placeholder="请输入注册时的手机号" value="{{phone}}" bindinput="onPhoneInput" />
+          </view>
 
-      <view class="form-item">
-        <text class="label">确认密码</text>
-        <input class="input" password maxlength="20" placeholder="请再次输入密码" value="{{confirmPassword}}" bindinput="onConfirmInput" />
-      </view>
+          <view class="form-item">
+            <text class="label">验证码</text>
+            <view class="code-row">
+              <input class="input code-input" type="number" maxlength="6" placeholder="请输入验证码" value="{{code}}" bindinput="onCodeInput" />
+              <view class="code-btn {{countdown > 0 ? 'disabled' : ''}}" bindtap="onSendCode">
+                {{countdown > 0 ? countdown + 's' : '获取验证码'}}
+              </view>
+            </view>
+          </view>
 
-      <view class="hint">密码和验证码都可以登录，忘记密码时可用验证码重置</view>
+          <view class="form-item">
+            <text class="label">新密码</text>
+            <input class="input" password maxlength="20" placeholder="请设置 6-20 位新密码" value="{{password}}" bindinput="onPasswordInput" />
+          </view>
 
-      <button class="btn-primary" bindtap="onRegister">注 册</button>
+          <view class="form-item">
+            <text class="label">确认新密码</text>
+            <input class="input" password maxlength="20" placeholder="请再次输入新密码" value="{{confirmPassword}}" bindinput="onConfirmInput" />
+          </view>
 
-      <view class="switch-row switch-row--center">
-        <text class="switch-text" bindtap="toLogin">已有账号？<text class="link">去登录</text></text>
-      </view>
-    </view>
+          <view class="hint">重置后可用新密码登录，也可以继续用验证码登录</view>
 
-    <!-- ==================== 重置密码 ==================== -->
-    <view class="form" wx:else>
-      <view class="form-item">
-        <text class="label">手机号</text>
-        <input class="input" type="number" maxlength="11" placeholder="请输入注册时的手机号" value="{{phone}}" bindinput="onPhoneInput" />
-      </view>
+          <button class="btn-primary" bindtap="onResetPassword">确认重置</button>
 
-      <view class="form-item">
-        <text class="label">验证码</text>
-        <view class="code-row">
-          <input class="input code-input" type="number" maxlength="6" placeholder="请输入验证码" value="{{code}}" bindinput="onCodeInput" />
-          <view class="code-btn {{countdown > 0 ? 'disabled' : ''}}" bindtap="onSendCode">
-            {{countdown > 0 ? countdown + 's' : '获取验证码'}}
+          <view class="switch-text" bindtap="toLogin">
+            想起密码了？<text class="link">返回登录</text>
           </view>
         </view>
-      </view>
 
-      <view class="form-item">
-        <text class="label">新密码</text>
-        <input class="input" password maxlength="20" placeholder="请设置 6-20 位新密码" value="{{password}}" bindinput="onPasswordInput" />
-      </view>
-
-      <view class="form-item">
-        <text class="label">确认新密码</text>
-        <input class="input" password maxlength="20" placeholder="请再次输入新密码" value="{{confirmPassword}}" bindinput="onConfirmInput" />
-      </view>
-
-      <view class="hint">重置后可用新密码登录，也可以继续用验证码登录</view>
-
-      <button class="btn-primary" bindtap="onResetPassword">确认重置</button>
-
-      <view class="switch-text" bindtap="toLogin">
-        想起密码了？<text class="link">返回登录</text>
-      </view>
+        <!-- 服务器地址（真机连不上时点这里输入电脑新 IP） -->
+        <view class="server-bar" style="padding: 24rpx 0 calc(24rpx + {{safeBottom}}px)" bindtap="onEditServer">
+          <text class="server-dot"></text>
+          <text class="server-text">服务器：{{serverIp || '未连接'}}</text>
+          <text class="server-edit">点击修改</text>
+        </view>
     </view>
-
-    <!-- 服务器地址（真机连不上时点这里输入电脑新 IP） -->
-    <view class="server-bar" style="padding: 24rpx 0 calc(24rpx + {{safeBottom}}px)" bindtap="onEditServer">
-      <text class="server-dot"></text>
-      <text class="server-text">服务器：{{serverIp || '未连接'}}</text>
-      <text class="server-edit">点击修改</text>
-    </view>
-  </view>
+  </scroll-view>
+</view>

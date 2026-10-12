@@ -1,0 +1,46 @@
+<!-- 主容器页：横向 swiper 承载 5 个底部 tab（原生跟手滑动切页）
+     刻意不给 swiper 绑任何 touch 事件：拖动期间不跑 JS，位移与回弹全由原生层处理 -->
+<view class="tabs-root">
+  <swiper
+    class="tab-swiper"
+    current="{{index}}"
+    duration="{{duration}}"
+    scroll-with-animation="{{withAnimation}}"
+    bindchange="onSwiperChange"
+  >
+    <swiper-item class="tab-slot">
+      <view class="tab-pane">
+        <tab-pane-home wx:if="{{mounted[0]}}" id="pane-home" embedded="{{true}}" />
+      </view>
+    </swiper-item>
+
+    <swiper-item class="tab-slot">
+      <view class="tab-pane">
+        <tab-pane-services wx:if="{{mounted[1]}}" id="pane-services" embedded="{{true}}" params="{{servicesParams}}" />
+      </view>
+    </swiper-item>
+
+    <swiper-item class="tab-slot">
+      <view class="tab-pane">
+        <tab-pane-orders wx:if="{{mounted[2]}}" id="pane-orders" embedded="{{true}}" />
+      </view>
+    </swiper-item>
+
+    <swiper-item class="tab-slot">
+      <view class="tab-pane">
+        <tab-pane-health wx:if="{{mounted[3]}}" id="pane-health" embedded="{{true}}" />
+      </view>
+    </swiper-item>
+
+    <swiper-item class="tab-slot">
+      <view class="tab-pane">
+        <tab-pane-profile wx:if="{{mounted[4]}}" id="pane-profile" embedded="{{true}}" />
+      </view>
+    </swiper-item>
+  </swiper>
+</view>
+
+<!-- 底部自定义 tabBar：与 .tabs-root 平级（不在 swiper 子树里），
+     Skyline 下 z-index 只在兄弟节点间比较，这样它稳定压在 swiper 之上；
+     点击走 utils/tabs.js 的 go()，容器内在原页切页 -->
+<tab-bar current="{{currentKey}}" />

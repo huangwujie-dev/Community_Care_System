@@ -1,6 +1,7 @@
 // 服务详情页逻辑
 const api = require('../../utils/api.js')
 const { resolveTargetElderly } = require('../../utils/family.js')
+const tabs = require('../../utils/tabs.js')
 
 /**
  * 解析服务照片 JSON 字符串为完整 URL 数组
@@ -14,6 +15,37 @@ function parsePhotos(imagesJson) {
     return arr.filter(p => typeof p === 'string' && p).map(p => api.resolveFileUrl(p))
   } catch (e) {
     return []
+  }
+}
+
+/**
+ * 取当前日期/时间字符串（用于预约弹窗默认值）
+ * 返回 { date: 'YYYY-MM-DD', time: 'HH:mm' }
+ */
+function formatNow() {
+  const now = new Date()
+  const date = now.getFullYear() + '-' +
+    String(now.getMonth() + 1).padStart(2, '0') + '-' +
+    String(now.getDate()).padStart(2, '0')
+  const time = String(now.getHours()).padStart(2, '0') + ':' +
+    String(now.getMinutes()).padStart(2, '0')
+  return { date, time }
+}
+
+/* 预约弹层动画参数（与 wxss 的 .booking-panel transition 保持一致） */
+const BOOK_ANIM_MS = 300    // 进场/离场时长
+const BOOK_OPEN_TICK = 30   // 挂载 → 位移到位之间的间隔，保证进场过渡可见
+const BOOK_DRAG_CLOSE = 90  // 下拉超过该距离(px)松手即关闭
+const BOOK_DRAG_MAX = 280   // 最大跟手位移，避免拖出屏幕太远
+const BOOK_OFFSCREEN_GAP = 80 // 关闭态额外下移量，确保完全移出屏幕
+
+/** 可用窗口高度（px）；取不到时按常见机型兜底 */
+function screenHeight() {
+  try {
+    const win = (typeof wx.getWindowInfo === 'function' && wx.getWindowInfo()) || wx.getSystemInfoSync()
+    return win.windowHeight || 667
+  } catch (e) {
+    return 667
   }
 }
 
@@ -40,6 +72,11 @@ Page({
       salesCount: 0
     },
     showBooking: false,
+    // —— 预约弹层动画状态 ——
+    bookingMounted: false,   // 面板是否挂载（进场/离场动画期间仍为 true）
+    bookingShow: false,      // 已滑入到位（遮罩淡入、面板停在 offset=0）
+    bookingDragging: false,  // 手指拖动中（关过渡，位移跟手）
+    bookingOffset: 9999,     // 行内 translateY(offset px)
     bookingForm: {
       appointmentDate: '',
       appointmentTime: '',
@@ -61,14 +98,16 @@ Page({
     const { id, elderlyUserId } = options
     this.serviceId = id || ''
     this.elderlyUserId = elderlyUserId || ''
-    const now = new Date()
-    const today = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0')
-    this.setData({ today })
+    this.setData({ today: formatNow().date })
     this.loadServiceDetail(id)
   },
 
   onReady() {
     this.calcBodyHeight()
+  },
+
+  onUnload() {
+    this._clearBookingTimer()
   },
 
   /* 计算详情滚动区可用高度：视口高度 - 滚动区顶部偏移 - 底部预约栏 */
@@ -177,20 +216,93 @@ Page({
     wx.navigateBack()
   },
 
-  /* 打开预约表单 */
+  /* 打开预约表单：从底部上滑弹出 */
   openBooking() {
     const userInfo = wx.getStorageSync('userInfo') || {}
     const community = userInfo.communityName || ''
     const address = community ? (community + ' ') : ''
+    // 预约日期/时间默认取"打开弹窗这一刻"的真实日期与时间（防止页面久置跨天后仍是旧值）
+    const { date, time } = formatNow()
+    this._clearBookingTimer()
+    this._bookingTouch = null
+    // 先挂在屏幕外，下一拍再位移到 0：进场才是「从下往上滑出」而不是瞬现
     this.setData({
       showBooking: true,
+      bookingMounted: true,
+      bookingShow: false,
+      bookingDragging: false,
+      bookingOffset: screenHeight() + BOOK_OFFSCREEN_GAP,
+      today: date,
+      'bookingForm.appointmentDate': date,
+      'bookingForm.appointmentTime': time,
       'bookingForm.address': address
     })
+    this._bookingTimer = setTimeout(() => {
+      this._bookingTimer = null
+      this.setData({ bookingShow: true, bookingOffset: 0 })
+    }, BOOK_OPEN_TICK)
   },
 
-  /* 关闭预约表单 */
+  /* 关闭预约表单：先滑出屏幕，动画结束再卸载 */
   closeBooking() {
-    this.setData({ showBooking: false })
+    if (!this.data.bookingMounted) return
+    this._clearBookingTimer()
+    this._bookingTouch = null
+    this.setData({
+      showBooking: false,
+      bookingShow: false,
+      bookingDragging: false,
+      bookingOffset: screenHeight() + BOOK_OFFSCREEN_GAP
+    })
+    this._bookingTimer = setTimeout(() => {
+      this._bookingTimer = null
+      this.setData({ bookingMounted: false })
+    }, BOOK_ANIM_MS)
+  },
+
+  _clearBookingTimer() {
+    if (this._bookingTimer) {
+      clearTimeout(this._bookingTimer)
+      this._bookingTimer = null
+    }
+  },
+
+  /* ---------- 下拉关闭手势（顶部短横线 / 头部区域） ---------- */
+  onBookingTouchStart(e) {
+    const t = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0])
+    if (!t) return
+    this._clearBookingTimer()   // 拖动接管，取消未完成的进场/离场定时
+    this._bookingTouch = { y: t.clientY, active: false }
+  },
+
+  onBookingTouchMove(e) {
+    const s = this._bookingTouch
+    if (!s) return
+    const t = e.touches && e.touches[0]
+    if (!t) return
+    const dy = t.clientY - s.y
+    if (dy <= 0) {
+      // 往回推：复位，交还给过渡动画
+      if (s.active) {
+        s.active = false
+        this.setData({ bookingDragging: false, bookingOffset: 0 })
+      }
+      return
+    }
+    s.active = true
+    this.setData({ bookingDragging: true, bookingOffset: Math.min(dy, BOOK_DRAG_MAX) })
+  },
+
+  onBookingTouchEnd() {
+    const s = this._bookingTouch
+    this._bookingTouch = null
+    if (!s || !s.active) {
+      if (this.data.bookingDragging) this.setData({ bookingDragging: false, bookingOffset: 0 })
+      return
+    }
+    // 松手：超过阈值关闭，否则弹回原位
+    if (this.data.bookingOffset > BOOK_DRAG_CLOSE) this.closeBooking()
+    else this.setData({ bookingDragging: false, bookingOffset: 0 })
   },
 
   /* 预约日期 */
@@ -246,10 +358,10 @@ Page({
       api.createOrder(orderData).then(res => {
         wx.hideLoading()
         if (res.code === 200 || res.code === 0 || res.success) {
-          this.setData({ showBooking: false })
+          this.closeBooking()
           wx.showToast({ title: '预约成功', icon: 'success' })
           setTimeout(() => {
-            wx.redirectTo({ url: '/pages/orders/index' })
+            tabs.go('orders')
           }, 1200)
         } else {
           wx.showToast({ title: res.message || '预约失败', icon: 'none' })

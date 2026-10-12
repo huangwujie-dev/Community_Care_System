@@ -1,0 +1,60 @@
+<!-- ⚠️ 由 scripts/gen-tab-panes.cjs 从 pages/orders/index.wxml 自动生成，请勿直接修改 -->
+<view
+  class="page"
+>
+  <!-- 自定义导航栏 -->
+  <navigation-bar title="我的订单" background="#ffffff" color="#1c1917" back="{{false}}" />
+
+  <!-- 订单状态 tab：6 个等分占满页宽（flex:1），一行放得下无需横向滚动 -->
+  <view class="tabs">
+    <view class="tab-item {{activeTab === item.value ? 'tab-item--active' : ''}}"
+          wx:for="{{tabs}}"
+          wx:key="value"
+          data-value="{{item.value}}"
+          bindtap="switchTab">
+      {{item.label}}
+    </view>
+  </view>
+
+  <!-- 订单列表：下拉刷新。空列表时同样保留 scroll-view，否则无手势可下拉 -->
+  <scroll-view class="order-list" scroll-y show-scrollbar="{{false}}"
+               style="{{listHeight ? 'height:' + listHeight + 'px' : ''}}"
+               refresher-enabled="{{true}}"
+               refresher-triggered="{{refreshing}}"
+               bindrefresherrefresh="onRefresh">
+    <view class="order-card"
+          wx:for="{{filteredOrders}}"
+          wx:key="id"
+          data-id="{{item.id}}"
+          bindtap="goDetail">
+      <view class="order-card__header">
+        <text class="order-card__service">{{item.serviceName}}</text>
+        <text class="order-card__status status-{{item.status}}">{{item.statusLabel}}</text>
+      </view>
+      <view class="order-card__body">
+        <view class="order-card__info">
+          <text class="order-card__label">预约时间</text>
+          <text class="order-card__value">{{item.appointmentTime}}</text>
+        </view>
+        <view class="order-card__info">
+          <text class="order-card__label">服务地址</text>
+          <text class="order-card__value">{{item.address}}</text>
+        </view>
+      </view>
+      <view class="order-card__footer">
+        <text class="order-card__amount">¥{{item.amount}}</text>
+        <view class="order-card__review"
+              wx:if="{{item.status === 'rating'}}"
+              data-id="{{item.id}}"
+              catchtap="goReview">去评价</view>
+      </view>
+    </view>
+    <!-- 空状态（放在 scroll-view 内，保证空列表也能下拉刷新） -->
+    <view class="empty" wx:if="{{filteredOrders.length === 0}}">
+      <text class="empty__text">暂无订单</text>
+    </view>
+  </scroll-view>
+
+  <!-- 底部自定义 tabBar -->
+  <tab-bar current="orders" wx:if="{{!embedded}}" />
+</view>

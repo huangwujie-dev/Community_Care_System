@@ -1,0 +1,381 @@
+/* ⚠️ 由 scripts/gen-tab-panes.cjs 从 pages/index/index.wxss 自动生成，请勿直接修改 */
+/* 页面背景 */
+/* 滚动容器 */
+.page-scroll {
+  height: 100vh;
+  background: #ffffff;
+}
+
+/* 隐藏滚动条 */
+.page-scroll ::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* 顶部导航栏左侧：我的地址小区（点击切换，无背景） */
+.navbar-community {
+  display: flex;
+  align-items: center;
+  padding: 8rpx 20rpx 8rpx 16rpx;
+  margin-left: 8rpx;
+  background: transparent;
+  max-width: 340rpx;
+}
+
+.navbar-community-name {
+  font-size: 24rpx;
+  color: #0f766e;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin: 0 4rpx;
+}
+
+.navbar-community-arrow {
+  font-size: 26rpx;
+  color: #0d9488;
+  flex-shrink: 0;
+}
+
+/* 问候卡片 */
+.greeting-card {
+  background: #ffffff;
+  margin: 32rpx 32rpx;
+  border-radius: 16rpx;
+  padding: 32rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 2rpx 16rpx rgba(0, 0, 0, 0.06);
+}
+
+.greeting-left {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
+/* 问候卡片左侧头像（点击进入我的页可更换） */
+.greeting-avatar {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-right: 20rpx;
+  background: #f5f5f4;
+}
+
+.greeting-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.greeting-text {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #1c1917;
+}
+
+.greeting-date {
+  font-size: 26rpx;
+  color: #78716c;
+  margin-top: 8rpx;
+}
+
+.greeting-community {
+  font-size: 26rpx;
+  color: #0d9488;
+  margin-top: 8rpx;
+  font-weight: 500;
+}
+
+.greeting-right {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+/* 定位城市名（实时天气） */
+.weather-city {
+  font-size: 24rpx;
+  color: #78716c;
+  margin-bottom: 4rpx;
+  max-width: 180rpx;
+  white-space: nowrap;  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.weather-icon {
+  font-size: 48rpx;
+}
+
+.weather-temp {
+  font-size: 28rpx;
+  color: #0d9488;
+  font-weight: 600;
+  margin-top: 4rpx;
+}
+
+/* SOS 按钮 */
+.sos-btn {
+  background: #dc2626;
+  margin: 0 32rpx 24rpx;
+  border-radius: 16rpx;
+  padding: 28rpx;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-shadow: 0 4rpx 20rpx rgba(220, 38, 38, 0.3);
+}
+
+.sos-btn:active {
+  opacity: 0.85;
+}
+
+.sos-text {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 4rpx;
+}
+
+/* 家属视角：查看对象横幅 */
+.family-banner {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin: 0 32rpx 24rpx;
+  background: #f0fdfa;
+  border: 1rpx solid #99f6e4;
+  border-radius: 16rpx;
+  padding: 24rpx;
+}
+
+.family-banner__icon {
+  font-size: 32rpx;
+  flex-shrink: 0;
+}
+
+.family-banner__text {
+  font-size: 24rpx;
+  color: #0f766e;
+  line-height: 36rpx;
+}
+
+/* 快捷服务 */
+/* 快捷服务：单行 6 个，紧凑排布 */
+.quick-services {
+  display: flex;
+  margin: 0 32rpx 24rpx;
+  background: #ffffff;
+  border-radius: 16rpx;
+  padding: 24rpx 8rpx;
+  box-shadow: 0 2rpx 16rpx rgba(0, 0, 0, 0.06);
+}
+
+.quick-item {
+  width: 16.66%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.quick-icon-box {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 50%;
+  background: #f0fdfa;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 8rpx;
+}
+
+.quick-icon {
+  font-size: 28rpx;
+}
+
+.quick-label {
+  font-size: 20rpx;
+  color: #44403c;
+  white-space: nowrap;
+}
+
+/* 放大规格（老人/家属同款）：老人 4 项、家属 5 项，各自一行铺满 */
+.quick--large.cols-4 .quick-item {
+  width: 25%;
+}
+
+.quick--large.cols-5 .quick-item {
+  width: 20%;
+}
+
+.quick--large .quick-icon-box {
+  width: 84rpx;
+  height: 84rpx;
+  margin-bottom: 12rpx;
+}
+
+.quick--large .quick-icon {
+  font-size: 40rpx;
+}
+
+.quick--large .quick-label {
+  font-size: 24rpx;
+}
+
+/* 区域标题 */
+.section {
+  margin: 0 32rpx 24rpx;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #1c1917;
+  margin-bottom: 20rpx;
+}
+
+/* 服务分类网格 */
+.service-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+
+.service-card {
+  width: calc(50% - 8rpx);
+  background: #ffffff;
+  border-radius: 16rpx;
+  padding: 32rpx 24rpx;
+  box-sizing: border-box;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+}
+
+.service-icon {
+  font-size: 48rpx;
+  display: block;
+  margin-bottom: 12rpx;
+}
+
+.service-name {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #1c1917;
+  display: block;
+}
+
+.service-desc {
+  font-size: 24rpx;
+  color: #a8a29e;
+  margin-top: 6rpx;
+  display: block;
+}
+
+/* 社区公告 */
+/* 公告列表：Skyline 铁律，竖向 scroll-view 必须有明确高度，多条时可上下滑动 */
+/* 可视区高度 = 单条 .announcement-item 128rpx x 2 条 + 容器上下内边距 8rpx x 2 = 272rpx，正好展示 2 条 */
+.announcement-list {
+  background: #ffffff;
+  border-radius: 16rpx;
+  padding: 8rpx 24rpx;
+  box-shadow: 0 2rpx 16rpx rgba(0, 0, 0, 0.06);
+  height: 272rpx;
+  box-sizing: border-box;
+}
+
+.announcement-arrow {
+  font-size: 32rpx;
+  color: #d6d3d1;
+  margin-left: 12rpx;
+  flex-shrink: 0;
+}
+
+/* 公告数为 0 时的空态容器（非 scroll-view） */
+.section .announcement-empty {
+  background: #ffffff;
+  border-radius: 16rpx;
+  box-shadow: 0 2rpx 16rpx rgba(0, 0, 0, 0.06);
+}
+
+.announcement-item {
+  display: flex;
+  align-items: center;
+  height: 128rpx;
+  box-sizing: border-box;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #f5f5f4;
+}
+
+.announcement-item:last-child {
+  border-bottom: none;
+}
+
+.announcement-tag {
+  font-size: 22rpx;
+  color: #ffffff;
+  background: #0d9488;
+  border-radius: 8rpx;
+  padding: 4rpx 12rpx;
+  margin-right: 20rpx;
+  flex-shrink: 0;
+}
+
+/* 按公告类型配色：通知-红 活动-绿 提醒-蓝 */
+.announcement-tag.tag--notice {
+  background: #ef4444;
+}
+
+.announcement-tag.tag--activity {
+  background: #22c55e;
+}
+
+.announcement-tag.tag--remind {
+  background: #3b82f6;
+}
+
+.announcement-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.announcement-title {
+  font-size: 28rpx;
+  line-height: 40rpx;
+  color: #1c1917;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.announcement-time {
+  font-size: 22rpx;
+  line-height: 32rpx;
+  color: #a8a29e;
+  margin-top: 6rpx;
+}
+
+.announcement-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40rpx 0;
+  font-size: 26rpx;
+  color: #a8a29e;
+}
+
+/* 底部留白（避开固定 tab-bar） */
+.bottom-placeholder {
+  height: 160rpx;
+}
+/* 定位失败时的引导样式（可点击重试） */
+.weather-city--fail {
+  color: #4A90D9;
+}

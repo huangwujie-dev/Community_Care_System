@@ -1,10 +1,15 @@
 const api = require('../../utils/api.js')
 const { resolveTargetElderly } = require('../../utils/family.js')
 const nav = require('../../utils/nav.js')
-const { loadWeather, locationDenied } = require('../../utils/weather.js')
+const { loadWeather } = require('../../utils/weather.js')
+
+// 真机排查开关：定位失败时在弹窗中附带原始错误码（正式上线前可置 false，避免老人看到技术信息）
+const WEATHER_DEBUG = true
 
 // 公告类型 → 标签配色类名（通知-红 活动-绿 提醒-蓝）
 const TAG_CLASS = { '通知': 'tag--notice', '活动': 'tag--activity', '提醒': 'tag--remind' }
+
+const tabs = require('../../utils/tabs.js')
 
 Page({
   data: {
@@ -78,6 +83,12 @@ Page({
     ]
   },
 
+  /* 左右滑动切换底部 tab（左滑下一页 / 右滑上一页；竖向滚动不受影响） */
+  onTabTouchStart: tabs.onTabTouchStart,
+  onTabTouchMove: tabs.onTabTouchMove,
+  onTabTouchEnd: tabs.onTabTouchEnd,
+  onTabTouchCancel: tabs.onTabTouchCancel,
+
   onLoad() {
     // 更新问候语和日期
     this.updateGreetingAndDate()
@@ -138,7 +149,8 @@ Page({
    * 点击问候卡片头像：进入我的页（可拍照/相册更换头像，换完回来 onShow 自动刷新）
    */
   onTapAvatar() {
-    wx.reLaunch({ url: '/pages/profile/index' })
+    // 走 tab 语义：容器内原地切换，独立页则回到容器
+    tabs.go('profile')
   },
 
   /**
@@ -239,31 +251,61 @@ Page({
     })
   },
 
-  /* 加载定位城市实时天气（Open-Meteo + BigDataCloud 逆地理，失败标记可重试） */
+  /* 加载定位城市实时天气（GPS → 失败自动降级网络定位；失败标记可重试） */
   loadWeather() {
     return loadWeather().then(w => {
-      if (w) this.setData({ weather: w, weatherFail: false })
-      else this.setData({ weatherFail: true })
+      if (w && w.ok !== false && (w.temp || w.city)) {
+        this._lastWeatherError = null
+        this.setData({ weather: { city: w.city, icon: w.icon, temp: w.temp }, weatherFail: false })
+        return true
+      }
+      // 失败：记录结构化原因，供点击时展示（字段见 utils/weather.js）
+      this._lastWeatherError = (w && w.ok === false)
+        ? w
+        : { reason: 'UNKNOWN', tip: '定位失败，请稍后重试。', errMsg: '' }
+      this.setData({ weatherFail: true })
+      return false
+    }).catch(() => {
+      this._lastWeatherError = { reason: 'UNKNOWN', tip: '定位失败，请稍后重试。', errMsg: '' }
+      this.setData({ weatherFail: true })
+      return false
     })
   },
 
-  /* 点击天气区：定位失败时重试；授权被拒时引导去设置页打开 */
+  /* 点击天气区：定位失败时可重试；按真实失败原因给出可操作指引（便于真机排查） */
   async onTapWeather() {
     if (!this.data.weatherFail) return
-    const denied = await locationDenied()
-    if (denied) {
-      wx.showModal({
-        title: '开启定位',
-        content: '需要定位权限才能显示当地天气，请在设置中开启「位置信息」',
-        confirmText: '去设置',
-        success(res) {
-          if (res.confirm) wx.openSetting({})
-        }
-      })
-      return
+    const err = this._lastWeatherError || {}
+    // 权限被拒：直接引导去「设置」打开位置信息
+    if (err.reason === 'AUTH_DENIED') return this.showWeatherModal(err, true)
+    // 平台侧问题（隐私指引/接口权限/系统定位）：给指引，无法靠重试解决
+    if (err.reason === 'SYSTEM_DENIED' || err.reason === 'PRIVACY' || err.reason === 'DECLARE') {
+      return this.showWeatherModal(err, false)
     }
+    // 超时/网络/域名等：先重试一次，仍失败再展示原因
     wx.showToast({ title: '定位中...', icon: 'none', duration: 800 })
-    this.loadWeather()
+    const ok = await this.loadWeather()
+    if (!ok) {
+      const last = this._lastWeatherError || {}
+      this.showWeatherModal(last, last.reason === 'AUTH_DENIED')
+    }
+  },
+
+  /* 天气问题弹窗：中文指引 +（调试期）原始错误码，便于真机截图定位平台配置问题 */
+  showWeatherModal(err, needSetting) {
+    const tip = (err && err.tip) || '定位失败，请稍后重试。'
+    const raw = (WEATHER_DEBUG && err && err.errMsg)
+      ? ('\n\n[' + (err.reason || 'UNKNOWN') + '] ' + err.errMsg)
+      : ''
+    wx.showModal({
+      title: '无法获取天气',
+      content: tip + raw,
+      confirmText: needSetting ? '去设置' : '知道了',
+      showCancel: !!needSetting,
+      success(res) {
+        if (needSetting && res.confirm) wx.openSetting({})
+      }
+    })
   },
 
   /* 点击导航栏小区：去「我的地址」选择小区（平台维护的支持服务的小区） */
@@ -279,10 +321,12 @@ Page({
   // 快捷服务点击
   onQuickService(e) {
     const id = e.currentTarget.dataset.id
+    // 底部 tab（服务/订单/健康）走 tab 语义：容器内原地跟手切换，独立页则回到容器
+    if (id === 'services' || id === 'orders' || id === 'health') {
+      tabs.go(id)
+      return
+    }
     const routes = {
-      services: '/pages/services/index',
-      orders: '/pages/orders/index',
-      health: '/pages/health/index',
       family: '/pages/family-bind/index',
       demand: '/pages/service-demand/index',
       announcements: '/pages/announcements/index'
@@ -296,6 +340,6 @@ Page({
   // 服务分类详情：带上分类ID，进入服务预约页后自动筛出该分类下已上架的服务
   onServiceDetail(e) {
     const id = e.currentTarget.dataset.id
-    nav.open('/pages/services/index' + (id ? '?categoryId=' + id : ''))
+    tabs.go('services', id ? { categoryId: id } : null)
   }
 })

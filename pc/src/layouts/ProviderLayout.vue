@@ -1,7 +1,8 @@
 <template>
   <div class="app-shell">
     <!-- 左侧导航栏 -->
-    <aside class="sidebar">
+    <div class="drawer-mask" :class="{ open: menuOpen }" @click="menuOpen = false"></div>
+    <aside class="sidebar" :class="{ open: menuOpen }">
       <div class="brand">
         <div class="brand-logo">
           <el-icon size="20"><FirstAidKit /></el-icon>
@@ -12,6 +13,7 @@
       <el-menu
         :default-active="activeRoute"
         router
+        @click="menuOpen = false"
         class="sidebar-menu"
         background-color="#ffffff"
         text-color="#57534e"
@@ -56,6 +58,7 @@
     <!-- 右侧内容区 -->
     <div class="main-area">
       <header class="top-header">
+        <el-button class="nav-toggle" :icon="Menu" text @click="menuOpen = true" aria-label="打开菜单" />
         <h1 class="page-title">{{ pageTitle }}</h1>
         <div class="header-actions">
           <!-- 当前登录用户：头像 + 机构名/角色 + 退出登录（消息图标左侧） -->
@@ -81,9 +84,10 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
+  Menu,
   FirstAidKit,
   Briefcase,
   Goods,
@@ -103,6 +107,10 @@ import { logout as logoutApi } from '../api'
 const route = useRoute()
 const router = useRouter()
 const auth = getAuth()
+
+const menuOpen = ref(false)
+// 手机端：切换页面后自动收起抽屉菜单
+watch(() => route.path, () => { menuOpen.value = false })
 
 const activeRoute = computed(() => route.path)
 const pageTitle = computed(() => route.meta?.title || '')
@@ -254,5 +262,99 @@ async function handleLogout() {
   flex: 1;
   padding: 24px;
   overflow: auto;
+}
+
+/* ===== 手机端（≤768px）：侧边栏收起为抽屉，顶栏只留必要元素 ===== */
+.nav-toggle {
+  display: none;
+}
+
+.drawer-mask {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .nav-toggle {
+    display: inline-flex;
+    margin-right: 4px;
+    flex-shrink: 0;
+  }
+
+  .sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    height: 100vh;
+    z-index: 1000;
+    transform: translateX(-105%);
+    transition: transform 0.25s ease;
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+    box-shadow: 0 0 24px rgba(0, 0, 0, 0.18);
+  }
+
+  .drawer-mask {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    z-index: 999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+
+  .drawer-mask.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .top-header {
+    height: 56px;
+    padding: 0 12px;
+    justify-content: flex-start;
+  }
+
+  .page-title {
+    font-size: 16px;
+    flex: 1;
+    min-width: 0;
+    margin-right: 8px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .header-actions {
+    margin-left: auto;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  /* 手机上隐藏消息/设置两个圆钮，只留用户与退出 */
+  .action-badge,
+  .header-actions > .el-button {
+    display: none;
+  }
+
+  .header-user {
+    padding-right: 8px;
+    border-right: none;
+    gap: 6px;
+  }
+
+  .user-role {
+    display: none;
+  }
+
+  .user-name {
+    font-size: 13px;
+    max-width: 96px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }
 </style>

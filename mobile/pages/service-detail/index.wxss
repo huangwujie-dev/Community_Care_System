@@ -299,7 +299,11 @@
   opacity: 0.85;
 }
 
-/* 预约弹层 */
+/* 预约弹层
+   位置动画全部由行内 transform: translateY(offset px) 驱动：
+     关闭态 offset 大于自身高度（整块停在屏幕外）→ 打开态 0 → 拖动中跟手 */
+
+/* 遮罩：随面板一起淡入淡出 */
 .booking-mask {
   position: fixed;
   top: 0;
@@ -307,7 +311,13 @@
   right: 0;
   bottom: 0;
   background: rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  transition: opacity 0.3s ease;
   z-index: 100;
+}
+
+.booking-mask--show {
+  opacity: 1;
 }
 
 .booking-panel {
@@ -317,11 +327,34 @@
   bottom: 0;
   background: #ffffff;
   border-radius: 24rpx 24rpx 0 0;
-  padding: 32rpx;
+  padding: 0 32rpx 32rpx;
   padding-bottom: calc(32rpx + env(safe-area-inset-bottom));
   z-index: 101;
   max-height: 80vh;
   overflow-y: auto;
+  box-shadow: 0 -8rpx 32rpx rgba(0, 0, 0, 0.08);
+  /* 缓出曲线：起步快、收尾慢，弹出不显生硬 */
+  transition: transform 0.3s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* 拖动中关掉过渡，位移完全跟手 */
+.booking-panel--dragging {
+  transition: none;
+}
+
+/* 顶部短横线（下拉关闭手柄） */
+.booking-grip {
+  height: 40rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.booking-grip-bar {
+  width: 72rpx;
+  height: 8rpx;
+  border-radius: 999rpx;
+  background: #d6d3d1;
 }
 
 .booking-header {

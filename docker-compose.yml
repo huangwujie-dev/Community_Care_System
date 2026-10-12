@@ -1,0 +1,220 @@
+# ============================================================
+#  社区智慧养老服务平台 —— Docker Compose 一键编排
+#
+#  环境名称：Graduation_Project
+#  （Docker Compose 要求项目名只能由小写字母/数字/下划线组成，
+#   故实际项目名为 graduation_project，与需求名称一致。）
+#
+#  常用命令（在本文件所在目录执行）：
+#     docker compose up -d --build     # 构建镜像并后台启动全部服务
+#     docker compose ps                # 查看容器状态
+#     docker compose logs -f gateway   # 实时查看网关日志
+#     docker compose logs -f user-service
+#     docker compose restart gateway   # 重启单个服务
+#     docker compose stop              # 停止（保留容器与数据）
+#     docker compose down              # 停止并删除容器（保留数据卷）
+#     docker compose down -v           # 连同数据卷一起删除（清空数据库！）
+#
+#  对外端口：
+#     8080  网关（唯一接口入口，小程序 / PC 都走它）
+#     5173  PC 管理后台（Nginx）
+#     8848  Nacos 控制台  http://localhost:8848/nacos
+#     3307  MySQL（宿主用 3307，容器内 3306，避免与本机 MySQL 冲突）
+#     6379  Redis
+#   微服务 9001~9007 仅在容器网络内部，不对外暴露（强制走网关）。
+# ============================================================
+name: graduation_project
+
+networks:
+  care-net:
+    driver: bridge
+
+volumes:
+  mysql-data:
+  redis-data:
+  nacos-data:
+
+# ---------- 后端 8 个服务共用的基础配置 ----------
+x-backend-common: &backend-common
+  image: care-community/server:1.0.0
+  restart: unless-stopped
+  networks: [care-net]
+  depends_on:
+    mysql:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+    nacos:
+      condition: service_started
+
+# ---------- 后端共用的环境变量（容器内用服务名互访）----------
+x-backend-env: &backend-env
+  TZ: Asia/Shanghai
+  # Nacos 服务发现
+  SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR: nacos:8848
+  # MySQL（容器内 mysql:3306）
+  SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/care_community?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false"
+  SPRING_DATASOURCE_USERNAME: root
+  SPRING_DATASOURCE_PASSWORD: "123456"
+  DB_PASSWORD: "123456"
+  # Redis（Spring Boot 3.x 的属性前缀是 spring.data.redis.*）
+  SPRING_DATA_REDIS_HOST: redis
+  SPRING_DATA_REDIS_PORT: "6379"
+  SPRING_DATA_REDIS_DATABASE: "0"
+
+services:
+
+  # ================= 基础设施 =================
+
+  # ---- MySQL 8.0 ----
+  mysql:
+    image: mysql:8.0
+    container_name: gp-mysql
+    restart: unless-stopped
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-time-zone=+08:00
+      # 控制内存占用（本机 Docker 总内存有限，需与 8 个 JVM 服务共存）
+      - --innodb-buffer-pool-size=128M
+      - --performance-schema=OFF
+      - --max-connections=100
+    environment:
+      MYSQL_ROOT_PASSWORD: "123456"
+      MYSQL_DATABASE: care_community
+      TZ: Asia/Shanghai
+    ports:
+      # 宿主端口可通过 .env 的 MYSQL_HOST_PORT 调整
+      # （本机如已装原生 MySQL 占用 3307，默认改用 13307 避免冲突）
+      - "${MYSQL_HOST_PORT:-13307}:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      # 首次启动（数据卷为空）时自动导入：建表 + 全部业务数据
+      - ./docker/mysql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 40s
+    networks: [care-net]
+
+  # ---- Redis 7 ----
+  redis:
+    image: redis:7-alpine
+    container_name: gp-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "${REDIS_HOST_PORT:-6379}:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    networks: [care-net]
+
+  # ---- Nacos 2.3.2（单机模式）----
+  nacos:
+    image: nacos/nacos-server:v2.3.2
+    container_name: gp-nacos
+    restart: unless-stopped
+    environment:
+      MODE: standalone
+      NACOS_AUTH_ENABLE: "false"
+      JVM_XMS: 256m
+      JVM_XMX: 512m
+      JVM_XMN: 128m
+      TZ: Asia/Shanghai
+    ports:
+      - "${NACOS_HOST_PORT:-8848}:8848"
+      - "9848:9848"
+    volumes:
+      - nacos-data:/home/nacos/data
+    networks: [care-net]
+
+  # ================= 后端：网关 + 7 个微服务 =================
+  # 8 个服务共用同一镜像 care-community/server:1.0.0，
+  # 构建只声明一次（放在 user-service 上），其余服务直接复用该镜像。
+
+  user-service:
+    <<: *backend-common
+    build:
+      context: .
+      dockerfile: docker/server.Dockerfile
+    container_name: gp-user-service
+    environment:
+      <<: *backend-env
+      SERVICE_JAR: care-user-service.jar
+    volumes:
+      # 头像 / 服务照片持久化到项目根目录 upload/
+      - ./upload:/app/upload
+
+  provider-service:
+    <<: *backend-common
+    container_name: gp-provider-service
+    environment:
+      <<: *backend-env
+      SERVICE_JAR: care-provider-service.jar
+
+  product-service:
+    <<: *backend-common
+    container_name: gp-product-service
+    environment:
+      <<: *backend-env
+      SERVICE_JAR: care-service-product-service.jar
+
+  order-service:
+    <<: *backend-common
+    container_name: gp-order-service
+    environment:
+      <<: *backend-env
+      SERVICE_JAR: care-order-service.jar
+
+  health-service:
+    <<: *backend-common
+    container_name: gp-health-service
+    environment:
+      <<: *backend-env
+      SERVICE_JAR: care-health-service.jar
+
+  evaluation-service:
+    <<: *backend-common
+    container_name: gp-evaluation-service
+    environment:
+      <<: *backend-env
+      SERVICE_JAR: care-evaluation-service.jar
+
+  notice-service:
+    <<: *backend-common
+    container_name: gp-notice-service
+    environment:
+      <<: *backend-env
+      SERVICE_JAR: care-notice-service.jar
+
+  # ---- 网关（对外唯一入口）----
+  gateway:
+    <<: *backend-common
+    container_name: gp-gateway
+    environment:
+      <<: *backend-env
+      SERVICE_JAR: care-gateway.jar
+    ports:
+      - "${GATEWAY_HOST_PORT:-8080}:8080"
+
+  # ================= PC 管理后台 =================
+  pc:
+    image: care-community/pc:1.0.0
+    container_name: gp-pc
+    restart: unless-stopped
+    build:
+      context: .
+      dockerfile: docker/pc.Dockerfile
+    ports:
+      - "${PC_HOST_PORT:-5173}:80"
+    depends_on:
+      gateway:
+        condition: service_started
+    networks: [care-net]

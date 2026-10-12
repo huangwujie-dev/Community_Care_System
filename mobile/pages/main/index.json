@@ -1,0 +1,11 @@
+{
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "tab-bar": "/components/tab-bar/tab-bar",
+    "tab-pane-home": "/components/tab-pages/home/index",
+    "tab-pane-services": "/components/tab-pages/services/index",
+    "tab-pane-orders": "/components/tab-pages/orders/index",
+    "tab-pane-health": "/components/tab-pages/health/index",
+    "tab-pane-profile": "/components/tab-pages/profile/index"
+  }
+}

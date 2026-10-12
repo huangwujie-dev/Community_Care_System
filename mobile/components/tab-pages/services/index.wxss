@@ -1,0 +1,309 @@
+/* ⚠️ 由 scripts/gen-tab-panes.cjs 从 pages/services/index.wxss 自动生成，请勿直接修改 */
+/* 服务预约页样式 */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  /* 必须是确定高度：Skyline 下 scroll-view 的高度由父级确定高度参与计算，
+     用 min-height 会导致下方 flex 横向撑开的 scroll-view 高度为 0，列表整块不渲染 */
+  height: 100vh;
+  background-color: #fafaf9;
+}
+
+/* 搜索框 */
+.search-bar {
+  display: flex;
+  align-items: center;
+  padding: 32rpx 24rpx 16rpx;
+  background-color: #ffffff;
+}
+
+.search-input {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  height: 72rpx;
+  padding: 0 24rpx;
+  background-color: #f5f5f4;
+  border-radius: 16rpx;
+}
+
+/* 发布需求按钮 */
+.demand-btn {
+  flex-shrink: 0;
+  margin-left: 16rpx;
+  padding: 0 24rpx;
+  height: 72rpx;
+  line-height: 72rpx;
+  background-color: #0d9488;
+  border-radius: 16rpx;
+  font-size: 26rpx;
+  color: #ffffff;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* 按压反馈：Skyline 不支持 :active，改用 hover-class */
+.demand-btn-hover {
+  opacity: 0.85;
+}
+
+.search-icon {
+  width: 32rpx;
+  height: 32rpx;
+  margin-right: 12rpx;
+  opacity: 0.4;
+}
+
+.search-input input {
+  flex: 1;
+  font-size: 28rpx;
+  color: #1c1917;
+  height: 100%;
+}
+
+.search-placeholder {
+  color: #78716c;
+  font-size: 28rpx;
+}
+
+/* 主体：左侧分类导航 + 右侧服务列表
+   高度 = 100vh - 搜索栏(120rpx) - 底部tabBar(140rpx) - 导航栏(44px) - 上下安全区
+   （原顶部横向分类 Tab 的 96rpx 已并入右侧列表高度） */
+.body {
+  display: flex;
+  flex-direction: row;
+  height: calc(100vh - 260rpx - 44px);
+  height: calc(100vh - 260rpx - 44px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  background-color: #fafaf9;
+  overflow: hidden;
+}
+
+/* 左侧分类导航（竖向滚动，Skyline 下必须有明确高度） */
+.category-sidebar {
+  flex-shrink: 0;
+  width: 180rpx;
+  height: 100%;
+  background-color: #f5f5f4;
+  border-right: 1rpx solid #efeeec;
+  box-sizing: border-box;
+}
+
+.category-list {
+  display: flex;
+  flex-direction: column;
+  padding: 12rpx 0 24rpx;
+}
+
+.category-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 96rpx;
+  padding: 22rpx 12rpx;
+  box-sizing: border-box;
+}
+
+/* 选中态左侧竖条：用真实节点而不是 ::before（Skyline 对伪元素支持不稳） */
+.category-item__bar {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  margin-top: -20rpx;
+  width: 8rpx;
+  height: 40rpx;
+  border-radius: 0 4rpx 4rpx 0;
+  background-color: transparent;
+}
+
+.category-item__text {
+  flex: 1;
+  font-size: 28rpx;
+  line-height: 36rpx;
+  color: #57534e;
+  text-align: center;
+  word-break: break-all;
+}
+
+.category-item--active {
+  background-color: #fafaf9;
+}
+
+.category-item--active .category-item__bar {
+  background-color: #0d9488;
+}
+
+.category-item--active .category-item__text {
+  color: #0d9488;
+  font-weight: 600;
+}
+
+/* 右侧服务列表
+   竖向滚动的 scroll-view 必须有明确高度（Skyline 按需渲染，高度为 0 时内容不绘制）。
+   height:100% 依托 .body 的确定高度；onReady 实测值会以行内样式覆盖它 */
+.service-list {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 24rpx;
+  box-sizing: border-box;
+}
+
+/* 服务卡片（已去掉右侧「预约」按钮，整卡可点进详情） */
+.service-card {
+  display: flex;
+  align-items: center;
+  padding: 24rpx;
+  margin-bottom: 20rpx;
+  background-color: #ffffff;
+  border-radius: 16rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.06);
+  transition: box-shadow 0.2s;
+  box-sizing: border-box;
+}
+
+.service-card-hover {
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.1);
+}
+
+.service-card__left {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.service-card__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 88rpx;
+  height: 88rpx;
+  margin-right: 20rpx;
+  border-radius: 50%;
+  background-color: rgba(13, 148, 136, 0.1);
+  flex-shrink: 0;
+}
+
+.service-card__icon image {
+  width: 48rpx;
+  height: 48rpx;
+}
+
+/* 有服务照片时：首图作为封面（圆角方形，占卡片左侧视觉主体） */
+.service-card__photo {
+  width: 148rpx;
+  height: 148rpx;
+  margin-right: 20rpx;
+  border-radius: 16rpx;
+  flex-shrink: 0;
+  background-color: #f5f5f4;
+  display: block;
+}
+
+.service-card__emoji {
+  font-size: 40rpx;
+}
+
+.service-card__info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+}
+
+.service-card__name {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #1c1917;
+  margin-bottom: 8rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.service-card__desc {
+  font-size: 24rpx;
+  color: #78716c;
+  margin-bottom: 10rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 服务商机构名 */
+.service-card__provider {
+  align-self: flex-start;
+  padding: 2rpx 12rpx;
+  margin-bottom: 10rpx;
+  background-color: #f0fdfa;
+  border-radius: 6rpx;
+  font-size: 20rpx;
+  color: #0d9488;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+/* 价格 + 销量同一行 */
+.service-card__meta {
+  display: flex;
+  align-items: baseline;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.service-card__price {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #0d9488;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 真实销量：该服务的未取消工单数 */
+.service-card__sales {
+  flex-shrink: 0;
+  margin-left: 12rpx;
+  font-size: 22rpx;
+  color: #78716c;
+}
+
+/* 空状态 */
+.empty-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 120rpx 0;
+  font-size: 28rpx;
+  color: #78716c;
+  text-align: center;
+}
+
+/* 我的小区暂无服务商覆盖提示（列表顶部横幅） */
+.community-notice {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin: 0 0 8rpx;
+  padding: 20rpx 24rpx;
+  background: #fffbeb;
+  border: 2rpx solid #fde68a;
+  border-radius: 12rpx;
+}
+
+.community-notice__icon {
+  font-size: 26rpx;
+  flex-shrink: 0;
+}
+
+.community-notice__text {
+  flex: 1;
+  min-width: 0;
+  font-size: 24rpx;
+  line-height: 34rpx;
+  color: #b45309;
+}

@@ -42,7 +42,8 @@
   white-space: nowrap;
 }
 
-.demand-btn:active {
+/* 按压反馈：Skyline 不支持 :active，改用 hover-class */
+.demand-btn-hover {
   opacity: 0.85;
 }
 
@@ -65,69 +66,94 @@
   font-size: 28rpx;
 }
 
-/* 分类 Tab */
-.category-tabs {
+/* 主体：左侧分类导航 + 右侧服务列表
+   高度 = 100vh - 搜索栏(120rpx) - 底部tabBar(140rpx) - 导航栏(44px) - 上下安全区
+   （原顶部横向分类 Tab 的 96rpx 已并入右侧列表高度） */
+.body {
+  display: flex;
+  flex-direction: row;
+  height: calc(100vh - 260rpx - 44px);
+  height: calc(100vh - 260rpx - 44px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  background-color: #fafaf9;
+  overflow: hidden;
+}
+
+/* 左侧分类导航（竖向滚动，Skyline 下必须有明确高度） */
+.category-sidebar {
   flex-shrink: 0;
-  width: 100%;
-  height: 96rpx;
-  white-space: nowrap;
-  background-color: #ffffff;
-  border-bottom: 1rpx solid #f0f0f0;
+  width: 180rpx;
+  height: 100%;
+  background-color: #f5f5f4;
+  border-right: 1rpx solid #efeeec;
+  box-sizing: border-box;
 }
 
 .category-list {
   display: flex;
-  align-items: center;
-  height: 100%;
-  padding: 0 24rpx;
+  flex-direction: column;
+  padding: 12rpx 0 24rpx;
 }
 
 .category-item {
   position: relative;
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
-  padding: 24rpx 28rpx;
+  min-height: 96rpx;
+  padding: 22rpx 12rpx;
+  box-sizing: border-box;
+}
+
+/* 选中态左侧竖条：用真实节点而不是 ::before（Skyline 对伪元素支持不稳） */
+.category-item__bar {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  margin-top: -20rpx;
+  width: 8rpx;
+  height: 40rpx;
+  border-radius: 0 4rpx 4rpx 0;
+  background-color: transparent;
+}
+
+.category-item__text {
+  flex: 1;
   font-size: 28rpx;
-  color: #78716c;
-  transition: color 0.2s;
+  line-height: 36rpx;
+  color: #57534e;
+  text-align: center;
+  word-break: break-all;
 }
 
 .category-item--active {
+  background-color: #fafaf9;
+}
+
+.category-item--active .category-item__bar {
+  background-color: #0d9488;
+}
+
+.category-item--active .category-item__text {
   color: #0d9488;
   font-weight: 600;
 }
 
-.category-item--active::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 48rpx;
-  height: 4rpx;
-  background-color: #0d9488;
-  border-radius: 2rpx;
-}
-
-/* 服务列表
+/* 右侧服务列表
    竖向滚动的 scroll-view 必须有明确高度（Skyline 按需渲染，高度为 0 时内容不绘制）。
-   可用高度 = 100vh - 导航栏(44px+安全区) - 搜索栏(120rpx) - 分类Tab(96rpx) - 底部tabBar(140rpx+安全区) */
+   height:100% 依托 .body 的确定高度；onReady 实测值会以行内样式覆盖它 */
 .service-list {
-  flex-shrink: 0;
-  height: calc(100vh - 356rpx - 44px);
-  height: calc(100vh - 356rpx - 44px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  flex: 1;
+  min-width: 0;
+  height: 100%;
   padding: 24rpx;
   box-sizing: border-box;
 }
 
-/* 服务卡片 */
+/* 服务卡片（已去掉右侧「预约」按钮，整卡可点进详情） */
 .service-card {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 28rpx 24rpx;
+  padding: 24rpx;
   margin-bottom: 20rpx;
   background-color: #ffffff;
   border-radius: 16rpx;
@@ -136,7 +162,7 @@
   box-sizing: border-box;
 }
 
-.service-card:active {
+.service-card-hover {
   box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.1);
 }
 
@@ -165,12 +191,12 @@
   height: 48rpx;
 }
 
-/* 有服务照片时：首图作为大封面（圆角方形，占卡片左侧视觉主体） */
+/* 有服务照片时：首图作为封面（圆角方形，占卡片左侧视觉主体） */
 .service-card__photo {
-  width: 172rpx;
-  height: 172rpx;
+  width: 148rpx;
+  height: 148rpx;
   margin-right: 20rpx;
-  border-radius: 20rpx;
+  border-radius: 16rpx;
   flex-shrink: 0;
   background-color: #f5f5f4;
   display: block;
@@ -240,27 +266,9 @@
 /* 真实销量：该服务的未取消工单数 */
 .service-card__sales {
   flex-shrink: 0;
-  margin-left: 16rpx;
+  margin-left: 12rpx;
   font-size: 22rpx;
   color: #78716c;
-}
-
-.service-card__action {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 120rpx;
-  height: 56rpx;
-  margin-left: 20rpx;
-  background-color: #0d9488;
-  border-radius: 28rpx;
-  font-size: 26rpx;
-  color: #ffffff;
-  flex-shrink: 0;
-}
-
-.service-card__action:active {
-  opacity: 0.85;
 }
 
 /* 空状态 */
@@ -279,7 +287,7 @@
   display: flex;
   align-items: center;
   gap: 12rpx;
-  margin: 16rpx 24rpx 8rpx;
+  margin: 0 0 8rpx;
   padding: 20rpx 24rpx;
   background: #fffbeb;
   border: 2rpx solid #fde68a;

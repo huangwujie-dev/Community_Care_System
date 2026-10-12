@@ -111,6 +111,13 @@ public class WorkOrderService extends ServiceImpl<WorkOrderMapper, WorkOrder> {
 
     /**
      * 老人端创建工单
+     *
+     * 派单规则：
+     * - 小程序「预约已上架的服务」：下单时即确定服务商（providerId 非空），
+     *   不进入平台运营的待派单池，直接生成「待接单」(1) 工单并写入派单时间，
+     *   对应服务商在「我的工单」中立刻可见、可直接派给员工。
+     * - 「发布服务需求」：用户未指定服务商（providerId 为空），仍进入平台待分配池 (0)，
+     *   由平台运营分配服务商后服务商才可见。
      */
     public WorkOrder createOrder(WorkOrder record) {
         // 根据服务商+服务项查价格，自动算金额
@@ -125,15 +132,31 @@ public class WorkOrderService extends ServiceImpl<WorkOrderMapper, WorkOrder> {
             record.setCommunityId(this.baseMapper.getCommunityId(record.getElderlyUserId()));
         }
         record.setOrderNo("WO" + System.currentTimeMillis());
-        record.setStatus(0); // 待分配
+
+        // 预约的是具体服务商已上架的服务 → 直接派给该服务商（跳过平台待派单池）
+        boolean directAssign = record.getProviderId() != null;
+        if (directAssign) {
+            record.setStatus(1); // 待接单：服务商端立即可见
+            record.setAssignedAt(LocalDateTime.now());
+        } else {
+            record.setStatus(0); // 待分配：等平台运营派单
+        }
         this.save(record);
+
         // 记录日志
         WorkOrderLog log = new WorkOrderLog();
         log.setOrderId(record.getId());
-        log.setNewStatus(0);
-        log.setOperatorId(record.getElderlyUserId());
-        log.setOperatorType(3); // 老人/家属
-        log.setNote("老人发布服务需求");
+        log.setNewStatus(record.getStatus());
+        if (directAssign) {
+            log.setOperatorType(1); // 平台：按「预约已上架服务」规则自动派单
+            String providerName = this.baseMapper.getProviderName(record.getProviderId());
+            log.setNote("小程序预约服务，系统自动派单给服务商:"
+                    + (providerName != null ? providerName : record.getProviderId()));
+        } else {
+            log.setOperatorId(record.getElderlyUserId());
+            log.setOperatorType(3); // 老人/家属
+            log.setNote("老人发布服务需求");
+        }
         workOrderLogService.save(log);
         return record;
     }

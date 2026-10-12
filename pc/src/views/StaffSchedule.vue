@@ -134,4 +134,13 @@ onMounted(() => {
     grid-template-columns: repeat(3, 1fr);
   }
 }
+
+/* 手机端：周历 7 列放不下 → 改为固定列宽横向滑动 */
+@media (max-width: 768px) {
+  .schedule-calendar {
+    grid-template-columns: repeat(7, minmax(120px, 1fr));
+    overflow-x: auto;
+    padding-bottom: 8px;
+  }
+}
 </style>

@@ -6,33 +6,49 @@
 
 本项目是一个面向社区养老场景的综合性服务平台，旨在通过信息化手段提升社区养老服务的效率和质量。平台涵盖服务预约、工单全流程管理（平台派单）、健康档案、服务商管理、服务上下架与审核、服务照片展示、评价体系、亲属绑定、社区管理与服务覆盖、实时天气、社区公告、紧急联系人与 SOS 紧急求助等核心业务模块。
 
+## 最近更新（2026-10-10）
+
+### 整套环境 Docker 化
+
+- 新增 `docker-compose.yml`（环境名 **Graduation_Project**，Compose 项目名 `graduation_project`）+ `docker/` 构建文件，**一条命令**拉起 MySQL / Redis / Nacos / 网关 / 7 个微服务 / PC 管理后台
+- 后端 8 个服务**共用同一个镜像** `care-community/server:1.0.0`，由 `SERVICE_JAR` 环境变量决定各容器启动哪个 jar；微服务 9001~9007 仅在容器网络内，统一经网关 8080 访问
+- MySQL 容器首次启动自动导入 `docker/mysql/init/01-care_community.sql`（17 张表 + 全部业务数据）
+- `upload/` 以 volume 挂载进 user-service 容器，头像/服务照片持久化仍在项目根目录
+- 一键脚本：`docker-up.bat`（构建并启动）、`docker-down.bat`（停止）
+- 顺带修掉旧有的「直跑 java 注册到 VMware 虚拟网卡 IP 导致网关 503」问题——容器网络内以服务名互访，无此隐患
+
 ## 最近更新（2026-09-30）
 
 ### 社区体系与服务覆盖
+
 - **平台运营新增「社区管理」**：维护服务小区（增删改查，被用户引用的社区不可删除）；用户可在小程序自助添加缺失的小区（同名幂等返回已有社区）
 - **服务商工作台新增「可服务社区」**：勾选本机构可服务的小区（存 `care_provider.service_area`，逗号分隔），平台可代管
 - **服务预约按社区优先**：小程序选择所在小区后，覆盖该社区的服务商服务排在最前（仍展示其他服务）；无任何服务商覆盖时显示「你所在社区暂无服务内容，请等待后续扩张」
-- 小程序新增**「我的地址」**（老人端，选择/添加小区）；**家属端为「家人地址」**，管理绑定老人的所在社区
+- 小程序新&#x589E;**「我的地址」**（老人端，选择/添加小区）；**家属端为「家人地址」**，管理绑定老人的所在社区
 - 登录接口回带 `communityId/communityName`，重新登录不丢小区归属
 
 ### 首页实时天气与信息展示
+
 - 首页按定位显示**实时温度与城市名**（Open-Meteo 天气 + BigDataCloud 逆地理，免 API key）
 - 定位失败显示「点击定位」可重试，授权被拒引导去设置开启
 - 问候卡左侧显示用户头像；导航栏显示当前小区（点击切换）
 - 首页支持下拉刷新（公告 + 服务分类 + 天气一起刷新）
 
 ### 头像与服务照片
+
 - **头像上传**：我的页点击头像 → 拍照/相册上传（≤5MB，png/jpg/webp/gif），数据库存相对路径 `/upload/avatar/yyyy/MM/uuid.ext`，上线切云存储只需改 `FILE_BASE_URL`
 - **服务商上架服务支持多张照片**（≤6 张）：PC 服务管理多图上传（封面标记），小程序服务卡片显示封面大图、详情页顶部轮播；平台运营审核页可查看照片大图
 - 图片统一存项目根 `upload/` 目录按内容分目录；图片访问走 `/api/upload/**` 免 token 白名单
 
 ### 小程序真机适配
+
 - **动态服务器 IP**：小程序自动探测电脑 IP（当前 → 默认 → localhost），请求失败自动重探测重试；登录页底部与我的页均可手动修改服务器地址；换网络后运行 `node server/update-ip.cjs` 一键同步默认 IP
 - **修复所有页面被手机状态栏遮挡**：真机 Skyline 上 `env(safe-area-inset-*)` 不可靠、导航栏行内 `calc(var())` 可能整条解析失败 → 新增 `utils/safe-area.js` 统一 JS 取值注入纯像素行内样式，导航栏组件改纯像素写法，`app.json` 加 `viewportFit: cover`
 - 修复亲属端头像上传失败不重试（正则 `/request:fail/` → `/:fail/`）
 - 修复我的地址页空白（Skyline 竖向 scroll-view 显式高度）、首页天气不显示温度/城市等问题
 
 ### PC 端与其它
+
 - PC 两端布局的用户头像/姓名/退出登录从侧边栏移到**顶栏右上角**（消息图标左侧）
 - 老人端首页快捷导航精简为 4 项（健康档案/亲属绑定/发布需求/社区公告），大小与家属端一致；家属端为 5 项（含服务预约/订单查询）
 - 「我的紧急联系人」统一改名「紧急联系人」；我的页头像去掉相机角标、边框改白色
@@ -42,24 +58,26 @@
 ## 技术栈
 
 ### 后端
-| 技术 | 版本 | 说明 |
-|------|------|------|
-| Java | 17 | 开发语言 |
-| Spring Boot | 3.2.12 | 应用框架 |
-| Spring Cloud | 2023.0.3 | 微服务框架 |
-| Spring Cloud Alibaba | 2023.0.1.2 | 微服务组件 |
-| Nacos | 2.3.2 | 服务注册与发现 |
-| MyBatis-Plus | 3.5.7 | ORM 框架 |
-| MySQL | 8.0 | 关系型数据库（端口 **3307**） |
-| Redis | 3.2 | 缓存与 Token 存储 |
+
+| 技术                   | 版本         | 说明                  |
+| -------------------- | ---------- | ------------------- |
+| Java                 | 17         | 开发语言                |
+| Spring Boot          | 3.2.12     | 应用框架                |
+| Spring Cloud         | 2023.0.3   | 微服务框架               |
+| Spring Cloud Alibaba | 2023.0.1.2 | 微服务组件               |
+| Nacos                | 2.3.2      | 服务注册与发现             |
+| MyBatis-Plus         | 3.5.7      | ORM 框架              |
+| MySQL                | 8.0        | 关系型数据库（端口 **3307**） |
+| Redis                | 3.2        | 缓存与 Token 存储        |
 
 ### 前端
-| 技术 | 版本 | 说明 |
-|------|------|------|
-| Vue | 3.4 | PC 端框架 |
-| Vite | 5.0 | 构建工具 |
-| Element Plus | 2.5 | UI 组件库 |
-| 微信小程序（Skyline + glass-easel） | - | 移动端框架 |
+
+| 技术                           | 版本  | 说明     |
+| ---------------------------- | --- | ------ |
+| Vue                          | 3.4 | PC 端框架 |
+| Vite                         | 5.0 | 构建工具   |
+| Element Plus                 | 2.5 | UI 组件库 |
+| 微信小程序（Skyline + glass-easel） | -   | 移动端框架  |
 
 ## 项目结构
 
@@ -112,6 +130,7 @@
 ## 功能模块
 
 ### 微信小程序（老人 / 家属）
+
 - **登录与注册**：验证码登录 / 密码登录 / 注册，忘记密码凭短信验证码重置；老人为 role 1、家属为 role 2；登录页底部可手动修改服务器地址
 - **首页**：定位实时天气（温度 + 城市名，失败可点击重试）、问候语与日期、用户头像、当前小区（点击切换）、服务分类快捷入口、最近 2 条社区公告（上滑看更多）、下拉刷新；快捷导航老人端 4 项（健康档案/亲属绑定/发布需求/社区公告）、家属端 5 项（含服务预约/订单查询），老人端另含「一键 SOS」
 - **服务预约**：按分类浏览上架服务（卡片显示服务商、价格、真实销量与服务照片封面）；覆盖本小区的服务商排在最前，无覆盖时提示等待扩张 → 服务详情（照片轮播、简介、服务商信息、本服务项的评价列表与平均分）→ 选择日期时间下单
@@ -127,6 +146,7 @@
 - **我的**：头像上传（拍照/相册）、我的地址/家人地址、服务器地址设置；家属端自动隐藏 SOS 与紧急联系人入口，顶部显示「正在查看 XX 的档案与订单」横幅
 
 ### PC 平台运营端
+
 - **运营看板**：注册老人数、今日工单、待审核服务商、平均评分等真实数据；待办可点击跳转（待分配工单 / 待审核服务商 / 待上架服务 / 待审核公告 / 差评跟进）
 - **用户管理**：用户列表与角色、社区归属维护
 - **服务商审核**：入驻资质审核（通过 / 拒绝 / 要求补充材料）
@@ -138,6 +158,7 @@
 - 布局：用户头像/姓名/退出登录位于顶栏右上角（消息图标左侧）
 
 ### PC 服务商工作台
+
 - **工作台首页**：今日/明日任务、收入统计、待处理工单，可从详情直接跳转工单处理
 - **我的工单**：只显示平台**已派单**给本机构的工单；支持给工单指派服务人员（派单）与标记完成；列表含下单时间、派单时间
 - **服务管理**：维护本机构服务（新增/编辑/删除，支持上传多张服务照片并标记封面，≤6 张），新增或调价后自动进入平台待审核；已上架服务可**自主下架/重新上架**，待审核与审核拒绝的服务不可上架
@@ -149,7 +170,61 @@
 
 ## 快速开始
 
+### 方式 A：Docker 一键启动（推荐）
+
+> 环境名称 `graduation_project`。  
+> 前置：安装并启动 Docker Desktop。
+
+```bash
+# 1) 构建镜像并启动全部服务（首次约 3~5 分钟）
+docker compose up -d --build
+
+# 2) 查看容器状态（首次需等 1 分钟左右让各服务注册到 Nacos）
+docker compose ps
+
+# 3) 跟踪日志
+docker compose logs -f gateway
+docker compose logs -f user-service
+
+# 4) 停止 / 清理
+docker compose stop        # 停止容器（保留数据卷）
+docker compose down        # 删除容器（保留数据卷）
+docker compose down -v     # 连数据卷一起删除（会清空数据库！）
+```
+
+Windows 下也可直接双击根目录的 `docker-up.bat` / `docker-down.bat`。
+
+启动后的入口：
+
+| 入口         | 地址                            | 说明                               |
+| ---------- | ----------------------------- | -------------------------------- |
+| 网关（唯一接口入口） | <http://localhost:8080>       | 小程序 / PC 都请求它                    |
+| PC 管理后台    | <http://localhost:5173>       | Nginx 托管构建产物                     |
+| Nacos 控制台  | <http://localhost:8848/nacos> | 查看服务注册                           |
+| MySQL      | localhost:13307               | root / 123456（容器内是 `mysql:3306`） |
+| Redis      | localhost:6379                |                                  |
+
+编排要点：
+
+- 镜像构建在 `user-service` 上声明一次，其余 7 个后端服务复用同一镜像
+- `docker/server.Dockerfile` 直接打包 `server/*/target/*.jar`（快，需先本地 `mvn -DskipTests package`）
+- 想完全从源码构建（无需本地 jar，首次较慢）：`docker build -f docker/server-build.Dockerfile -t care-community/server:1.0.0 .`
+- 端口需要调整时改根目录 `.env`
+- **端口冲突**：本机若已装原生 MySQL 服务（占用 3307），`.env` 默认把容器 MySQL 映射到 **13307**；如已停掉原生服务（管理员 CMD 执行 `net stop MySQL8.0.4`）可改回 3307
+- 数据持久化：命名卷 `mysql-data` / `redis-data` / `nacos-data`，以及 bind 挂载的 `./upload`
+
+镜像与配置要点：
+
+- **后端运行镜像**基座为 `amazoncorretto:17-alpine`（OpenJDK 17）。如需更换，改 `docker/server.Dockerfile` 的 `FROM` 即可（若换成 `eclipse-temurin:17-jre-jammy` 这类 Debian 系基础镜像，可去掉其中 `apk add tzdata` 一行）
+- **前端镜像**两阶段构建：`node:20-alpine` 编译 Vue3 产物 → `nginx:1.27-alpine` 托管静态资源，并把 `/api` 反向代理到网关容器
+- **Redis 连接（重要）**：Spring Boot 3.x 的 Redis 属性前缀已改为 `spring.data.redis.*`，旧写法 `spring.redis.*` 不再生效。因此 compose 注入的是 `SPRING_DATA_REDIS_HOST=redis`；源码 `application.yml` 里那行 `spring.redis.host` 实际是被忽略的（本地运行恰好靠默认 `localhost` 兜底才没暴露问题）
+- Nacos 容器为单机模式（内嵌 Derby，无需额外数据库），仅承担服务发现
+- 首次执行会拉取基础镜像（mysql / redis / nacos / nginx / node 等，约 3GB）
+
+> 不想用 Docker？下面是**方式 B：本地原生启动**。
+
 ### 环境要求
+
 - JDK 17+
 - Maven 3.6+
 - MySQL 8.0（端口 3307）
@@ -175,11 +250,13 @@ mysql -u root -p < design-docs/database-schema.sql
 ```
 
 > 沿用旧库需补充的字段：
+>
 > ```sql
 > ALTER TABLE care_work_order ADD COLUMN assigned_at DATETIME NULL COMMENT '平台派单给服务商的时间' AFTER status;
 > UPDATE care_work_order SET assigned_at = updated_at WHERE status BETWEEN 1 AND 5 AND assigned_at IS NULL;
 > ALTER TABLE care_provider_service ADD COLUMN images VARCHAR(2000) NULL COMMENT '服务照片相对路径 JSON 数组';
 > ```
+>
 > `care_provider.service_area`（逗号分隔的社区名，可服务社区）与 `care_user.community_id`（用户所在社区）为既有字段。
 
 ### 3. 启动后端服务
@@ -190,6 +267,7 @@ mysql -u root -p < design-docs/database-schema.sql
 :: 双击运行，按依赖顺序拉起 Redis、Nacos、网关与全部微服务、PC 前端
 server\start-all.bat
 ```
+
 
 或手动启动（注意：必须显式指定 `--server.port`，防止环境变量劫持端口；user 服务需从项目根目录启动，否则 upload/ 落到模块目录）：
 
@@ -209,7 +287,7 @@ npm install
 npm run dev
 ```
 
-访问 http://localhost:5173
+访问 <http://localhost:5173>
 
 ### 5. 启动微信小程序
 
@@ -221,20 +299,22 @@ npm run dev
 
 ## 服务端口
 
-| 服务 | 端口 |
-|------|------|
-| care-gateway（唯一入口） | 8080 |
-| care-user-service | 9001 |
-| care-provider-service | 9002 |
-| care-service-product-service | 9003 |
-| care-order-service | 9004 |
-| care-health-service | 9005 |
-| care-evaluation-service | 9006 |
-| care-notice-service | 9007 |
-| Nacos | 8848 |
-| Redis | 6379 |
-| MySQL | 3307 |
-| PC 前端 dev server | 5173 |
+| 服务                           | 端口                                       |
+| ---------------------------- | ---------------------------------------- |
+| care-gateway（唯一入口）           | 8080                                     |
+| care-user-service            | 9001                                     |
+| care-provider-service        | 9002                                     |
+| care-service-product-service | 9003                                     |
+| care-order-service           | 9004                                     |
+| care-health-service          | 9005                                     |
+| care-evaluation-service      | 9006                                     |
+| care-notice-service          | 9007                                     |
+| Nacos                        | 8848                                     |
+| Redis                        | 6379                                     |
+| MySQL                        | 3307（Docker 映射到宿主机 13307）                |
+| PC 前端                        | 5173（本地为 Vite dev server；Docker 为 Nginx） |
+
+> Docker 环境下，9001~9007 的微服务端口**不对外暴露**，只存在于容器网络 `care-net` 中，外部一律通过网关 8080 访问，与生产部署一致。
 
 ## 网关路由与鉴权
 
@@ -248,10 +328,10 @@ npm run dev
 
 ### 工单状态与派单可见性
 
-| 表 / 字段 | 取值 |
-|------|------|
-| `care_work_order.status`（工单） | 0 待分配 / 1 待接单 / 2 已派单 / 3 服务中 / 4 待评价 / 5 已完成 / 6 已取消 |
-| `care_work_order.assigned_at`（平台派单时间） | `NULL` = 平台未派单（**服务商端不可见**）；非空 = 已派单时间 |
+| 表 / 字段                                | 取值                                                    |
+| ------------------------------------- | ----------------------------------------------------- |
+| `care_work_order.status`（工单）          | 0 待分配 / 1 待接单 / 2 已派单 / 3 服务中 / 4 待评价 / 5 已完成 / 6 已取消 |
+| `care_work_order.assigned_at`（平台派单时间） | `NULL` = 平台未派单（**服务商端不可见**）；非空 = 已派单时间                |
 
 - 服务商端「我的工单」仅返回 `assigned_at` 非空的工单；平台运营端看到全部工单
 - 平台分配/改派服务商时写入首次派单时间并把状态由 0 置为 1；状态 ≥ 2 或已取消的工单拒绝派单
@@ -259,12 +339,12 @@ npm run dev
 
 ### 服务上架与服务商资质
 
-| 表 / 字段 | 取值 |
-|------|------|
-| `care_provider_service.status`（服务上架） | 0 下架 / 1 上架 / 2 待审核 / 3 审核拒绝 |
-| `care_provider.status`（服务商资质） | 0 待审核 / 1 通过 / 2 拒绝 / 3 补充材料 |
-| `care_announcement.status`（公告） | 0 待审核 / 1 已发布 / 2 已拒绝 |
-| `care_provider.service_area`（可服务社区） | 逗号分隔的社区名，SQL 用 `FIND_IN_SET(社区名, service_area)` 判断覆盖 |
+| 表 / 字段                               | 取值                                                   |
+| ------------------------------------ | ---------------------------------------------------- |
+| `care_provider_service.status`（服务上架） | 0 下架 / 1 上架 / 2 待审核 / 3 审核拒绝                         |
+| `care_provider.status`（服务商资质）        | 0 待审核 / 1 通过 / 2 拒绝 / 3 补充材料                         |
+| `care_announcement.status`（公告）       | 0 待审核 / 1 已发布 / 2 已拒绝                                |
+| `care_provider.service_area`（可服务社区）  | 逗号分隔的社区名，SQL 用 `FIND_IN_SET(社区名, service_area)` 判断覆盖 |
 
 - 服务商新增服务或修改定价一律强制进入「待审核」(2)，由平台运营在「服务上架审核」通过后才对小程序用户可见
 - 自主上下架只能在 1 ⇄ 0 之间切换；状态为 2/3 的服务不能直接上架（分别提示"正在平台审核中"/"请修改后重新提交审核"）；重新上架前校验服务商资质必须为「已通过」
@@ -284,39 +364,39 @@ npm run dev
 
 所有 API 通过网关统一入口访问：`http://localhost:8080/api/`
 
-| 模块 | 路径前缀 | 说明 |
-|------|---------|------|
-| 用户 | `/api/user` | 登录（回带 communityId/Name）、注册、验证码、重置密码、亲属绑定、用户管理 |
-| 社区 | `/api/user/community` | `GET /list`、`POST /save`、`PUT /update`、`DELETE /delete/{id}`（role 9，被引用拒删）、`POST /userAdd`（用户自助添加，同名幂等）、`POST /updateCommunity`（更新用户所在社区） |
-| 服务商 | `/api/provider` | 入驻与审核、服务人员管理；`GET/PUT /serviceArea`（可服务社区读写）；`GET /communityContact?userId=` 取该用户所在社区的服务商联系电话（SOS「呼叫社区」用） |
-| 服务产品 | `/api/service` | 服务分类、服务项；`GET /providerService/list`（小程序可见的上架服务，含销量、照片、nearby）、`PUT /providerService/toggleStatus/{id}?status=0\|1`（自主上下架）、`PUT /providerService/audit/{id}`（平台审核） |
-| 订单 | `/api/order` | `POST /workOrder/createOrder` 下单、`GET /workOrder/list`（平台全部）、`GET /workOrder/listByProvider/{providerId}`（仅已派单）、`POST /workOrder/assignProvider/{orderId}`（平台派单）、`POST /workOrder/dispatch/{orderId}`（服务商指派服务人员）、`POST /workOrder/complete/{orderId}`、`POST /workOrder/cancel/{orderId}` |
-| 健康 | `/api/health` | 健康档案、紧急事件上报；`/emergencyContact/list`、`/save`、`/update`、`/delete` 紧急联系人 |
-| 评价 | `/api/evaluation` | `GET /listByOrder?orderId=`、`GET /listByProvider?providerId=[&itemId=]`（服务详情必须传 `itemId` 以只显示该服务项评价），联表返回评价人姓名与头像、服务商名、服务名 |
-| 通知 | `/api/notice` | 社区公告：`GET /announcement/listPublished`（小程序）、`GET /announcement/listMine`（服务商自己）、`POST /announcement/save`、`PUT /announcement/audit/{id}` |
-| 文件 | `/api/upload` | 头像与服务照片上传（见上「文件上传」）；`/api/upload/**` 图片直读免 token |
+| 模块   | 路径前缀                  | 说明                                                                                                                                                                                                                                                                                       |
+| ---- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 用户   | `/api/user`           | 登录（回带 communityId/Name）、注册、验证码、重置密码、亲属绑定、用户管理                                                                                                                                                                                                                                            |
+| 社区   | `/api/user/community` | `GET /list`、`POST /save`、`PUT /update`、`DELETE /delete/{id}`（role 9，被引用拒删）、`POST /userAdd`（用户自助添加，同名幂等）、`POST /updateCommunity`（更新用户所在社区）                                                                                                                                                |
+| 服务商  | `/api/provider`       | 入驻与审核、服务人员管理；`GET/PUT /serviceArea`（可服务社区读写）；`GET /communityContact?userId=` 取该用户所在社区的服务商联系电话（SOS「呼叫社区」用）                                                                                                                                                                                |
+| 服务产品 | `/api/service`        | 服务分类、服务项；`GET /providerService/list`（小程序可见的上架服务，含销量、照片、nearby）、`PUT /providerService/toggleStatus/{id}?status=0\|1`（自主上下架）、`PUT /providerService/audit/{id}`（平台审核）                                                                                                                       |
+| 订单   | `/api/order`          | `POST /workOrder/createOrder` 下单、`GET /workOrder/list`（平台全部）、`GET /workOrder/listByProvider/{providerId}`（仅已派单）、`POST /workOrder/assignProvider/{orderId}`（平台派单）、`POST /workOrder/dispatch/{orderId}`（服务商指派服务人员）、`POST /workOrder/complete/{orderId}`、`POST /workOrder/cancel/{orderId}` |
+| 健康   | `/api/health`         | 健康档案、紧急事件上报；`/emergencyContact/list`、`/save`、`/update`、`/delete` 紧急联系人                                                                                                                                                                                                                   |
+| 评价   | `/api/evaluation`     | `GET /listByOrder?orderId=`、`GET /listByProvider?providerId=[&itemId=]`（服务详情必须传 `itemId` 以只显示该服务项评价），联表返回评价人姓名与头像、服务商名、服务名                                                                                                                                                               |
+| 通知   | `/api/notice`         | 社区公告：`GET /announcement/listPublished`（小程序）、`GET /announcement/listMine`（服务商自己）、`POST /announcement/save`、`PUT /announcement/audit/{id}`                                                                                                                                                 |
+| 文件   | `/api/upload`         | 头像与服务照片上传（见上「文件上传」）；`/api/upload/**` 图片直读免 token                                                                                                                                                                                                                                         |
 
 ## 测试账号
 
-| 端 | 账号 | 密码 | 角色 |
-|------|------|------|------|
-| PC | admin | 123456 | 平台管理员（role 9） |
-| PC | provider | 123456 | 服务商管理员（role 3，providerId=1） |
-| 小程序 | 15766739862 | 123456 | 老人（王爷爷，role 1） |
-| 小程序 | 13680160450 | 123456 | 老人（李爷爷，role 1） |
-| 小程序 | 15766739632 | 123456 | 家属（role 2） |
+| 端   | 账号          | 密码     | 角色                          |
+| --- | ----------- | ------ | --------------------------- |
+| PC  | admin       | 123456 | 平台管理员（role 9）               |
+| PC  | provider    | 123456 | 服务商管理员（role 3，providerId=1） |
+| 小程序 | 15766739862 | 123456 | 老人（王爷爷，role 1）              |
+| 小程序 | 13680160450 | 123456 | 老人（李爷爷，role 1）              |
+| 小程序 | 15766739632 | 123456 | 家属（role 2）                  |
 
 开发环境验证码由 `/user/send-code` 直接返回。
 
 ## 角色说明
 
-| 角色 | role 值 | 说明 |
-|------|---------|------|
-| 老人用户 | 1 | 小程序端，完整功能（含 SOS、紧急联系人、我的地址） |
-| 家属用户 | 2 | 小程序端，查看绑定老人档案/订单、代约服务、家人地址，无 SOS |
-| 服务商管理员 | 3 | PC 服务商工作台 |
-| 服务人员 | 4 | 被派单执行服务 |
-| 平台管理员 | 9 | PC 平台运营端 |
+| 角色     | role 值 | 说明                               |
+| ------ | ------ | -------------------------------- |
+| 老人用户   | 1      | 小程序端，完整功能（含 SOS、紧急联系人、我的地址）      |
+| 家属用户   | 2      | 小程序端，查看绑定老人档案/订单、代约服务、家人地址，无 SOS |
+| 服务商管理员 | 3      | PC 服务商工作台                        |
+| 服务人员   | 4      | 被派单执行服务                          |
+| 平台管理员  | 9      | PC 平台运营端                         |
 
 ## 开发注意事项
 

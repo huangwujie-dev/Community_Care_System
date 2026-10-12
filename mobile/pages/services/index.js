@@ -17,6 +17,8 @@ function coverOf(imagesJson) {
   return ''
 }
 
+const tabs = require('../../utils/tabs.js')
+
 Page({
   data: {
     activeCategory: '',
@@ -35,6 +37,12 @@ Page({
     // 拿不到测量值时留空，由 wxss 的 calc 兜底
     listHeight: 0
   },
+
+  /* 左右滑动切换底部 tab（左滑下一页 / 右滑上一页；竖向滚动不受影响） */
+  onTabTouchStart: tabs.onTabTouchStart,
+  onTabTouchMove: tabs.onTabTouchMove,
+  onTabTouchEnd: tabs.onTabTouchEnd,
+  onTabTouchCancel: tabs.onTabTouchCancel,
 
   onLoad(options) {
     // 支持从首页分类入口带分类进入；支持家属代叫服务：携带 elderlyUserId 时记录下来用于下单
@@ -155,7 +163,10 @@ Page({
       const noCommunityService = !!this.myCommunityName && serviceList.length > 0 && !serviceList.some(it => it.nearby === 1)
       // 静默刷新且内容完全一致 → 不 setData。没有 setData 就没有节点重建，
       // 返回瞬间的点击不会被「消失的节点」吃掉
-      const signature = serviceList.map(it => it.id + ':' + it.price + ':' + it.salesCount).join('|')
+      // 签名纳入 noCommunityService：否则「换到无服务商的社区」时服务项本身没变，
+      // 会被静默刷新的「内容未变则跳过」挡掉，列表不会清空
+      const signature = serviceList.map(it => it.id + ':' + it.price + ':' + it.salesCount).join('|') +
+        '#' + (noCommunityService ? 1 : 0)
       if (silent && this._listSignature === signature) return
       this._listSignature = signature
       this.setData({ serviceList, noCommunityService, loading: false }, () => {
@@ -193,7 +204,15 @@ Page({
 
   /* 筛选服务（分类 + 关键词均为前端筛选） */
   filterServices() {
-    const { activeCategory, searchKeyword, serviceList, loading } = this.data
+    const { activeCategory, searchKeyword, serviceList, loading, noCommunityService } = this.data
+
+    // 我的小区没有任何服务商可服务 → 一条服务都不展示（避免用户点到无法履约的服务）。
+    // 顶部已有 community-notice 横幅说明原因，故不再重复出空态
+    if (noCommunityService) {
+      this.setData({ filteredServiceList: [], emptyText: '' })
+      return
+    }
+
     let list = serviceList
 
     if (activeCategory) {

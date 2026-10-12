@@ -1,0 +1,133 @@
+/* ============================================================
+ * glass.wxss — 毛玻璃（Glassmorphism）通用样式
+ * 社区智慧养老服务平台 · 微信小程序 · Skyline 渲染器
+ *
+ * 用法：在页面 wxss 顶部引入
+ *   @import "../../styles/glass.wxss";
+ *
+ * ⚠️ Skyline 对 backdrop-filter 的限制（违反则不生效，官方文档已声明）：
+ *   1) 只支持「单个」滤镜函数 → 只能写 blur()，不能写 blur() saturate() 这种叠加
+ *   2) 不支持 drop-shadow、不支持 url()
+ *   3) 与 opacity 同用会出问题 → 透明感一律用 rgba() 控制，不要用 opacity
+ *   4) box-shadow 不支持多层叠加 → 只写一层
+ *   5) background-clip 不支持 → 不能做「文字渐变」
+ *
+ * 设计原则：毛玻璃必须叠在「有内容」的背景上（渐变 / 光斑 / 图片）才看得见效果，
+ *          纯白底上模糊等于没模糊。
+ * ============================================================ */
+
+/* ---------- 1. 墙纸背景（毛玻璃的舞台） ---------- */
+/* 给页面根容器加这个类，玻璃卡片叠上去才有效果 */
+.wallpaper {
+  position: relative;
+  background: linear-gradient(160deg, #0f766e 0%, #0d9488 45%, #14b8a6 100%);
+}
+
+/* 可选装饰光斑：作为墙纸容器内的「第一个」子节点放进 WXML（别用 ::after，会盖住内容）*/
+.blob {
+  position: absolute;
+  border-radius: 50%;
+}
+.blob-light {
+  width: 420rpx;
+  height: 420rpx;
+  top: -120rpx;
+  right: -100rpx;
+  background: rgba(255, 255, 255, 0.22);
+}
+.blob-warm {
+  width: 480rpx;
+  height: 480rpx;
+  bottom: 60rpx;
+  left: -160rpx;
+  background: rgba(250, 199, 117, 0.18);
+}
+
+/* ---------- 2. 玻璃卡片（浅色 · 用于彩色/渐变背景上的白玻璃） ---------- */
+.glass {
+  background: rgba(255, 255, 255, 0.62);
+  backdrop-filter: blur(20px);
+  border: 2rpx solid rgba(255, 255, 255, 0.65);
+  border-radius: 24rpx;
+  box-shadow: 0 8rpx 32rpx rgba(15, 118, 110, 0.12);
+}
+
+/* 厚一点的玻璃：文字多、需更高对比度时用 */
+.glass-strong {
+  background: rgba(255, 255, 255, 0.78);
+}
+
+/* 薄一点的玻璃：不抢主体，做分组容器用 */
+.glass-soft {
+  background: rgba(255, 255, 255, 0.42);
+}
+
+/* ---------- 3. 深色玻璃（图片 / 深色背景上，配白字） ---------- */
+.glass-dark {
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(20px);
+  border: 2rpx solid rgba(255, 255, 255, 0.35);
+  border-radius: 24rpx;
+  box-shadow: 0 8rpx 32rpx rgba(4, 52, 44, 0.18);
+  color: #ffffff;
+}
+
+/* ---------- 4. 玻璃导航栏（顶部固定） ---------- */
+/* Skyline 的 position:fixed 只相对 viewport 定位；顶部高度建议由 JS 注入像素值 */
+.glass-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(20px);
+  border-bottom: 2rpx solid rgba(255, 255, 255, 0.5);
+}
+
+/* ---------- 5. 玻璃标签栏（底部固定） ---------- */
+.glass-tabbar {
+  position: fixed;
+  left: 24rpx;
+  right: 24rpx;
+  bottom: 24rpx;
+  z-index: 10;
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(20px);
+  border: 2rpx solid rgba(255, 255, 255, 0.6);
+  border-radius: 999rpx;
+  box-shadow: 0 8rpx 32rpx rgba(15, 118, 110, 0.16);
+}
+
+/* ---------- 6. 玻璃按钮 / 圆形图标按钮 ---------- */
+.glass-btn {
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(16px);
+  border: 2rpx solid rgba(255, 255, 255, 0.7);
+  border-radius: 999rpx;
+  color: #0f766e;
+}
+
+.glass-round {
+  width: 72rpx;
+  height: 72rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.62);
+  backdrop-filter: blur(16px);
+  border: 2rpx solid rgba(255, 255, 255, 0.7);
+  border-radius: 50%;
+}
+
+/* 按压反馈：Skyline 的 WXSS 不支持 :active（官方 skyline-cli wxss check 会判为不支持），
+   改用 WXML 的 hover-class 实现：
+     <view class="glass" hover-class="glass-hover">…</view>
+   按下时挂上 .glass-hover 即可 */
+.glass-hover {
+  transform: scale(0.98);
+}
+
+/* ---------- 7. 降级兜底 ---------- */
+/* 若某机型把 backdrop-filter 忽略了，上面的 rgba 底色仍能保证「半透明」观感，
+   页面不会因此错乱。若需更强兜底，可再叠一层极淡的白色描边（已包含在 border 中）。 */

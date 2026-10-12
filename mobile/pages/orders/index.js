@@ -13,6 +13,8 @@ const STATUS_MAP = {
   6: { group: 'cancelled', label: '已取消' }
 }
 
+const tabs = require('../../utils/tabs.js')
+
 Page({
   data: {
     activeTab: 'all',
@@ -31,6 +33,12 @@ Page({
     // 拿不到测量值时留空，由 wxss 的 calc 兜底
     listHeight: 0
   },
+
+  /* 左右滑动切换底部 tab（左滑下一页 / 右滑上一页；竖向滚动不受影响） */
+  onTabTouchStart: tabs.onTabTouchStart,
+  onTabTouchMove: tabs.onTabTouchMove,
+  onTabTouchEnd: tabs.onTabTouchEnd,
+  onTabTouchCancel: tabs.onTabTouchCancel,
 
   onLoad() {
     this.loadOrders()

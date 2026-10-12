@@ -103,7 +103,7 @@ function goLogin() {
 }
 
 .register-card {
-  width: 480px;
+  width: min(480px, calc(100vw - 32px));
   max-width: 100%;
 }
 

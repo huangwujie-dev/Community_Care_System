@@ -1,4 +1,11 @@
-<view class="page">
+<view
+  class="page"
+  bindtouchstart="onTabTouchStart"
+  bindtouchmove="onTabTouchMove"
+  bindtouchend="onTabTouchEnd"
+  bindtouchcancel="onTabTouchCancel"
+  data-tab="orders"
+>
   <!-- 自定义导航栏 -->
   <navigation-bar title="我的订单" background="#ffffff" color="#1c1917" back="{{false}}" />
 

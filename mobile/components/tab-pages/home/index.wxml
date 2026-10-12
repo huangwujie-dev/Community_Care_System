@@ -1,0 +1,100 @@
+<!-- ⚠️ 由 scripts/gen-tab-panes.cjs 从 pages/index/index.wxml 自动生成，请勿直接修改 -->
+<!-- 首页滚动容器（支持下滑刷新） -->
+<scroll-view
+  scroll-y
+  class="page-scroll"
+  show-scrollbar="{{false}}"
+  refresher-enabled
+  refresher-triggered="{{refreshing}}"
+  bindrefresherrefresh="onRefresh"
+>
+  <!-- 顶部导航栏：左侧显示「我的地址」小区，点击可切换（平台维护的支持服务的小区） -->
+  <navigation-bar title="首页" background="#ffffff" color="#1c1917" back="{{false}}">
+    <view slot="left" class="navbar-community" bindtap="onCommunityTap">
+      <text class="navbar-community-name">{{communityName || '选择小区'}}</text>
+      <text class="navbar-community-arrow">›</text>
+    </view>
+  </navigation-bar>
+
+  <!-- 问候卡片（左侧头像 + 问候信息） -->
+  <view class="greeting-card">
+    <view class="greeting-left">
+      <image class="greeting-avatar" src="{{avatarUrl}}" mode="aspectFill" bindtap="onTapAvatar" />
+      <view class="greeting-info">
+        <view class="greeting-text">{{greeting}}，{{userInfo.name}}</view>
+        <view class="greeting-community" wx:if="{{communityName}}">所在社区：{{communityName}}</view>
+        <view class="greeting-date">{{dateText}}</view>
+      </view>
+    </view>
+    <view class="greeting-right" bindtap="onTapWeather">
+      <text class="weather-city" wx:if="{{weather.city}}">{{weather.city}}</text>
+      <text class="weather-city weather-city--fail" wx:elif="{{weatherFail}}">点击定位</text>
+      <text class="weather-icon">{{weather.icon}}</text>
+      <text class="weather-temp">{{weather.temp || (weatherFail ? '--' : '…°C')}}</text>
+    </view>
+  </view>
+
+  <!-- 一键 SOS 紧急求助（仅老人账号显示，家属账号不提供 SOS） -->
+  <view class="sos-btn" wx:if="{{!isFamily}}" bindtap="onSOS">
+    <text class="sos-text">一键 SOS 紧急求助</text>
+  </view>
+
+  <!-- 家属视角：正在查看绑定的老人 -->
+  <view class="family-banner" wx:if="{{isFamily}}">
+    <text class="family-banner__icon">👨‍👩‍👧</text>
+    <text class="family-banner__text" wx:if="{{hasTarget}}">正在查看：{{targetName}}{{targetRelation && targetRelation !== '本人' ? '（' + targetRelation + '）' : ''}} 的健康档案与订单</text>
+    <text class="family-banner__text" wx:else>暂未绑定老人账号，请联系老人在「亲属绑定」中绑定您</text>
+  </view>
+
+  <!-- 快捷服务：两端同规格放大展示（老人 4 项 / 家属 5 项，均一行铺满） -->
+  <view class="quick-services quick--large {{isFamily ? 'cols-5' : 'cols-4'}}">
+    <view
+      class="quick-item"
+      wx:for="{{quickServices}}"
+      wx:key="id"
+      data-id="{{item.id}}"
+      bindtap="onQuickService"
+    >
+      <view class="quick-icon-box">
+        <text class="quick-icon">{{item.icon}}</text>
+      </view>
+      <text class="quick-label">{{item.name}}</text>
+    </view>
+  </view>
+
+  <!-- 社区公告：多条时上下滑动查看 -->
+  <view class="section">
+    <view class="section-title">社区公告</view>
+    <scroll-view class="announcement-list" scroll-y show-scrollbar="{{false}}" wx:if="{{announcements.length > 0}}">
+      <view class="announcement-item" wx:for="{{announcements}}" wx:key="id" bindtap="onAnnouncementTap" data-id="{{item.id}}">
+        <text class="announcement-tag {{item.tagClass}}">{{item.tag}}</text>
+        <view class="announcement-content">
+          <text class="announcement-title">{{item.title}}</text>
+          <text class="announcement-time">{{item.time}}</text>
+        </view>
+        <text class="announcement-arrow">›</text>
+      </view>
+    </scroll-view>
+    <view class="announcement-empty" wx:else>
+      <text>暂无公告</text>
+    </view>
+  </view>
+
+  <!-- 服务分类 -->
+  <view class="section">
+    <view class="section-title">服务分类</view>
+    <view class="service-grid">
+      <view class="service-card" wx:for="{{serviceList}}" wx:key="id" bindtap="onServiceDetail" data-id="{{item.id}}">
+        <text class="service-icon">{{item.icon}}</text>
+        <text class="service-name">{{item.name}}</text>
+        <text class="service-desc">{{item.desc}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部留白（避开固定 tab-bar） -->
+  <view class="bottom-placeholder"></view>
+</scroll-view>
+
+<!-- 底部自定义 tabBar -->
+<tab-bar current="home" wx:if="{{!embedded}}" />
