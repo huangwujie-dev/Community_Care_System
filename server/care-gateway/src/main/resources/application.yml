@@ -8,6 +8,7 @@ spring:
     nacos:
       discovery:
         server-addr: localhost:8848
+        ip: ${SPRING_CLOUD_NACOS_DISCOVERY_IP:127.0.0.1}
     gateway:
       # 全局跨域配置
       globalcors:

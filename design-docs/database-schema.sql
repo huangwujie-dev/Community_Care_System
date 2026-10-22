@@ -30,6 +30,7 @@ CREATE TABLE `care_user` (
   `real_name` VARCHAR(50) DEFAULT NULL COMMENT '真实姓名',
   `avatar` VARCHAR(500) DEFAULT NULL COMMENT '头像URL',
   `id_card` VARCHAR(18) DEFAULT NULL COMMENT '身份证号',
+  `gender` TINYINT DEFAULT 0 COMMENT '性别：0未填写 1男 2女',
   `role` TINYINT NOT NULL DEFAULT 1 COMMENT '角色：1老人 2家属 3服务商管理员 4服务人员 9平台管理员',
   `status` TINYINT NOT NULL DEFAULT 1 COMMENT '状态：0禁用 1正常 2待认证',
   `community_id` INT UNSIGNED DEFAULT NULL COMMENT '所属社区ID',
@@ -68,7 +69,6 @@ CREATE TABLE `care_provider` (
   `contact_phone` VARCHAR(20) DEFAULT NULL COMMENT '联系电话',
   `address` VARCHAR(255) DEFAULT NULL COMMENT '机构地址',
   `service_area` VARCHAR(255) DEFAULT NULL COMMENT '服务覆盖区域（社区名称，逗号分隔）',
-  `license_url` VARCHAR(500) DEFAULT NULL COMMENT '资质证照URL',
   `status` TINYINT NOT NULL DEFAULT 0 COMMENT '0待审核 1已通过 2已拒绝 3补充材料',
   `audit_remark` VARCHAR(500) DEFAULT NULL COMMENT '审核备注',
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -99,7 +99,6 @@ CREATE TABLE `care_service_category` (
   `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `name` VARCHAR(50) NOT NULL COMMENT '分类名称：助餐、助浴、助医、家政等',
   `icon` VARCHAR(100) DEFAULT NULL COMMENT '图标',
-  `sort_order` INT NOT NULL DEFAULT 0,
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uk_category_name` (`name`)
@@ -194,11 +193,8 @@ CREATE TABLE `care_health_record` (
 CREATE TABLE `care_emergency_event` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `user_id` BIGINT UNSIGNED NOT NULL COMMENT '触发用户',
-  `event_type` TINYINT NOT NULL DEFAULT 1 COMMENT '1一键呼叫 2跌倒检测 3健康异常',
   `location` VARCHAR(255) DEFAULT NULL COMMENT '位置',
   `status` TINYINT NOT NULL DEFAULT 0 COMMENT '0待处理 1处理中 2已处理 3误报',
-  `handled_by` BIGINT UNSIGNED DEFAULT NULL COMMENT '处理人',
-  `handled_at` DATETIME DEFAULT NULL,
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   KEY `idx_emergency_user` (`user_id`),
@@ -244,11 +240,9 @@ CREATE TABLE `care_notification` (
   `type` TINYINT NOT NULL DEFAULT 1 COMMENT '1系统 2订单 3紧急 4评价',
   `title` VARCHAR(100) NOT NULL,
   `content` VARCHAR(500) DEFAULT NULL,
-  `channel` TINYINT NOT NULL DEFAULT 1 COMMENT '1站内 2短信 3微信订阅消息',
-  `is_read` TINYINT NOT NULL DEFAULT 0,
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
-  KEY `idx_notice_user` (`user_id`, `is_read`)
+  KEY `idx_notice_user` (`user_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='通知消息';
 
 -- 15. 系统配置
@@ -264,12 +258,13 @@ CREATE TABLE `care_system_config` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='系统配置';
 
 -- 初始化示例数据
-INSERT INTO `care_service_category` (`name`, `icon`, `sort_order`) VALUES
-('助餐服务', 'utensils', 1),
-('助浴服务', 'droplet', 2),
-('助医陪诊', 'stethoscope', 3),
-('家政清洁', 'sparkles', 4),
-('康复护理', 'heart-pulse', 5);
+INSERT INTO `care_service_category` (`name`, `icon`) VALUES
+('助餐服务', 'utensils'),
+('助浴服务', 'droplet'),
+('助医陪诊', 'stethoscope'),
+('家政清洁', 'sparkles'),
+('康复护理', 'heart-pulse'),
+('助行服务', 'walking');
 
 INSERT INTO `care_system_config` (`config_key`, `config_value`, `description`) VALUES
 ('platform_name', '社区智慧养老服务平台', '平台名称'),

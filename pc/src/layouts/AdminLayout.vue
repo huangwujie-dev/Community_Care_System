@@ -5,7 +5,7 @@
     <aside class="sidebar" :class="{ open: menuOpen }">
       <div class="brand">
         <div class="brand-logo">
-          <el-icon size="20"><FirstAidKit /></el-icon>
+          <el-icon size="20"><OfficeBuilding /></el-icon>
         </div>
         <span class="brand-title">智慧养老平台</span>
       </div>
@@ -28,18 +28,36 @@
           <el-icon><UserFilled /></el-icon>
           <span>用户管理</span>
         </el-menu-item>
-        <el-menu-item index="/admin/provider-audit">
-          <el-icon><User /></el-icon>
-          <span>服务商审核</span>
-        </el-menu-item>
-        <el-menu-item index="/admin/service-audit">
-          <el-icon><Goods /></el-icon>
-          <span>服务上架审核</span>
-        </el-menu-item>
-        <el-menu-item index="/admin/service-items">
-          <el-icon><Notebook /></el-icon>
-          <span>服务项目管理</span>
-        </el-menu-item>
+        <!-- 服务管理：三项审核/管理聚合为一个可展开分组
+             · 手动点击标题展开/合并（不再响应鼠标悬停）
+             · 这里没用 el-sub-menu：垂直菜单的展开由组件内部状态控制，
+               外挂事件拿不到它的开合，只能自己维护 svcOpen -->
+        <div class="svc-group" :class="{ 'is-open': svcOpen }">
+          <div
+            class="svc-entry"
+            :class="{ 'is-active': isServiceActive }"
+            @click.stop="svcOpen = !svcOpen"
+          >
+            <el-icon><Goods /></el-icon>
+            <span>服务管理</span>
+            <el-icon class="svc-arrow"><ArrowDown /></el-icon>
+          </div>
+          <!-- 展开只由 .is-open 控制（见样式区），不再有 :hover 兜底 -->
+          <div class="svc-sub">
+            <el-menu-item index="/admin/provider-audit">
+              <el-icon><User /></el-icon>
+              <span>服务商审核</span>
+            </el-menu-item>
+            <el-menu-item index="/admin/service-audit">
+              <el-icon><Goods /></el-icon>
+              <span>服务上架审核</span>
+            </el-menu-item>
+            <el-menu-item index="/admin/service-items">
+              <el-icon><Notebook /></el-icon>
+              <span>服务项目管理</span>
+            </el-menu-item>
+          </div>
+        </div>
         <el-menu-item index="/admin/quality">
           <el-icon><Collection /></el-icon>
           <span>质量监管</span>
@@ -47,10 +65,6 @@
         <el-menu-item index="/admin/workorders">
           <el-icon><List /></el-icon>
           <span>工单管理</span>
-        </el-menu-item>
-        <el-menu-item index="/admin/staff-schedule">
-          <el-icon><Calendar /></el-icon>
-          <span>人员调度</span>
         </el-menu-item>
         <el-menu-item index="/admin/evaluations">
           <el-icon><ChatDotRound /></el-icon>
@@ -79,7 +93,8 @@
         <div class="header-actions">
           <!-- 当前登录用户：头像 + 姓名/角色 + 退出登录（消息图标左侧） -->
           <div class="header-user">
-            <el-avatar :size="32" :icon="UserFilled" class="user-avatar" />
+            <!-- 当前登录账号的头像：点击可更换（上传后即时生效） -->
+            <UserAvatar :size="32" />
             <div class="user-meta">
               <p class="user-name">{{ auth?.realName || '平台管理员' }}</p>
               <p class="user-role">{{ auth?.roleName || '平台运营' }}</p>
@@ -104,20 +119,21 @@ import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
   Menu,
-  FirstAidKit,
   Monitor,
   UserFilled,
   User,
   Goods,
   Collection,
   List,
-  Calendar,
   ChatDotRound,
   Setting,
   Bell,
   OfficeBuilding,
-  SwitchButton
+  SwitchButton,
+  Notebook,
+  ArrowDown
 } from '@element-plus/icons-vue'
+import UserAvatar from '../components/UserAvatar.vue'
 import { getAuth, clearAuth } from '../auth'
 import { logout as logoutApi } from '../api'
 
@@ -131,6 +147,17 @@ watch(() => route.path, () => { menuOpen.value = false })
 
 const activeRoute = computed(() => route.path)
 const pageTitle = computed(() => route.meta?.title || '')
+
+/* 「服务管理」分组：手动点击展开/合并
+   展开状态完全由本地 ref 控制，不碰 el-menu 的内部展开状态，也不响应 hover */
+const SERVICE_PATHS = ['/admin/provider-audit', '/admin/service-audit', '/admin/service-items']
+const svcOpen = ref(SERVICE_PATHS.includes(route.path))
+// 从其它入口（地址栏、面包屑、重定向）进入这三项时，自动展开，避免当前位置看不出来
+watch(() => route.path, (p) => {
+  if (SERVICE_PATHS.includes(p)) svcOpen.value = true
+})
+// 停在三项之一时，父级「服务管理」也高亮
+const isServiceActive = computed(() => SERVICE_PATHS.includes(route.path))
 
 async function handleLogout() {
   try {
@@ -213,11 +240,7 @@ async function handleLogout() {
   margin-right: 2px;
 }
 
-.user-avatar {
-  background-color: var(--care-border);
-  color: var(--care-text-secondary);
-  flex-shrink: 0;
-}
+/* 头像样式在 components/UserAvatar.vue 内（自带悬停蒙层与上传中状态） */
 
 .user-meta {
   line-height: 1.25;
@@ -279,6 +302,67 @@ async function handleLogout() {
   flex: 1;
   padding: 24px;
   overflow: auto;
+}
+
+/* ===== 「服务管理」可展开分组：样式对齐 el-menu-item，开合完全自己控制 ===== */
+.svc-group {
+  position: relative;
+}
+
+.svc-entry {
+  height: 56px;
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  font-size: 14px;
+  color: var(--care-text-secondary);
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.svc-entry:hover {
+  background-color: var(--care-primary-lighter);
+}
+
+.svc-entry.is-active {
+  color: var(--care-primary);
+}
+
+/* 首图标规格对齐 .el-menu-item .el-icon（18px、占宽 24px、右距 5px），
+   否则行内文字会比上下菜单项整体偏左约 5px、图标偏小 */
+.svc-entry .el-icon:first-child {
+  font-size: 18px;
+  width: 24px;
+  text-align: center;
+  margin-right: 5px;
+}
+
+/* 右侧箭头：展开时翻转 */
+.svc-arrow {
+  margin-left: auto;
+  font-size: 12px;
+  transition: transform 0.2s;
+}
+
+.svc-group.is-open .svc-arrow {
+  transform: rotate(180deg);
+}
+
+/* 子项：默认收起，只在点击展开（.is-open）时显示；不再响应鼠标悬停 */
+.svc-sub {
+  display: none;
+}
+
+.svc-group.is-open .svc-sub {
+  display: block;
+}
+
+/* 子项缩进，避免和父级看起来平级 */
+.svc-sub :deep(.el-menu-item) {
+  height: 44px;
+  line-height: 44px;
+  padding-left: 48px;
 }
 
 /* ===== 手机端（≤768px）：侧边栏收起为抽屉，顶栏只留必要元素 ===== */

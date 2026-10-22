@@ -21,8 +21,7 @@ Page({
     realName: '',
     idCard: '',
     role: 1,              // 1=老人 2=家属
-    countdown: 0,
-    serverIp: ''          // 当前服务器地址（底部入口展示）
+    countdown: 0
   },
 
   onLoad() {
@@ -32,19 +31,7 @@ Page({
       tabs.go('home')
     }
     // 启动时静默自动探测可用服务器地址（电脑 IP 变了也能自动连上）
-    this.setData({ serverIp: api.getServerIp() })
-    api.autoDetectServer().then((ip) => {
-      if (ip) this.setData({ serverIp: ip })
-    })
-  },
-
-  // 底部「服务器地址」入口：弹窗输入电脑 IPv4，保存并即时探测
-  onEditServer() {
-    api.promptServerAddress().then((ip) => {
-      if (!ip) return
-      this.setData({ serverIp: ip })
-      wx.showToast({ title: '已连接 ' + ip, icon: 'success' })
-    })
+    api.autoDetectServer()
   },
 
   onPhoneInput(e) {
@@ -120,9 +107,8 @@ Page({
       method: 'POST',
       success: (res) => {
         if (res.data.code === 200) {
-          // 开发环境直接显示验证码（生产环境不应返回）
-          const code = res.data.data
-          wx.showToast({ title: `验证码: ${code}`, icon: 'none', duration: 3000 })
+          // 验证码只发服务端通道（演示环境打印在服务端控制台），接口不回传
+          wx.showToast({ title: '验证码已发送', icon: 'none', duration: 3000 })
           // 60秒倒计时
           let t = 60
           this.setData({ countdown: t })

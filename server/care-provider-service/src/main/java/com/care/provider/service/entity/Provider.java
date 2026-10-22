@@ -47,10 +47,6 @@ public class Provider extends BaseEntity implements java.io.Serializable {
     @TableField(value = "service_area")
     private String serviceArea;
 
-    /** 资质证照URL */
-    @TableField(value = "license_url")
-    private String licenseUrl;
-
     /** 0待审核 1已通过 2已拒绝 3补充材料 */
     @TableField(value = "status")
     private Integer status;

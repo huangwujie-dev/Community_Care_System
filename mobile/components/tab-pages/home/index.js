@@ -30,7 +30,7 @@ Component(toComponent({
     // 定位城市实时天气（定位/接口失败时显示占位并可点击重试）
     weather: { city: '', icon: '⛅', temp: '' },
     weatherFail: false,
-    // 家属视角：隐藏 SOS，显示正在查看的老人
+    // 家属视角：显示正在查看的老人横幅
     isFamily: false,
     targetName: '',
     targetRelation: '',
@@ -62,28 +62,7 @@ Component(toComponent({
       }
     ],
     announcements: [],
-    refreshing: false,
-    // 老人账号快捷入口（4 项，图标放大与家属端一致）
-    elderlyQuickServices: [
-      { id: 'health', icon: '❤', name: '健康档案' },
-      { id: 'family', icon: '👨‍👩‍👧', name: '亲属绑定' },
-      { id: 'demand', icon: '✏', name: '发布需求' },
-      { id: 'announcements', icon: '📢', name: '社区公告' }
-    ],
-    quickServices: [
-      { id: 'health', icon: '❤', name: '健康档案' },
-      { id: 'family', icon: '👨‍👩‍👧', name: '亲属绑定' },
-      { id: 'demand', icon: '✏', name: '发布需求' },
-      { id: 'announcements', icon: '📢', name: '社区公告' }
-    ],
-    // 家属账号：去掉「亲属绑定」（家属已完成绑定），保留「社区公告」，入口放大展示
-    familyQuickServices: [
-      { id: 'services', icon: '📋', name: '服务预约' },
-      { id: 'orders', icon: '📦', name: '订单查询' },
-      { id: 'health', icon: '❤', name: '健康档案' },
-      { id: 'demand', icon: '✏', name: '发布需求' },
-      { id: 'announcements', icon: '📢', name: '社区公告' }
-    ]
+    refreshing: false
   },
 
   /* 左右滑动切换底部 tab（左滑下一页 / 右滑上一页；竖向滚动不受影响） */
@@ -154,16 +133,13 @@ Component(toComponent({
 
   /**
    * 按登录角色切换首页视图
-   * 老人(role 1)：显示「一键 SOS」，快捷入口 6 项
-   * 家属(role 2)：不显示 SOS（显示正在查看的老人），快捷入口 5 项
-   * 注意：本方法同时被 onLoad 调用，用于保证首帧渲染即为最终形态，避免 SOS 按钮闪现
+   * 老人(role 1)：默认视图（SOS 已挪到底部导航栏中间，首页不再放呼叫卡片）
+   * 家属(role 2)：显示正在查看的老人横幅
+   * 注意：本方法同时被 onLoad 调用，用于保证首帧渲染即为最终形态
    */
   applyRole(userInfo) {
     const isFamily = !!userInfo && Number(userInfo.role) === 2
-    this.setData({
-      isFamily,
-      quickServices: isFamily ? this.data.familyQuickServices : this.data.elderlyQuickServices
-    })
+    this.setData({ isFamily })
   },
 
   /**
@@ -237,7 +213,7 @@ Component(toComponent({
       if (!list.length) return
       const icons = { 1: '🍽', 2: '🛁', 3: '🏥', 4: '🧹', 5: '💊', 6: '🚶' }
       const fallbackIcons = ['🍽', '🛁', '🏥', '🧹', '💊']
-      const descs = { 1: '营养配餐上门', 2: '专业洗浴护理', 3: '就医陪诊服务', 4: '日常保洁打扫', 5: '康复理疗照护', 6: '外出陪同代步出行' }
+      const descs = { 1: '营养配餐上门', 2: '专业洗浴护理', 3: '就医陪诊服务', 4: '日常保洁打扫', 5: '康复理疗照护', 6: '外出陪同出行' }
       const serviceList = list.map((c, i) => ({
         id: String(c.id),
         icon: icons[c.id] || fallbackIcons[i % fallbackIcons.length],
@@ -312,25 +288,15 @@ Component(toComponent({
     nav.open('/pages/community/index')
   },
 
-  // 一键 SOS 紧急求助
-  onSOS() {
-    nav.open('/pages/emergency/index')
-  },
-
-  // 快捷服务点击
+  // 快捷导航点击：预约服务 → 服务预约页（独立页）；其余走各自的独立页
+  // 说明：「服务」已不再是底部 tab（底栏中间改成 SOS 入口），这里统一走二级页跳转
   onQuickService(e) {
-    const id = e.currentTarget.dataset.id
-    // 底部 tab（服务/订单/健康）走 tab 语义：容器内原地跟手切换，独立页则回到容器
-    if (id === 'services' || id === 'orders' || id === 'health') {
-      tabs.go(id)
-      return
-    }
     const routes = {
-      family: '/pages/family-bind/index',
+      services: '/pages/services/index',
       demand: '/pages/service-demand/index',
       announcements: '/pages/announcements/index'
     }
-    const url = routes[id]
+    const url = routes[e.currentTarget.dataset.id]
     if (url) {
       nav.open(url)
     }
@@ -339,6 +305,6 @@ Component(toComponent({
   // 服务分类详情：带上分类ID，进入服务预约页后自动筛出该分类下已上架的服务
   onServiceDetail(e) {
     const id = e.currentTarget.dataset.id
-    tabs.go('services', id ? { categoryId: id } : null)
+    nav.open('/pages/services/index' + (id ? '?categoryId=' + id : ''))
   }
 }))

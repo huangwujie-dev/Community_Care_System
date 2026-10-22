@@ -5,7 +5,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-import java.nio.file.Paths;
+import com.care.user.service.util.UploadPathUtil;
 
 /**
  * 静态资源映射：/upload/** → 本地上传目录
@@ -21,7 +21,8 @@ public class StaticResourceConfig implements WebMvcConfigurer {
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        String absolute = Paths.get(uploadDir).toAbsolutePath().normalize().toString()
+        // 走 UploadPathUtil：工作目录不是项目根（IDEA 模块目录启动）时回溯定位到真实 upload/
+        String absolute = UploadPathUtil.resolveRoot(uploadDir).toString()
                 .replace("\\", "/");
         registry.addResourceHandler("/upload/**")
                 .addResourceLocations("file:" + absolute + "/");

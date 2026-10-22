@@ -1,4 +1,4 @@
-// pages/main/index.js —— 主容器页：5 个底部 tab 由一个横向 swiper 承载
+// pages/main/index.js —— 主容器页：4 个底部 pane tab 由一个横向 swiper 承载
 //
 // 交互定位：
 //   - 跟手：swiper 原生 1:1 跟手指滑动，滑到一半松手自动回弹到原页
@@ -10,7 +10,7 @@
 // 复用方式：5 个 tab 页的代码仍是唯一真源（pages/<name>/index.*），
 // 由 scripts/gen-tab-panes.cjs 生成 components/tab-pages/<name> 组件在 swiper 里加载。
 
-const { TABS, indexOfKey } = require('../../utils/tabs.js')
+const { TABS, PANES, paneIndexOfKey } = require('../../utils/tabs.js')
 const nav = require('../../utils/nav.js')
 
 // swiper 相邻页切换/松手回弹的动画时长(ms)
@@ -19,8 +19,8 @@ const DURATION = 260
 const JUMP_DURATION = 1
 //
 // 为什么跨页要单独处理：
-//   swiper 承载了 5 个 tab，改 current 时**会从当前页一路滑过中间所有页**——从「首页」
-//   点「我的」会先扫过 服务/订单/健康，用户看到的就是「闪到服务页」。
+//   swiper 承载了 4 个 pane，改 current 时**会从当前页一路滑过中间所有页**——从「首页」
+//   点「我的」会先扫过 订单/健康，用户看到的就是「闪到订单页」。
 //
 // 关掉这段过渡的可靠开关是 Skyline 特有的属性（官方文档「Skyline 特有属性」）：
 //   scroll-with-animation  boolean  默认 true   「改变 current 时使用动画过渡」(2.29.0+)
@@ -28,15 +28,15 @@ const JUMP_DURATION = 1
 // 为什么不能只靠 duration：Skyline 下 duration 只对「JS 改 current」生效、手势滑动恒用默认
 // 值，且社区实测 duration=0 会让 swiper 切不过去（故取 1）。所以以 withAnimation 为主开关。
 
-// pane 的组件 id（下标与 TABS 一致），供 selectComponent 精确驱动生命周期
-const PANE_IDS = ['pane-home', 'pane-services', 'pane-orders', 'pane-health', 'pane-profile']
+// pane 的组件 id（下标与 PANES 一致），供 selectComponent 精确驱动生命周期
+const PANE_IDS = ['pane-home', 'pane-orders', 'pane-health', 'pane-profile']
 
 /** 当前页 + 左右相邻页标记为已挂载：拖动时相邻页已经有内容，不会滑出一片空白 */
 function markMounted(prev, i) {
   const out = (prev || []).slice()
-  while (out.length < TABS.length) out.push(false)
+  while (out.length < PANES.length) out.push(false)
   ;[i - 1, i, i + 1].forEach((k) => {
-    if (k >= 0 && k < TABS.length) out[k] = true
+    if (k >= 0 && k < PANES.length) out[k] = true
   })
   return out
 }
@@ -52,26 +52,20 @@ Page({
     // 首帧同样关掉：首屏那次落位也必须是无动画的瞬切。
     withAnimation: false,
     index: 0,
-    currentKey: TABS[0].key,
-    // 惰性挂载：只挂当前页与相邻页（最多 3 个），避免一次渲染 5 个 tab 的全部内容
-    mounted: markMounted([], 0),
-    // 透传给「服务」tab 的启动参数（等价页面 onLoad options）
-    servicesParams: {}
+    currentKey: PANES[0].key,
+    // 惰性挂载：只挂当前页与相邻页（最多 3 个），避免一次渲染全部 tab 的内容
+    mounted: markMounted([], 0)
   },
 
   onLoad(options) {
     const opts = options || {}
-    const params = {}
-    if (opts.categoryId) params.categoryId = String(opts.categoryId)
-    if (opts.elderlyUserId) params.elderlyUserId = String(opts.elderlyUserId)
-
-    const found = indexOfKey(opts.tab)
+    // 只认 pane tab（首页/订单/健康/我的）；SOS 等独立入口不占 swiper 页
+    const found = paneIndexOfKey(opts.tab)
     const index = found < 0 ? 0 : found
     this.setData({
       index,
-      currentKey: TABS[index].key,
-      mounted: markMounted([], index),
-      servicesParams: params
+      currentKey: PANES[index].key,
+      mounted: markMounted([], index)
     })
   },
 
@@ -100,12 +94,9 @@ Page({
   /* ---------------- 切换 ---------------- */
 
   /** tabBar 点击（tabs.go 在容器内会调用到这里）：原地切页，不重建页面 */
-  __goTab(key, params) {
-    const i = indexOfKey(key)
+  __goTab(key) {
+    const i = paneIndexOfKey(key)
     if (i < 0) return
-    if (params && i === indexOfKey('services')) {
-      this.setData({ servicesParams: params })
-    }
     if (!this.switchTo(i)) this.notifyShow(i)
   },
 
@@ -124,7 +115,7 @@ Page({
     const commit = () => {
       this.setData({
         index: i,
-        currentKey: TABS[i].key,
+        currentKey: PANES[i].key,
         mounted: markMounted(this.data.mounted, i)
       }, () => {
         this.notifyShow(i)
@@ -164,7 +155,7 @@ Page({
     this.notifyPaneHide(this.data.index)
     this.setData({
       index: i,
-      currentKey: TABS[i].key,
+      currentKey: PANES[i].key,
       mounted: markMounted(this.data.mounted, i)
     }, () => {
       this.notifyShow(i)

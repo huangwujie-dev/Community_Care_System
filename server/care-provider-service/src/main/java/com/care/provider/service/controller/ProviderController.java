@@ -1,6 +1,8 @@
 package com.care.provider.service.controller;
 
 import com.care.common.R;
+import com.care.common.security.RequireRole;
+import com.care.common.security.Roles;
 import com.care.provider.service.dto.CommunityContactVO;
 import com.care.provider.service.dto.ProviderRegisterRequest;
 import com.care.provider.service.entity.Provider;
@@ -44,24 +46,39 @@ public class ProviderController {
     }
 
     /**
-     * 新增
+     * 新增（仅平台管理员；服务商自助入驻走 /provider/register 白名单接口）
      */
+    @RequireRole({Roles.ADMIN})
     @PostMapping("/save")
     public R<Boolean> save(@RequestBody Provider record) {
         return R.ok(providerService.saveOrUpdateRecord(record));
     }
 
     /**
-     * 更新
+     * 更新（服务商 3 仅能维护本机构资料；平台 9 可管理全部）
      */
+    @RequireRole({Roles.PROVIDER, Roles.ADMIN})
     @PutMapping("/update")
-    public R<Boolean> update(@RequestBody Provider record) {
+    public R<Boolean> update(@RequestBody Provider record,
+                             @RequestHeader(value = "X-User-Role", required = false) Integer role,
+                             @RequestHeader(value = "X-User-Id", required = false) Long currentUserId) {
+        if (role != null && role == Roles.PROVIDER) {
+            if (currentUserId == null) {
+                return R.error(401, "未登录或登录已过期");
+            }
+            Long ownProviderId = providerMapper.selectProviderIdByUserId(currentUserId);
+            if (ownProviderId == null) {
+                return R.error(403, "当前账号未关联服务商");
+            }
+            record.setId(ownProviderId); // 强制改自己的机构，避免改到别家
+        }
         return R.ok(providerService.saveOrUpdateRecord(record));
     }
 
     /**
-     * 根据 ID 删除
+     * 根据 ID 删除（仅平台管理员）
      */
+    @RequireRole({Roles.ADMIN})
     @DeleteMapping("/{id}")
     public R<Boolean> delete(@PathVariable Long id) {
         return R.ok(providerService.removeRecordById(id));
@@ -94,8 +111,9 @@ public class ProviderController {
     }
 
     /**
-     * 管理员审核服务商
+     * 管理员审核服务商（仅平台 9）
      */
+    @RequireRole({Roles.ADMIN})
     @PutMapping("/audit/{id}")
     public R<Boolean> audit(@PathVariable Long id, @RequestParam Integer status, @RequestParam(required = false) String remark) {
         return R.ok(providerService.audit(id, status, remark));

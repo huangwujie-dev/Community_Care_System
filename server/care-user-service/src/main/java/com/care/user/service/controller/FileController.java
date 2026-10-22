@@ -18,6 +18,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.Map;
 import com.care.user.service.util.ImageCompressor;
+import com.care.user.service.util.UploadPathUtil;
 import java.util.UUID;
 
 /**
@@ -43,8 +44,11 @@ public class FileController {
     /**
      * 上传头像
      *
-     * <p>身份取网关注入的 X-User-Id / X-User-Role：老人(1)/家属(2)只能改自己的头像，
-     * 管理员(9)可代任何用户设置。仅放行图片类型，单文件上限 5MB。</p>
+     * <p>身份取网关注入的 X-User-Id / X-User-Role：老人(1)/家属(2)/服务商管理员(3)
+     * 只能改自己的头像，管理员(9)可代任何用户设置。仅放行图片类型，单文件上限 5MB。</p>
+     *
+     * <p>小程序端（1/2）与 PC 端平台运营(9)、服务商(3)共用此接口；
+     * 前端拿到返回的相对路径后可直接拼 FILE_BASE_URL 回显（本接口已写入 care_user.avatar）。</p>
      */
     @PostMapping("/avatar/upload")
     public R<Map<String, Object>> uploadAvatar(@RequestParam("file") MultipartFile file,
@@ -66,7 +70,8 @@ public class FileController {
         }
         // 目标用户：默认自己；管理员(9)可指定他人
         Long target = (targetUserId != null && role == 9) ? targetUserId : uid;
-        if (role != 1 && role != 2 && role != 9) {
+        // 1老人 2家属 3服务商管理员（PC 端服务商也支持改头像） 9平台管理员
+        if (role != 1 && role != 2 && role != 3 && role != 9) {
             return R.error(403, "无权上传头像");
         }
 
@@ -78,20 +83,24 @@ public class FileController {
         if (file.getSize() > maxBytes) {
             return R.error(400, "图片不能超过 5MB");
         }
-        String original = file.getOriginalFilename() == null ? "" : file.getOriginalFilename().toLowerCase();
-        String ext;
-        if (original.endsWith(".png")) ext = ".png";
-        else if (original.endsWith(".jpg") || original.endsWith(".jpeg")) ext = ".jpg";
-        else if (original.endsWith(".webp")) ext = ".webp";
-        else if (original.endsWith(".gif")) ext = ".gif";
-        else return R.error(400, "仅支持 png/jpg/webp/gif 图片");
+        byte[] raw;
+        try {
+            raw = file.getBytes();
+        } catch (IOException e) {
+            return R.error(400, "读取图片失败，请重试");
+        }
+        // 真机 wx.uploadFile 传上来的文件名常常没有扩展名（tmp_xxxx），只看后缀会误判为不支持
+        String ext = resolveImageExt(file.getOriginalFilename(), file.getContentType(), raw);
+        if (ext == null) {
+            return R.error(400, "仅支持 png/jpg/webp/gif 图片");
+        }
 
         // ---- 落盘：upload/avatar/yyyy/MM/uuid.ext（数据库只存这段相对路径） ----
         // 先压缩：手机原图可达数 MB，小程序加载慢；压缩成功则存 JPEG（.jpg），失败存原文件
         byte[] compressed = null;
         try {
-            compressed = ImageCompressor.compress(file.getBytes());
-        } catch (IOException ignored) {
+            compressed = ImageCompressor.compress(raw);
+        } catch (Exception ignored) {
         }
         if (compressed != null) {
             ext = ".jpg";
@@ -103,7 +112,7 @@ public class FileController {
             relPath = "/upload/avatar/" + dateDir + "/" + fileName;
 
             // 上传根目录转绝对路径：transferTo 的相对路径会落到 Tomcat 临时目录，必须显式绝对化
-            Path root = Paths.get(uploadDir).toAbsolutePath().normalize();
+            Path root = UploadPathUtil.resolveRoot(uploadDir);
             Path dir = root.resolve("avatar").resolve(dateDir);
             Files.createDirectories(dir);
             Path dest = dir.resolve(fileName).normalize();
@@ -169,21 +178,24 @@ public class FileController {
         if (file.getSize() > maxBytes) {
             return R.error(400, "图片不能超过 5MB");
         }
-        String original = file.getOriginalFilename() == null ? "" : file.getOriginalFilename().toLowerCase();
-        String ext;
-        if (original.endsWith(".png")) ext = ".png";
-        else if (original.endsWith(".jpg") || original.endsWith(".jpeg")) ext = ".jpg";
-        else if (original.endsWith(".webp")) ext = ".webp";
-        else if (original.endsWith(".gif")) ext = ".gif";
-        else return R.error(400, "仅支持 png/jpg/webp/gif 图片");
+        byte[] raw;
+        try {
+            raw = file.getBytes();
+        } catch (IOException e) {
+            return R.error(400, "读取图片失败，请重试");
+        }
+        String ext = resolveImageExt(file.getOriginalFilename(), file.getContentType(), raw);
+        if (ext == null) {
+            return R.error(400, "仅支持 png/jpg/webp/gif 图片");
+        }
 
         // ---- 落盘：upload/service/yyyy/MM/uuid.ext（按内容分目录，与头像 avatar 区分） ----
         // 先压缩：PC 上传的手机原图（PNG）可达 5MB，小程序服务预约页加载极慢；
         // 压缩成功则存 JPEG（.jpg，通常 100~300KB），失败（webp/gif/无收益）存原文件
         byte[] compressed = null;
         try {
-            compressed = ImageCompressor.compress(file.getBytes());
-        } catch (IOException ignored) {
+            compressed = ImageCompressor.compress(raw);
+        } catch (Exception ignored) {
         }
         if (compressed != null) {
             ext = ".jpg";
@@ -195,7 +207,7 @@ public class FileController {
             relPath = "/upload/service/" + dateDir + "/" + fileName;
 
             // 上传根目录转绝对路径：transferTo 的相对路径会落到 Tomcat 临时目录，必须显式绝对化
-            Path root = Paths.get(uploadDir).toAbsolutePath().normalize();
+            Path root = UploadPathUtil.resolveRoot(uploadDir);
             Path dir = root.resolve("service").resolve(dateDir);
             Files.createDirectories(dir);
             Path dest = dir.resolve(fileName).normalize();
@@ -216,5 +228,45 @@ public class FileController {
         data.put("path", relPath);        // 相对路径（入库值）
         data.put("url", relPath);          // 前端拼接 FILE_BASE_URL 使用
         return R.ok(data);
+    }
+
+    /**
+     * 判定图片扩展名：文件名后缀 → Content-Type → 文件头魔数，三级兜底
+     *
+     * <p>只按后缀判断会误杀：小程序 wx.uploadFile 上传时文件名常是无扩展名的临时名
+     * （如 tmp_1a2b3c），相册图还可能是 heic/heif 或 octet-stream，
+     * 直接返回「仅支持 png/jpg/webp/gif 图片」，表现为「点了上传没反应/上传失败」。</p>
+     *
+     * @return 归一化扩展名（.png/.jpg/.webp/.gif）；无法识别返回 null（调用方拒绝）
+     */
+    private static String resolveImageExt(String originalFilename, String contentType, byte[] raw) {
+        String name = originalFilename == null ? "" : originalFilename.toLowerCase();
+        if (name.endsWith(".png")) return ".png";
+        if (name.endsWith(".jpg") || name.endsWith(".jpeg")) return ".jpg";
+        if (name.endsWith(".webp")) return ".webp";
+        if (name.endsWith(".gif")) return ".gif";
+
+        String ct = contentType == null ? "" : contentType.toLowerCase();
+        if (ct.contains("png")) return ".png";
+        if (ct.contains("gif")) return ".gif";
+        if (ct.contains("webp")) return ".webp";
+        if (ct.contains("jpeg") || ct.contains("jpg")) return ".jpg";
+        // heic/heif：ImageIO 读不了，压缩必然失败，转存成 .jpg 会得到打不开的图，直接拒绝并给出明确提示
+        if (ct.contains("heic") || ct.contains("heif")) return null;
+
+        // 后缀与 MIME 都不可靠时，按文件头魔数判断（真机最常见）
+        return sniffImageExt(raw);
+    }
+
+    /** 按文件头魔数识别图片类型；无法识别返回 null */
+    private static String sniffImageExt(byte[] b) {
+        if (b == null || b.length < 12) return null;
+        int b0 = b[0] & 0xff, b1 = b[1] & 0xff, b2 = b[2] & 0xff, b3 = b[3] & 0xff;
+        if (b0 == 0x89 && b1 == 0x50 && b2 == 0x4e && b3 == 0x47) return ".png";   // ‰PNG
+        if (b0 == 0xff && b1 == 0xd8 && b2 == 0xff) return ".jpg";                  // JPEG
+        if (b0 == 'G' && b1 == 'I' && b2 == 'F') return ".gif";                     // GIF
+        if (b0 == 'R' && b1 == 'I' && b2 == 'F' && b3 == 'F'
+                && b[8] == 'W' && b[9] == 'E' && b[10] == 'B' && b[11] == 'P') return ".webp"; // RIFF....WEBP
+        return null;
     }
 }

@@ -17,7 +17,6 @@ import ServiceAudit from '../views/ServiceAudit.vue'
 import ServiceItemManagement from '../views/ServiceItemManagement.vue'
 import QualitySupervision from '../views/QualitySupervision.vue'
 import WorkorderList from '../views/WorkorderList.vue'
-import StaffSchedule from '../views/StaffSchedule.vue'
 import EvaluationManagement from '../views/EvaluationManagement.vue'
 import AnnouncementManagement from '../views/AnnouncementManagement.vue'
 import CommunityManagement from '../views/CommunityManagement.vue'
@@ -94,12 +93,6 @@ const routes = [
         name: 'WorkorderList',
         component: WorkorderList,
         meta: { title: '工单管理' }
-      },
-      {
-        path: 'staff-schedule',
-        name: 'StaffSchedule',
-        component: StaffSchedule,
-        meta: { title: '人员调度' }
       },
       {
         path: 'evaluations',

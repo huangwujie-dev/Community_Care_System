@@ -1,7 +1,7 @@
 .page {
   /* Skyline 铁律：必须是 height 而非 min-height，否则页面被锁一屏、溢出内容滑不动 */
   height: 100vh;
-  background: linear-gradient(180deg, #4A90D9 0%, #ffffff 40%);
+  background: linear-gradient(180deg, #48A888 0%, #F9F7F4 40%);
   padding: 0 48rpx;
   box-sizing: border-box;
 }
@@ -48,7 +48,7 @@
 
 .form {
   background: #ffffff;
-  border-radius: 24rpx;
+  border-radius: 20rpx;
   padding: 32rpx 36rpx;
   box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.08);
 }
@@ -74,7 +74,7 @@
 
 .tab.active {
   background: #ffffff;
-  color: #4A90D9;
+  color: #48A888;
   font-weight: 600;
   box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.08);
 }
@@ -102,7 +102,7 @@
   width: 100%;
   height: 80rpx;
   border: 2rpx solid #e0e0e0;
-  border-radius: 12rpx;
+  border-radius: 20rpx;
   padding: 0 24rpx;
   font-size: 30rpx;
   box-sizing: border-box;
@@ -124,9 +124,9 @@
   height: 80rpx;
   line-height: 80rpx;
   text-align: center;
-  background: #4A90D9;
+  background: #48A888;
   color: #fff;
-  border-radius: 12rpx;
+  border-radius: 20rpx;
   font-size: 26rpx;
   flex-shrink: 0;
 }
@@ -139,9 +139,9 @@
   width: 100%;
   height: 88rpx;
   line-height: 88rpx;
-  background: #4A90D9;
+  background: #48A888;
   color: #fff;
-  border-radius: 44rpx;
+  border-radius: 20rpx;
   font-size: 34rpx;
   margin-top: 12rpx;
   border: none;
@@ -165,31 +165,6 @@
 }
 
 .link {
-  color: #4A90D9;
+  color: #48A888;
 }
 
-/* 底部服务器地址入口（真机连不上时点这里切换电脑 IP） */
-.server-bar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12rpx;
-  padding: 24rpx 0 calc(24rpx + env(safe-area-inset-bottom));
-}
-
-.server-dot {
-  width: 14rpx;
-  height: 14rpx;
-  border-radius: 50%;
-  background: #10b981;
-}
-
-.server-text {
-  font-size: 24rpx;
-  color: #78716c;
-}
-
-.server-edit {
-  font-size: 24rpx;
-  color: #4A90D9;
-}

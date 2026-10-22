@@ -8,6 +8,7 @@ spring:
     nacos:
       discovery:
         server-addr: localhost:8848
+        ip: ${SPRING_CLOUD_NACOS_DISCOVERY_IP:127.0.0.1}
   datasource:
     url: jdbc:mysql://localhost:3307/care_community?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
     username: root

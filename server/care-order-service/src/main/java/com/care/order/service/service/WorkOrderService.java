@@ -1,6 +1,7 @@
 package com.care.order.service.service;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.care.common.BusinessException;
 import com.care.order.service.dto.WorkOrderVO;
 import com.care.order.service.entity.WorkOrder;
 import com.care.order.service.entity.WorkOrderLog;
@@ -72,7 +73,7 @@ public class WorkOrderService extends ServiceImpl<WorkOrderMapper, WorkOrder> {
         WorkOrder order = this.getById(orderId);
         if (order == null) return false;
         if (order.getStatus() == null || (order.getStatus() != 1 && order.getStatus() != 2)) {
-            throw new RuntimeException("当前订单状态不可派单");
+            throw new BusinessException("当前订单状态不可派单");
         }
         Integer oldStatus = order.getStatus();
         order.setStaffId(staffId);
@@ -86,6 +87,33 @@ public class WorkOrderService extends ServiceImpl<WorkOrderMapper, WorkOrder> {
             log.setOperatorId(operatorId);
             log.setOperatorType(2); // 服务商
             log.setNote("派单给员工ID:" + staffId);
+            workOrderLogService.save(log);
+        }
+        return ok;
+    }
+
+    /**
+     * 开始服务（2 已派单 → 3 服务中）。
+     * 服务人员上门开始服务时由服务商/平台点击「开始服务」推进；
+     * 此前 status=3 没有任何写入入口，是个只在前端展示的死状态。
+     */
+    public boolean start(Long orderId, Long operatorId) {
+        WorkOrder order = this.getById(orderId);
+        if (order == null) return false;
+        if (order.getStatus() == null || order.getStatus() != 2) {
+            throw new BusinessException("仅「已派单」的工单可以开始服务");
+        }
+        Integer oldStatus = order.getStatus();
+        order.setStatus(3); // 服务中
+        boolean ok = this.updateById(order);
+        if (ok) {
+            WorkOrderLog log = new WorkOrderLog();
+            log.setOrderId(orderId);
+            log.setOldStatus(oldStatus);
+            log.setNewStatus(3);
+            log.setOperatorId(operatorId);
+            log.setOperatorType(2); // 服务商
+            log.setNote("服务人员开始服务");
             workOrderLogService.save(log);
         }
         return ok;
@@ -131,7 +159,9 @@ public class WorkOrderService extends ServiceImpl<WorkOrderMapper, WorkOrder> {
         if (record.getElderlyUserId() != null && record.getCommunityId() == null) {
             record.setCommunityId(this.baseMapper.getCommunityId(record.getElderlyUserId()));
         }
-        record.setOrderNo("WO" + System.currentTimeMillis());
+        // 时间戳 + 3 位随机数：并发下单时毫秒级时间戳可能相同，随机后缀规避重号
+        record.setOrderNo("WO" + System.currentTimeMillis()
+                + String.format("%03d", java.util.concurrent.ThreadLocalRandom.current().nextInt(1000)));
 
         // 预约的是具体服务商已上架的服务 → 直接派给该服务商（跳过平台待派单池）
         boolean directAssign = record.getProviderId() != null;
@@ -168,13 +198,13 @@ public class WorkOrderService extends ServiceImpl<WorkOrderMapper, WorkOrder> {
      * 该服务商才能在「我的工单」看到这条订单。
      */
     public boolean assignProvider(Long orderId, Long providerId, Long operatorId) {
-        if (providerId == null) throw new RuntimeException("请选择服务商");
+        if (providerId == null) throw new BusinessException("请选择服务商");
         WorkOrder order = this.getById(orderId);
         if (order == null) return false;
         Integer status = order.getStatus();
-        if (status != null && status == 6) throw new RuntimeException("工单已取消，无法派单");
-        if (status != null && (status == 4 || status == 5)) throw new RuntimeException("工单已完成，无法派单");
-        if (status != null && status >= 2) throw new RuntimeException("服务商已接单，如需改派请先与机构协商取消");
+        if (status != null && status == 6) throw new BusinessException("工单已取消，无法派单");
+        if (status != null && (status == 4 || status == 5)) throw new BusinessException("工单已完成，无法派单");
+        if (status != null && status >= 2) throw new BusinessException("服务商已接单，如需改派请先与机构协商取消");
 
         Long oldProviderId = order.getProviderId();
         boolean reassign = order.getAssignedAt() != null && oldProviderId != null
@@ -206,11 +236,20 @@ public class WorkOrderService extends ServiceImpl<WorkOrderMapper, WorkOrder> {
     }
 
     /**
-     * 取消订单（→ 6 已取消）
+     * 取消订单（→ 6 已取消）。
+     * 仅允许尚未完结的工单取消：已取消(6)/已完成(5)/待评价(4) 一律拒绝，
+     * 防止把已完结的单据改回取消造成数据矛盾。
      */
     public boolean cancel(Long orderId, Long operatorId) {
         WorkOrder order = this.getById(orderId);
         if (order == null) return false;
+        Integer status = order.getStatus();
+        if (status != null && status == 6) {
+            throw new BusinessException("工单已取消，请勿重复操作");
+        }
+        if (status != null && (status == 4 || status == 5)) {
+            throw new BusinessException("工单已完成服务，无法取消");
+        }
         Integer oldStatus = order.getStatus();
         order.setStatus(6); // 已取消
         boolean ok = this.updateById(order);
@@ -235,7 +274,7 @@ public class WorkOrderService extends ServiceImpl<WorkOrderMapper, WorkOrder> {
         WorkOrder order = this.getById(orderId);
         if (order == null) return false;
         if (order.getStatus() == null || (order.getStatus() != 2 && order.getStatus() != 3)) {
-            throw new RuntimeException("当前订单状态不可完成");
+            throw new BusinessException("当前订单状态不可完成");
         }
         Integer oldStatus = order.getStatus();
         order.setStatus(4); // 待评价

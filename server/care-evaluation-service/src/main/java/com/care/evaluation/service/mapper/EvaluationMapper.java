@@ -5,6 +5,7 @@ import com.care.evaluation.service.dto.EvaluationVO;
 import com.care.evaluation.service.entity.Evaluation;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 
 import java.util.List;
 
@@ -44,4 +45,27 @@ public interface EvaluationMapper extends BaseMapper<Evaluation> {
             "</script>")
     List<EvaluationVO> listVO(@Param("providerId") Long providerId,
                               @Param("itemId") Integer itemId);
+
+    /**
+     * 取工单归属（老人ID / 服务商ID）：评价提交时校验归属用，
+     * 防止用别人的 orderId 冒名评价并把工单推成已完成
+     */
+    @Select("SELECT elderly_user_id AS elderlyUserId, provider_id AS providerId " +
+            "FROM care_work_order WHERE id = #{orderId}")
+    java.util.Map<String, Object> getOrderOwner(@Param("orderId") Long orderId);
+
+    /**
+     * 家属是否绑定了该老人（家属可代老人评价）
+     */
+    @Select("SELECT COUNT(1) FROM care_family_bind " +
+            "WHERE elderly_user_id = #{elderlyId} AND family_user_id = #{userId}")
+    int countFamilyBind(@Param("elderlyId") Long elderlyId, @Param("userId") Long userId);
+
+    /**
+     * 评价落库后把对应工单从「待评价(4)」推进为「已完成(5)」。
+     * 带状态条件保证幂等：已完成的单不会被重复改写。
+     * （此前这一步由小程序端再发一次 updateOrder 完成，两步请求无原子性保证）
+     */
+    @Update("UPDATE care_work_order SET status = 5 WHERE id = #{orderId} AND status = 4")
+    int completeWorkOrder(@Param("orderId") Long orderId);
 }

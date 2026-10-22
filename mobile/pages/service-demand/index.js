@@ -2,6 +2,9 @@
 const api = require('../../utils/api.js')
 const tabs = require('../../utils/tabs.js')
 
+// 兜底分类名：分类表里没有它时前端补一项，并作为默认选中项
+const OTHER_NAME = '其他'
+
 const safeArea = require('../../utils/safe-area.js')
 // 真机 Skyline 上 env(safe-area-inset-*) 不可靠，统一 JS 取值注入行内样式
 const { statusBarHeight, safeBottom } = safeArea.getSafeArea()
@@ -50,14 +53,35 @@ Page({
     api.getServiceCategories().then(res => {
       const list = (res.data || res || [])
       const categories = list.map(c => ({ id: String(c.id), name: c.name }))
-      const categoryNames = list.map(c => c.name)
+      // 分类表里没有「其他」时，在末尾补一个兜底项：需求可能不属于任何已有分类。
+      // 它是纯前端项（id 为空），提交时不会带上，避免后端拿到无效分类 ID。
+      if (!categories.some(c => c.name === OTHER_NAME)) {
+        categories.push({ id: '', name: OTHER_NAME })
+      }
+      const categoryNames = categories.map(c => c.name)
+      // 默认选中「其他」（找不到则回落到第一项）
+      let defaultIndex = -1
+      for (let i = 0; i < categories.length; i++) {
+        if (categories[i].name === OTHER_NAME) {
+          defaultIndex = i
+          break
+        }
+      }
+      if (defaultIndex < 0) defaultIndex = 0
       this.setData({
         categories,
         categoryNames,
-        'form.categoryId': categories.length > 0 ? categories[0].id : ''
+        categoryIndex: defaultIndex,
+        'form.categoryId': categories.length > 0 ? categories[defaultIndex].id : ''
       })
     }).catch(() => {
-      // 接口未就绪时分类为空
+      // 接口未就绪时分类为空：至少保留「其他」，保证分类框不是空白
+      this.setData({
+        categories: [{ id: '', name: OTHER_NAME }],
+        categoryNames: [OTHER_NAME],
+        categoryIndex: 0,
+        'form.categoryId': ''
+      })
     })
   },
 

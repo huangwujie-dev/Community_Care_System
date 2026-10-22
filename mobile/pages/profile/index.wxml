@@ -8,7 +8,7 @@
   data-tab="profile"
 >
   <!-- 自定义导航栏 -->
-  <navigation-bar title="我的" background="#ffffff" color="#1c1917" back="{{false}}" />
+  <navigation-bar title="我的" background="#F9F7F4" color="#1c1917" back="{{false}}" />
 
   <!-- Skyline 铁律：页面级滚动不可靠，内容区必须用显式高度的 scroll-view 承载 -->
   <scroll-view
@@ -20,17 +20,22 @@
   >
     <view class="page-body">
 
-      <!-- 顶部用户信息区 -->
+      <!-- 顶部用户信息区：头像居左，昵称与手机号在其右侧纵向排列（昵称上、手机号下）；
+           提示文案横跨头像与昵称，整体居中放在二者下方 -->
       <view class="header">
-        <view class="avatar" bindtap="onTapAvatar">
-          <image class="avatar-img" src="{{avatarUrl}}" mode="aspectFill"></image>
+        <view class="header-main">
+          <view class="avatar" bindtap="onTapAvatar">
+            <image class="avatar-img" src="{{avatarUrl}}" mode="aspectFill"></image>
+          </view>
+          <view class="user-info">
+            <view class="user-name" bindtap="onTapName" hover-class="user-name-hover">
+              <text class="user-name__text">{{userInfo.name}}</text>
+              <text class="user-name__edit">✎</text>
+            </view>
+            <view class="user-phone">{{userInfo.phone}}</view>
+          </view>
         </view>
         <view class="avatar-tip">点击头像或昵称可修改</view>
-        <view class="user-name" bindtap="onTapName" hover-class="user-name-hover">
-          <text class="user-name__text">{{userInfo.name}}</text>
-          <text class="user-name__edit">✎</text>
-        </view>
-        <view class="user-phone">{{userInfo.phone}}</view>
       </view>
 
       <!-- 功能列表 -->
@@ -53,15 +58,19 @@
           <view class="menu-arrow">></view>
         </view>
 
-        <view class="menu-divider"></view>
+        <!-- 亲属绑定是老人端的功能（老人绑定自己的家属账号），家属端不显示该入口；
+             分隔线随入口一起隐藏，避免家属端出现两条相邻分割线 -->
+        <block wx:if="{{!isFamily}}">
+          <view class="menu-divider"></view>
 
-        <view class="menu-item" bindtap="onNavigateToFamily" hover-class="menu-item-hover">
-          <view class="menu-left">
-            <view class="menu-icon menu-icon-family"><image class="menu-icon-img" src="/images/icon-family.png" mode="aspectFit" /></view>
-            <view class="menu-label">我的家人</view>
+          <view class="menu-item" bindtap="onNavigateToFamily" hover-class="menu-item-hover">
+            <view class="menu-left">
+              <view class="menu-icon menu-icon-family"><image class="menu-icon-img" src="/images/icon-family.png" mode="aspectFit" /></view>
+              <view class="menu-label">亲属绑定</view>
+            </view>
+            <view class="menu-arrow">></view>
           </view>
-          <view class="menu-arrow">></view>
-        </view>
+        </block>
 
         <view class="menu-divider"></view>
 
@@ -111,4 +120,7 @@
 
   <!-- 底部自定义 tabBar -->
   <tab-bar current="profile" />
+
+  <!-- 修改个人信息弹层（点「设置」打开） -->
+  <profile-sheet id="profileSheet" bind:saved="onProfileSaved" />
 </view>

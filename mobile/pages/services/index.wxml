@@ -1,14 +1,7 @@
-<!-- 服务预约页 -->
-<view
-  class="page"
-  bindtouchstart="onTabTouchStart"
-  bindtouchmove="onTabTouchMove"
-  bindtouchend="onTabTouchEnd"
-  bindtouchcancel="onTabTouchCancel"
-  data-tab="services"
->
+<!-- 服务预约页：底栏「服务」已改为 SOS 入口，本页作为二级页打开（左上角返回） -->
+<view class="page">
   <!-- 自定义导航栏 -->
-  <navigation-bar title="服务预约" background="#ffffff" color="#1c1917" back="{{false}}" />
+  <navigation-bar title="服务预约" background="#F9F7F4" color="#1c1917" back="{{true}}" />
 
   <!-- 搜索框 -->
   <view class="search-bar">
@@ -30,8 +23,15 @@
 
   <!-- 主体：左侧分类导航 + 右侧对应服务列表 -->
   <view class="body">
-    <!-- 左侧分类导航（原顶部横向 Tab，改为竖向侧栏） -->
-    <scroll-view class="category-sidebar" scroll-y enable-flex show-scrollbar="{{false}}">
+    <!-- 左侧分类导航（原顶部横向 Tab，改为竖向侧栏）
+         高度：wxss calc 兜底 + onReady 实测值行内覆盖，Skyline 下缺一不可 -->
+    <scroll-view
+      class="category-sidebar"
+      style="{{bodyHeight ? 'height:' + bodyHeight + 'px' : ''}}"
+      scroll-y
+      enable-flex
+      show-scrollbar="{{false}}"
+    >
       <view class="category-list">
         <view
           wx:for="{{categories}}"
@@ -49,7 +49,7 @@
     <!-- 右侧服务列表（只看已上架的服务；高度由 wxss calc 兜底 + onReady 实测校正，Skyline 下必须有明确高度） -->
     <scroll-view
       class="service-list"
-      style="{{listHeight ? 'height:' + listHeight + 'px' : ''}}"
+      style="{{bodyHeight ? 'height:' + bodyHeight + 'px' : ''}}"
       scroll-y
       enable-flex
       show-scrollbar="{{false}}"
@@ -94,7 +94,4 @@
       </view>
     </scroll-view>
   </view>
-
-  <!-- 底部自定义 tabBar -->
-  <tab-bar current="services" />
 </view>

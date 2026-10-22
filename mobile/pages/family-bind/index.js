@@ -117,8 +117,8 @@ Page({
     }
     api.sendCode(phone).then((res) => {
       if (res.code === 200) {
-        const code = res.data
-        wx.showToast({ title: `验证码: ${code}`, icon: 'none', duration: 3000 })
+        // 验证码只发服务端通道（演示环境打印在服务端控制台），接口不回传
+        wx.showToast({ title: '验证码已发送', icon: 'none', duration: 3000 })
         let t = 60
         this.setData({ countdown: t })
         this._timer = setInterval(() => {

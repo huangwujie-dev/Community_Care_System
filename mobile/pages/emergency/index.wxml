@@ -6,7 +6,7 @@
 
     <!-- 状态提示 -->
     <view class="calling-text" wx:if="{{reporting}}">正在上报紧急求助...</view>
-    <view class="calling-text" wx:if="{{!reporting && triggered}}">请选择救助方式</view>
+    <view class="calling-text" wx:if="{{!reporting && triggered}}">请点「呼叫社区」联系工作人员</view>
     <view class="calling-text" wx:if="{{!reporting && reportError}}">上报失败，请点「呼叫社区」重试，或直接拨打电话</view>
 
     <!-- 位置信息 -->
@@ -20,14 +20,10 @@
       <text class="community-contact">{{providerContactText}}</text>
     </view>
 
-    <!-- 主操作：呼叫 120 / 呼叫社区（正圆按钮，上下排列）
+    <!-- 主操作：呼叫社区（正圆按钮）
          用 view 而非 button：Skyline 下 button 自带样式会破坏圆形，也更容易被 flex 压成椭圆 -->
     <view class="btn-main-col">
-      <view class="btn-circle" style="width:{{circleSize}}rpx;height:{{circleSize}}rpx;border-radius:50%;" hover-class="btn-circle-hover" bindtap="onCall120">
-        <view class="btn-icon">🚑</view>
-        <view class="btn-label">呼叫 120</view>
-      </view>
-      <view class="btn-circle" style="width:{{circleSize}}rpx;height:{{circleSize}}rpx;border-radius:50%;" hover-class="btn-circle-hover" bindtap="onNotifyCommunity">
+      <view class="btn-circle" style="width:{{circleSize}}rpx;height:{{circleSize}}rpx;border-radius: 50%;" hover-class="btn-circle-hover" bindtap="onNotifyCommunity">
         <view class="btn-icon">📞</view>
         <view class="btn-label">{{notifying ? '呼叫中' : '呼叫社区'}}</view>
         <view class="btn-sub" wx:if="{{communityPhone}}">{{communityPhone}}</view>

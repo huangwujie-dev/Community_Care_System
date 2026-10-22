@@ -52,6 +52,9 @@ export function getOrderList() { return request.get('/order/workOrder/list') }
 export function completeOrder(orderId, operatorId) {
   return request.post(`/order/workOrder/complete/${orderId}?operatorId=${operatorId}`)
 }
+export function startOrder(orderId, operatorId) {
+  return request.post(`/order/workOrder/start/${orderId}?operatorId=${operatorId}`)
+}
 export function assignProvider(orderId, providerId) {
   return request.post(`/order/workOrder/assignProvider/${orderId}?providerId=${providerId}`)
 }
@@ -92,6 +95,28 @@ export function saveServiceItem(data) { return request.post('/service/serviceIte
 export function updateServiceItem(data) { return request.put('/service/serviceItem/update', data) }
 export function deleteServiceItem(id) { return request.delete(`/service/serviceItem/${id}`) }
 export function getServiceCategories() { return request.get('/service/serviceCategory/list') }
+
+/**
+ * 图片访问前缀：数据库里存的是相对路径（如 /upload/avatar/2026/10/xxx.jpg），
+ * 浏览器实际访问要经过网关 /api/upload/**（网关已白名单放行，无需 token），
+ * 所以回显时统一拼这个前缀。
+ */
+export const FILE_BASE = '/api'
+
+/**
+ * 上传头像（老人/家属/服务商管理员/平台管理员通用）
+ * @param {File} file 图片文件（png/jpg/webp/gif，≤5MB）
+ * @returns {Promise<{data: {code: number, data: {avatar: string, url: string}}}>}
+ *          avatar 为相对路径；接口已写入 care_user.avatar，回显用 FILE_BASE + avatar
+ */
+export function uploadAvatar(file) {
+  const formData = new FormData()
+  formData.append('file', file)
+  return request.post('/user/avatar/upload', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+    timeout: 30000
+  })
+}
 
 /**
  * 上传服务照片（服务商上架服务时用，可多张）

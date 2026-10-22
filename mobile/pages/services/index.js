@@ -17,8 +17,6 @@ function coverOf(imagesJson) {
   return ''
 }
 
-const tabs = require('../../utils/tabs.js')
-
 Page({
   data: {
     activeCategory: '',
@@ -33,16 +31,10 @@ Page({
     refreshing: false,
     // 我的小区暂无任何服务商覆盖时置 true（列表顶部显示黄色提示横幅）
     noCommunityService: false,
-    // 服务列表可用高度（px）。Skyline 下竖向 scroll-view 必须有明确高度，
-    // 拿不到测量值时留空，由 wxss 的 calc 兜底
-    listHeight: 0
+    // 主体区（左侧分类栏 + 右侧服务列表）可用高度（px）。
+    // Skyline 下竖向 scroll-view 必须有明确高度，拿不到测量值时留空，由 wxss 的 calc 兜底
+    bodyHeight: 0
   },
-
-  /* 左右滑动切换底部 tab（左滑下一页 / 右滑上一页；竖向滚动不受影响） */
-  onTabTouchStart: tabs.onTabTouchStart,
-  onTabTouchMove: tabs.onTabTouchMove,
-  onTabTouchEnd: tabs.onTabTouchEnd,
-  onTabTouchCancel: tabs.onTabTouchCancel,
 
   onLoad(options) {
     // 支持从首页分类入口带分类进入；支持家属代叫服务：携带 elderlyUserId 时记录下来用于下单
@@ -66,7 +58,9 @@ Page({
     this.calcListHeight()
   },
 
-  /* 计算服务列表可用高度：视口高度 - 列表顶部偏移 - 底部 tabBar */
+  /* 计算主体区可用高度：视口高度 - 主体顶部偏移 - 底部安全区。
+     左侧分类栏和右侧服务列表共用这一个高度（两者顶部对齐、高度相同）。
+     本页是二级页，没有底部 tabBar，所以只减底部安全区 */
   calcListHeight() {
     try {
       if (typeof wx.createSelectorQuery !== 'function') return
@@ -75,19 +69,15 @@ Page({
         : (typeof wx.getSystemInfoSync === 'function' ? wx.getSystemInfoSync() : null)
       if (!info || !info.windowHeight) return
       const windowHeight = info.windowHeight
-      const windowWidth = info.windowWidth || 375
-      const rpx2px = windowWidth / 750
       const safeBottom = info.safeArea ? Math.max(0, (info.screenHeight || 0) - info.safeArea.bottom) : 0
-      // 底部 tabBar：内容约 140rpx + 底部安全区（见 components/tab-bar/tab-bar.wxss）
-      const tabBarHeight = 140 * rpx2px + safeBottom
       wx.createSelectorQuery()
-        .select('.service-list')
+        .select('.body')
         .boundingClientRect(rect => {
           if (!rect || !rect.top) return
-          const height = Math.round(windowHeight - rect.top - tabBarHeight)
+          const height = Math.round(windowHeight - rect.top - safeBottom)
           // 只在结果合理时采用，异常值继续沿用 wxss 兜底高度
           if (height > 200 && height < windowHeight) {
-            this.setData({ listHeight: height })
+            this.setData({ bodyHeight: height })
           }
         })
         .exec()

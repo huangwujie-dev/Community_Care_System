@@ -1,5 +1,5 @@
 page {
-  background: #fafaf9;
+  background: #F9F7F4;
 }
 
 /* Skyline 铁律：竖向滚动的 scroll-view 必须有明确高度（顶部扣除固定导航栏） */
@@ -35,14 +35,14 @@ page {
 /* 公告卡片 */
 .announcement-card {
   background: #ffffff;
-  border-radius: 16rpx;
+  border-radius: 20rpx;
   padding: 28rpx 28rpx 20rpx;
   margin-bottom: 20rpx;
   box-shadow: 0 2rpx 16rpx rgba(0, 0, 0, 0.06);
 }
 
 .announcement-card:active {
-  background: #fafaf9;
+  background: #F9F7F4;
 }
 
 .card-head {
@@ -54,8 +54,8 @@ page {
 .card-tag {
   font-size: 22rpx;
   color: #ffffff;
-  background: #ef4444;
-  border-radius: 8rpx;
+  background: #F76060;
+  border-radius: 20rpx;
   padding: 4rpx 14rpx;
   flex-shrink: 0;
 }
@@ -100,7 +100,7 @@ page {
   justify-content: space-between;
   margin-top: 18rpx;
   padding-top: 16rpx;
-  border-top: 1rpx solid #f5f5f4;
+  border-top: 1rpx solid #F2EDE7;
 }
 
 .card-publisher {

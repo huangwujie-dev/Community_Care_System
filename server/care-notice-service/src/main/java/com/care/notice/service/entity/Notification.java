@@ -38,12 +38,4 @@ public class Notification implements java.io.Serializable {
     @TableField(value = "content")
     private String content;
 
-    /** 1站内 2短信 3微信订阅消息 */
-    @TableField(value = "channel")
-    private Integer channel;
-
-    /** 是否已读 */
-    @TableField(value = "is_read")
-    private Integer isRead;
-
 }

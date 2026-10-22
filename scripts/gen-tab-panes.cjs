@@ -2,8 +2,9 @@
  * scripts/gen-tab-panes.cjs —— 由 tab 页生成容器页 swiper 用的 pane 组件
  *
  * 为什么需要它：
- *   底部 5 个 tab（首页/服务/订单/健康/我的）既要是「独立页面」（深链直达、二级页跳转），
+ *   底部 4 个 pane tab（首页/订单/健康/我的）既要是「独立页面」（深链直达、二级页跳转），
  *   又要在「容器页 pages/main/index」里作为 swiper 的一个 pane 被横向跟手滑动。
+ *   （底栏中间的 SOS 不是 pane，见 utils/tabs.js 的 item.pane=false）
  *   两者必须共用同一份逻辑与样式，否则改一处漏一处必然会漂移。
  *   小程序里页面文件不能被其它页面当组件引用，所以这里做一次机械转换：
  *
@@ -29,19 +30,18 @@ const MOBILE = path.join(ROOT, 'mobile')
 // extraPatches: 其它需要改写的 css 片段
 const MAP = [
   { page: 'index', pane: 'home', rootRule: '.page-scroll', rootExtra: [], patches: [] },
-  { page: 'services', pane: 'services', rootRule: '.page', rootExtra: [], patches: [] },
   {
     page: 'orders',
     pane: 'orders',
     rootRule: '.page',
-    rootExtra: ['height: 100%;', 'background: #fafaf9;', 'box-sizing: border-box;'],
+    rootExtra: ['height: 100%;', 'background: #F9F7F4;', 'box-sizing: border-box;'],
     patches: []
   },
   {
     page: 'health',
     pane: 'health',
     rootRule: '.page',
-    rootExtra: ['background-color: #fafaf9;', 'position: relative;'],
+    rootExtra: ['background-color: #F9F7F4;', 'position: relative;'],
     // 组件里有 5 个 pane 同时挂载，fixed 定位的元素会逃出 swiper-item 叠在别的 tab 上；
     // pane 根节点已 position: relative，改用 absolute 即可稳定地留在本页内
     patches: [[/position:\s*fixed;/g, 'position: absolute;']]
@@ -50,7 +50,7 @@ const MAP = [
     page: 'profile',
     pane: 'profile',
     rootRule: '.page',
-    rootExtra: ['background-color: #fafaf9;'],
+    rootExtra: ['background-color: #F9F7F4;'],
     patches: []
   }
 ]

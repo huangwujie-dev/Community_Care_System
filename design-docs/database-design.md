@@ -33,15 +33,15 @@ erDiagram
 | 2 | `care_family_bind` | 家属绑定关系 | `elderly_user_id`, `family_user_id`, `relation` |
 | 3 | `care_provider` | 服务商/机构 | `org_name`, `org_code`, `status` |
 | 4 | `care_provider_staff` | 服务人员 | `provider_id`, `user_id`, `job_title`, `status` |
-| 5 | `care_service_category` | 服务分类 | `name`, `icon`, `sort_order` |
+| 5 | `care_service_category` | 服务分类 | `name`, `icon` |
 | 6 | `care_service_item` | 平台服务项 | `category_id`, `name`, `unit`, `status` |
 | 7 | `care_provider_service` | 服务商定价 | `provider_id`, `item_id`, `price`, `status` |
 | 8 | `care_work_order` | 工单/订单 | `order_no`, `elderly_user_id`, `provider_id`, `item_id`, `status` |
 | 9 | `care_work_order_log` | 工单状态日志 | `order_id`, `old_status`, `new_status`, `operator_id` |
 | 10 | `care_health_record` | 健康档案 | `user_id`, `record_date`, `blood_pressure`, `blood_sugar` |
-| 11 | `care_emergency_event` | 紧急求助事件 | `user_id`, `event_type`, `location`, `status` |
+| 11 | `care_emergency_event` | 紧急求助事件 | `user_id`, `location`, `status` |
 | 12 | `care_evaluation` | 评价与投诉 | `order_id`, `to_provider_id`, `rating`, `is_complaint` |
-| 13 | `care_notification` | 通知消息 | `user_id`, `type`, `channel`, `is_read` |
+| 13 | `care_notification` | 通知消息 | `user_id`, `type`, `title`, `content` |
 | 14 | `care_system_config` | 系统配置 | `config_key`, `config_value` |
 
 ## 4. 关键设计说明

@@ -9,7 +9,7 @@
   bindrefresherrefresh="onRefresh"
 >
   <!-- 顶部导航栏：左侧显示「我的地址」小区，点击可切换（平台维护的支持服务的小区） -->
-  <navigation-bar title="首页" background="#ffffff" color="#1c1917" back="{{false}}">
+  <navigation-bar title="首页" background="#F9F7F4" color="#1c1917" back="{{false}}">
     <view slot="left" class="navbar-community" bindtap="onCommunityTap">
       <text class="navbar-community-name">{{communityName || '选择小区'}}</text>
       <text class="navbar-community-arrow">›</text>
@@ -34,31 +34,42 @@
     </view>
   </view>
 
-  <!-- 一键 SOS 紧急求助（仅老人账号显示，家属账号不提供 SOS） -->
-  <view class="sos-btn" wx:if="{{!isFamily}}" bindtap="onSOS">
-    <text class="sos-text">一键 SOS 紧急求助</text>
-  </view>
-
   <!-- 家属视角：正在查看绑定的老人 -->
   <view class="family-banner" wx:if="{{isFamily}}">
     <text class="family-banner__icon">👨‍👩‍👧</text>
-    <text class="family-banner__text" wx:if="{{hasTarget}}">正在查看：{{targetName}}{{targetRelation && targetRelation !== '本人' ? '（' + targetRelation + '）' : ''}} 的健康档案与订单</text>
+    <text class="family-banner__text" wx:if="{{hasTarget}}">正在查看：{{targetName}} 的健康档案与订单</text>
     <text class="family-banner__text" wx:else>暂未绑定老人账号，请联系老人在「亲属绑定」中绑定您</text>
   </view>
 
-  <!-- 快捷服务：两端同规格放大展示（老人 4 项 / 家属 5 项，均一行铺满） -->
-  <view class="quick-services quick--large {{isFamily ? 'cols-5' : 'cols-4'}}">
-    <view
-      class="quick-item"
-      wx:for="{{quickServices}}"
-      wx:key="id"
-      data-id="{{item.id}}"
-      bindtap="onQuickService"
-    >
-      <view class="quick-icon-box">
-        <text class="quick-icon">{{item.icon}}</text>
+  <!-- 快捷导航：左大卡「预约服务」+ 右侧两张小卡「发布需求 / 社区公告」 -->
+  <view class="nav-cards">
+    <view class="nav-card-main" bindtap="onQuickService" data-id="services">
+      <text class="nav-card-main__title">预约服务</text>
+      <text class="nav-card-main__desc">专业照护 上门服务</text>
+      <view class="nav-card-main__btn">
+        <text class="nav-card-main__btn-text">立即预约</text>
       </view>
-      <text class="quick-label">{{item.name}}</text>
+      <text class="nav-card-main__icon">🛎️</text>
+    </view>
+    <view class="nav-card-side">
+      <view class="nav-card-sub" bindtap="onQuickService" data-id="demand">
+        <view class="nav-card-sub__icon nav-card-sub__icon--green">
+          <text class="nav-card-sub__emoji">✏️</text>
+        </view>
+        <view class="nav-card-sub__info">
+          <text class="nav-card-sub__title">发布需求</text>
+          <text class="nav-card-sub__desc">提出个性化服务需求</text>
+        </view>
+      </view>
+      <view class="nav-card-sub" bindtap="onQuickService" data-id="announcements">
+        <view class="nav-card-sub__icon nav-card-sub__icon--blue">
+          <text class="nav-card-sub__emoji">📢</text>
+        </view>
+        <view class="nav-card-sub__info">
+          <text class="nav-card-sub__title">社区公告</text>
+          <text class="nav-card-sub__desc">了解社区最新动态</text>
+        </view>
+      </view>
     </view>
   </view>
 
@@ -84,11 +95,13 @@
   <view class="section">
     <view class="section-title">服务分类</view>
     <view class="service-grid">
-      <view class="service-card" wx:for="{{serviceList}}" wx:key="id" bindtap="onServiceDetail" data-id="{{item.id}}">
-        <text class="service-icon">{{item.icon}}</text>
-        <text class="service-name">{{item.name}}</text>
-        <text class="service-desc">{{item.desc}}</text>
-      </view>
+        <view class="service-card" wx:for="{{serviceList}}" wx:key="id" bindtap="onServiceDetail" data-id="{{item.id}}">
+          <view class="service-info">
+            <text class="service-name">{{item.name}}</text>
+            <text class="service-desc">{{item.desc}}</text>
+          </view>
+          <text class="service-icon">{{item.icon}}</text>
+        </view>
     </view>
   </view>
 

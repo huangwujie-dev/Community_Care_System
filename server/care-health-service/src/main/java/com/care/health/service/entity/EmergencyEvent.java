@@ -6,7 +6,6 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import java.time.LocalDateTime;
 
 /**
  * 紧急求助事件 实体类
@@ -26,10 +25,6 @@ public class EmergencyEvent implements java.io.Serializable {
     @TableField(value = "user_id")
     private Long userId;
 
-    /** 1一键呼叫 2跌倒检测 3健康异常 */
-    @TableField(value = "event_type")
-    private Integer eventType;
-
     /** 位置 */
     @TableField(value = "location")
     private String location;
@@ -37,13 +32,5 @@ public class EmergencyEvent implements java.io.Serializable {
     /** 0待处理 1处理中 2已处理 3误报 */
     @TableField(value = "status")
     private Integer status;
-
-    /** 处理人 */
-    @TableField(value = "handled_by")
-    private Long handledBy;
-
-    /** 处理时间 */
-    @TableField(value = "handled_at")
-    private LocalDateTime handledAt;
 
 }

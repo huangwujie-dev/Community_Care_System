@@ -1,0 +1,107 @@
+<!-- 修改个人信息弹层（底部半屏）
+     交互约定与 record-sheet 完全一致：
+       · 从底部上滑出现，顶部短横线是下拉关闭手柄
+       · 头部左上「取消」、右上「保存」——按钮常驻顶部，不随内容滚动
+       · 表单区用显式高度的 scroll-view 承载（Skyline 竖向滚动必须显式高度） -->
+<view class="sheet-root" wx:if="{{visible}}">
+  <!-- 遮罩：点击关闭 -->
+  <view class="sheet-mask {{show ? 'sheet-mask--show' : ''}}" bindtap="onMaskTap"></view>
+
+  <!-- 弹层主体：位置由 offset(px) 驱动，关闭态停在屏幕外 -->
+  <view
+    class="sheet {{dragging ? 'sheet--dragging' : ''}}"
+    style="transform: translateY({{offset}}px)"
+  >
+    <!-- 顶部短横线（下拉手柄） -->
+    <view
+      class="sheet-grip"
+      data-zone="head"
+      bindtouchstart="onTouchStart"
+      bindtouchmove="onTouchMove"
+      bindtouchend="onTouchEnd"
+      bindtouchcancel="onTouchEnd"
+    >
+      <view class="sheet-grip-bar"></view>
+    </view>
+
+    <!-- 头部：左上取消 / 标题 / 右上保存 -->
+    <view
+      class="sheet-header"
+      data-zone="head"
+      bindtouchstart="onTouchStart"
+      bindtouchmove="onTouchMove"
+      bindtouchend="onTouchEnd"
+      bindtouchcancel="onTouchEnd"
+    >
+      <view class="sheet-cancel" bindtap="onCancel" hover-class="sheet-btn-hover">取消</view>
+      <text class="sheet-title">修改个人信息</text>
+      <view class="sheet-save" bindtap="onSubmit" hover-class="sheet-btn-hover">保存</view>
+    </view>
+
+    <!-- 表单：显式高度 scroll-view -->
+    <scroll-view
+      class="sheet-body"
+      style="height: {{bodyHeight}}px"
+      scroll-y
+      enable-flex
+      show-scrollbar="{{false}}"
+      data-zone="body"
+      bindscroll="onBodyScroll"
+      bindtouchstart="onTouchStart"
+      bindtouchmove="onTouchMove"
+      bindtouchend="onTouchEnd"
+      bindtouchcancel="onTouchEnd"
+    >
+      <view class="sheet-form">
+        <view class="form-item">
+          <text class="label">昵称</text>
+          <input
+            class="input"
+            type="text"
+            maxlength="12"
+            value="{{form.realName}}"
+            bindinput="onNameInput"
+            placeholder="请输入昵称（最多 12 个字）"
+          />
+        </view>
+
+        <view class="form-item">
+          <text class="label">手机号码</text>
+          <input
+            class="input"
+            type="number"
+            maxlength="11"
+            value="{{form.phone}}"
+            bindinput="onPhoneInput"
+            placeholder="请输入 11 位手机号"
+          />
+        </view>
+
+        <view class="form-item">
+          <text class="label">性别</text>
+          <picker mode="selector" range="{{genderOptions}}" value="{{form.gender}}" bindchange="onGenderChange">
+            <view class="picker">{{genderOptions[form.gender]}}</view>
+          </picker>
+        </view>
+
+        <view class="form-item">
+          <text class="label">身份证号</text>
+          <input
+            class="input"
+            type="text"
+            maxlength="18"
+            value="{{form.idCard}}"
+            bindinput="onIdCardInput"
+            placeholder="选填，18 位身份证号"
+          />
+          <text class="item-hint">填写后会自动按第 17 位推断性别</text>
+        </view>
+
+        <text class="form-hint">手机号用于登录与接单联系，修改后下次请用新号码登录。</text>
+      </view>
+    </scroll-view>
+
+    <!-- 底部安全区占位 -->
+    <view class="sheet-safe" style="height: {{safeBottom}}px"></view>
+  </view>
+</view>

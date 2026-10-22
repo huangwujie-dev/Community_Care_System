@@ -1,5 +1,5 @@
 page {
-  background: #fafaf9;
+  background: #F9F7F4;
 }
 
 /* Skyline 铁律：竖向滚动的 scroll-view 必须有明确高度（顶部扣除固定导航栏） */
@@ -13,7 +13,7 @@ page {
 
 .detail-card {
   background: #ffffff;
-  border-radius: 16rpx;
+  border-radius: 20rpx;
   padding: 36rpx 32rpx;
   margin-top: 24rpx;
   box-shadow: 0 2rpx 16rpx rgba(0, 0, 0, 0.06);
@@ -28,8 +28,8 @@ page {
 .detail-tag {
   font-size: 22rpx;
   color: #ffffff;
-  background: #ef4444;
-  border-radius: 8rpx;
+  background: #F76060;
+  border-radius: 20rpx;
   padding: 4rpx 14rpx;
 }
 

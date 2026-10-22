@@ -63,7 +63,8 @@
         <div class="header-actions">
           <!-- 当前登录用户：头像 + 机构名/角色 + 退出登录（消息图标左侧） -->
           <div class="header-user">
-            <el-avatar :size="32" :icon="UserFilled" class="user-avatar" />
+            <!-- 当前登录账号的头像：点击可更换（上传后即时生效） -->
+            <UserAvatar :size="32" />
             <div class="user-meta">
               <p class="user-name">{{ auth?.orgName || auth?.realName || '服务商' }}</p>
               <p class="user-role">{{ auth?.roleName || '服务商管理员' }}</p>
@@ -95,12 +96,12 @@ import {
   User,
   Star,
   Postcard,
-  UserFilled,
   Bell,
   LocationInformation,
   Setting,
   SwitchButton
 } from '@element-plus/icons-vue'
+import UserAvatar from '../components/UserAvatar.vue'
 import { getAuth, clearAuth } from '../auth'
 import { logout as logoutApi } from '../api'
 
@@ -196,11 +197,7 @@ async function handleLogout() {
   margin-right: 2px;
 }
 
-.user-avatar {
-  background-color: var(--care-border);
-  color: var(--care-text-secondary);
-  flex-shrink: 0;
-}
+/* 头像样式在 components/UserAvatar.vue 内（自带悬停蒙层与上传中状态） */
 
 .user-meta {
   line-height: 1.25;

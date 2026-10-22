@@ -188,12 +188,6 @@ Page({
     })
   },
 
-  onCall120() {
-    wx.makePhoneCall({
-      phoneNumber: '120'
-    })
-  },
-
   /* 点击联系人卡片直接拨号 */
   onCallContact(e) {
     const phone = e.currentTarget.dataset.phone

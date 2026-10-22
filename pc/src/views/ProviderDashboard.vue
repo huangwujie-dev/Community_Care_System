@@ -56,7 +56,15 @@
               派单
             </el-button>
             <el-button
-              v-if="row.status === 2 || row.status === 3"
+              v-if="row.status === 2"
+              link
+              type="primary"
+              @click="handleStart(row)"
+            >
+              开始服务
+            </el-button>
+            <el-button
+              v-if="row.status === 3"
               link
               type="success"
               @click="handleComplete(row)"
@@ -115,6 +123,7 @@ import {
   getEvaluations,
   getStaffByProvider,
   dispatchOrder,
+  startOrder,
   completeOrder,
   getServiceItems
 } from '../api'
@@ -234,6 +243,21 @@ async function handleDispatch() {
     ElMessage.error(err.response?.data?.message || '派单失败')
   } finally {
     dispatching.value = false
+  }
+}
+
+// === 开始服务（已派单 2 → 服务中 3） ===
+async function handleStart(row) {
+  try {
+    const res = await startOrder(row.id, getProviderId())
+    if (res.data.code === 200) {
+      ElMessage.success('已开始服务')
+      await loadTodayTasks()
+    } else {
+      ElMessage.error(res.data.message || '操作失败')
+    }
+  } catch (err) {
+    ElMessage.error(err.response?.data?.message || '操作失败')
   }
 }
 

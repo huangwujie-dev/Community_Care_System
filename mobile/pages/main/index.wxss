@@ -4,7 +4,7 @@
 
 .tabs-root {
   height: 100vh;
-  background: #e7e5e4;
+  background: #EDE7E0;
   overflow: hidden;
 }
 

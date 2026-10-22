@@ -45,6 +45,10 @@ public class User extends BaseEntity implements java.io.Serializable {
     @TableField(value = "id_card")
     private String idCard;
 
+    /** 性别：0未填写 1男 2女（小程序「设置」可改；填了身份证会自动按第 17 位推断） */
+    @TableField(value = "gender")
+    private Integer gender;
+
     /** 角色：1老人 2家属 3服务商管理员 4服务人员 9平台管理员 */
     @TableField(value = "role")
     private Integer role;

@@ -28,10 +28,6 @@ public class ServiceCategory implements java.io.Serializable {
     @TableField("icon")
     private String icon;
 
-    /** 排序 */
-    @TableField("sort_order")
-    private Integer sortOrder;
-
     /** 创建时间 */
     @TableField("created_at")
     private LocalDateTime createdAt;

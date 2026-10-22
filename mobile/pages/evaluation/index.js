@@ -100,14 +100,13 @@ Page({
       isComplaint: 0
     }).then(res => {
       if (res.code === 200 || res.code === 0 || res.success) {
-        // 评价完成后工单从「待评价」推进为「已完成」
-        return api.updateOrder({ id: Number(orderId), status: 5 })
+        // 工单状态由评价服务落库时同步推进为「已完成」，前端无需再调 updateOrder
+        wx.hideLoading()
+        wx.showToast({ title: '评价成功', icon: 'success' })
+        setTimeout(() => wx.navigateBack(), 1200)
+      } else {
+        throw new Error(res.message || '提交失败')
       }
-      throw new Error(res.message || '提交失败')
-    }).then(() => {
-      wx.hideLoading()
-      wx.showToast({ title: '评价成功', icon: 'success' })
-      setTimeout(() => wx.navigateBack(), 1200)
     }).catch(() => {
       wx.hideLoading()
       this.setData({ submitting: false })

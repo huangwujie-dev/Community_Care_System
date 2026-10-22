@@ -1,0 +1,150 @@
+/* 修改个人信息弹层（底部半屏）
+   位置动画全部由行内 transform: translateY(offset px) 驱动，与 record-sheet 同一套实现 */
+
+/* 遮罩 */
+.sheet-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: 300;
+}
+
+.sheet-mask--show {
+  opacity: 1;
+}
+
+/* 弹层主体 */
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #ffffff;
+  border-radius: 20rpx 20rpx 0 0;
+  overflow: hidden;
+  box-shadow: 0 -8rpx 32rpx rgba(0, 0, 0, 0.08);
+  transition: transform 0.3s cubic-bezier(0.22, 0.61, 0.36, 1);
+  z-index: 301;
+}
+
+/* 拖动中禁用过渡，保证跟手 */
+.sheet--dragging {
+  transition: none;
+}
+
+/* 顶部短横线：高度必须与 js 里的 GRIP_PX 一致（52rpx = 26px @375） */
+.sheet-grip {
+  height: 52rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sheet-grip-bar {
+  width: 72rpx;
+  height: 8rpx;
+  border-radius: 999rpx;
+  background: #d6d3d1;
+}
+
+/* 头部：左上取消 / 居中标题 / 右上保存
+   .sheet-title 绝对定位撑满整条头部会盖住两侧按钮命中区 → 按钮 z-index:1 + 标题左右留 180rpx */
+.sheet-header {
+  position: relative;
+  height: 100rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24rpx;
+  box-sizing: border-box;
+}
+
+.sheet-cancel,
+.sheet-save {
+  position: relative;
+  z-index: 1;
+  font-size: 30rpx;
+  color: #78716c;
+  padding: 12rpx 16rpx;
+  border-radius: 999rpx;
+}
+
+.sheet-save {
+  color: #48A888;
+  font-weight: 600;
+}
+
+.sheet-title {
+  position: absolute;
+  left: 180rpx;
+  right: 180rpx;
+  display: block;
+  text-align: center;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #1c1917;
+}
+
+.sheet-btn-hover {
+  opacity: 0.6;
+}
+
+/* 表单滚动区 */
+.sheet-body {
+  width: 100%;
+}
+
+.sheet-form {
+  padding: 8rpx 32rpx 32rpx;
+}
+
+.form-item {
+  background: #F2EDE7;
+  border-radius: 20rpx;
+  padding: 20rpx 24rpx;
+  margin-bottom: 20rpx;
+}
+
+.label {
+  display: block;
+  font-size: 26rpx;
+  color: #78716c;
+  margin-bottom: 10rpx;
+}
+
+.input {
+  font-size: 32rpx;
+  color: #1c1917;
+  padding: 4rpx 0;
+}
+
+.picker {
+  font-size: 32rpx;
+  color: #1c1917;
+  padding: 4rpx 0;
+}
+
+.item-hint {
+  display: block;
+  font-size: 22rpx;
+  color: #a8a29e;
+  margin-top: 8rpx;
+}
+
+.form-hint {
+  display: block;
+  font-size: 22rpx;
+  color: #a8a29e;
+  margin-top: 4rpx;
+  line-height: 32rpx;
+}
+
+/* 底部安全区 */
+.sheet-safe {
+  width: 100%;
+}

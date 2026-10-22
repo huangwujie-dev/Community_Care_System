@@ -53,19 +53,23 @@ public class EvaluationController {
     }
 
     /**
-     * 新增
+     * 新增评价：评价人身份取网关注入的 X-User-Id，不信任请求体
      */
     @PostMapping("/save")
-    public R<Boolean> save(@RequestBody Evaluation record) {
-        return R.ok(evaluationService.saveOrUpdateRecord(record));
+    public R<Boolean> save(@RequestBody Evaluation record,
+                            @RequestHeader(value = "X-User-Id", required = false) Long userId,
+                            @RequestHeader(value = "X-User-Role", required = false) Integer role) {
+        return R.ok(evaluationService.saveOrUpdateRecord(record, userId, role));
     }
 
     /**
-     * 更新
+     * 更新评价（仅评价人本人或平台运营）
      */
     @PutMapping("/update")
-    public R<Boolean> update(@RequestBody Evaluation record) {
-        return R.ok(evaluationService.saveOrUpdateRecord(record));
+    public R<Boolean> update(@RequestBody Evaluation record,
+                              @RequestHeader(value = "X-User-Id", required = false) Long userId,
+                              @RequestHeader(value = "X-User-Role", required = false) Integer role) {
+        return R.ok(evaluationService.saveOrUpdateRecord(record, userId, role));
     }
 
     /**

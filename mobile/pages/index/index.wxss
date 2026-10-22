@@ -1,13 +1,13 @@
 /* 页面背景 */
 page {
-  background: #ffffff;
+  background: #F9F7F4;
   font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
 }
 
 /* 滚动容器 */
 .page-scroll {
   height: 100vh;
-  background: #ffffff;
+  background: #F9F7F4;
 }
 
 /* 隐藏滚动条 */
@@ -29,7 +29,7 @@ page {
 
 .navbar-community-name {
   font-size: 24rpx;
-  color: #0f766e;
+  color: #3B8C71;
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
@@ -39,7 +39,7 @@ page {
 
 .navbar-community-arrow {
   font-size: 26rpx;
-  color: #0d9488;
+  color: #48A888;
   flex-shrink: 0;
 }
 
@@ -47,7 +47,7 @@ page {
 .greeting-card {
   background: #ffffff;
   margin: 32rpx 32rpx;
-  border-radius: 16rpx;
+  border-radius: 20rpx;
   padding: 32rpx;
   display: flex;
   justify-content: space-between;
@@ -69,7 +69,7 @@ page {
   border-radius: 50%;
   flex-shrink: 0;
   margin-right: 20rpx;
-  background: #f5f5f4;
+  background: #F2EDE7;
 }
 
 .greeting-info {
@@ -93,7 +93,7 @@ page {
 
 .greeting-community {
   font-size: 26rpx;
-  color: #0d9488;
+  color: #48A888;
   margin-top: 8rpx;
   font-weight: 500;
 }
@@ -121,32 +121,9 @@ page {
 
 .weather-temp {
   font-size: 28rpx;
-  color: #0d9488;
+  color: #48A888;
   font-weight: 600;
   margin-top: 4rpx;
-}
-
-/* SOS 按钮 */
-.sos-btn {
-  background: #dc2626;
-  margin: 0 32rpx 24rpx;
-  border-radius: 16rpx;
-  padding: 28rpx;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  box-shadow: 0 4rpx 20rpx rgba(220, 38, 38, 0.3);
-}
-
-.sos-btn:active {
-  opacity: 0.85;
-}
-
-.sos-text {
-  font-size: 36rpx;
-  font-weight: 700;
-  color: #ffffff;
-  letter-spacing: 4rpx;
 }
 
 /* 家属视角：查看对象横幅 */
@@ -155,9 +132,9 @@ page {
   align-items: center;
   gap: 12rpx;
   margin: 0 32rpx 24rpx;
-  background: #f0fdfa;
-  border: 1rpx solid #99f6e4;
-  border-radius: 16rpx;
+  background: #E9F5F1;
+  border: 1rpx solid #C7E8DC;
+  border-radius: 20rpx;
   padding: 24rpx;
 }
 
@@ -168,70 +145,136 @@ page {
 
 .family-banner__text {
   font-size: 24rpx;
-  color: #0f766e;
+  color: #3B8C71;
   line-height: 36rpx;
 }
 
-/* 快捷服务 */
-/* 快捷服务：单行 6 个，紧凑排布 */
-.quick-services {
+/* 快捷导航：左大卡「预约服务」+ 右侧两张堆叠小卡「发布需求 / 社区公告」 */
+.nav-cards {
   display: flex;
+  align-items: stretch;
+  gap: 16rpx;
   margin: 0 32rpx 24rpx;
+}
+
+/* 左侧大卡：主题绿渐变 + 白色胶囊按钮 + 右下角装饰图标 */
+.nav-card-main {
+  width: 55%;
+  box-sizing: border-box;
+  border-radius: 20rpx;
+  padding: 28rpx;
+  background: linear-gradient(135deg, #6CC0A6, #48A888);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 6rpx 20rpx rgba(13, 148, 136, 0.25);
+}
+
+.nav-card-main:active {
+  opacity: 0.9;
+}
+
+.nav-card-main__title {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.nav-card-main__desc {
+  font-size: 22rpx;
+  color: rgba(255, 255, 255, 0.85);
+  margin-top: 8rpx;
+}
+
+.nav-card-main__btn {
+  align-self: flex-start;
   background: #ffffff;
-  border-radius: 16rpx;
-  padding: 24rpx 8rpx;
+  border-radius: 999rpx;
+  padding: 8rpx 26rpx;
+  margin-top: 24rpx;
+}
+
+.nav-card-main__btn-text {
+  font-size: 22rpx;
+  color: #3B8C71;
+  font-weight: 600;
+}
+
+.nav-card-main__icon {
+  position: absolute;
+  right: 12rpx;
+  bottom: 4rpx;
+  font-size: 88rpx;
+  opacity: 0.9;
+}
+
+/* 右侧小卡列：两张等高堆叠 */
+.nav-card-side {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.nav-card-sub {
+  flex: 1;
+  background: #ffffff;
+  border-radius: 20rpx;
+  padding: 20rpx 24rpx;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
   box-shadow: 0 2rpx 16rpx rgba(0, 0, 0, 0.06);
 }
 
-.quick-item {
-  width: 16.66%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+.nav-card-sub:active {
+  background: #F9F7F4;
 }
 
-.quick-icon-box {
-  width: 64rpx;
-  height: 64rpx;
-  border-radius: 50%;
-  background: #f0fdfa;
+.nav-card-sub__icon {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 20rpx;
   display: flex;
   justify-content: center;
   align-items: center;
-  margin-bottom: 8rpx;
+  margin-right: 20rpx;
+  flex-shrink: 0;
 }
 
-.quick-icon {
+.nav-card-sub__icon--green {
+  background: #f0fdf4;
+}
+
+.nav-card-sub__icon--blue {
+  background: #eff6ff;
+}
+
+.nav-card-sub__emoji {
+  font-size: 36rpx;
+}
+
+.nav-card-sub__info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.nav-card-sub__title {
   font-size: 28rpx;
+  font-weight: 600;
+  color: #1c1917;
 }
 
-.quick-label {
+.nav-card-sub__desc {
   font-size: 20rpx;
-  color: #44403c;
+  color: #a8a29e;
+  margin-top: 4rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-/* 放大规格（老人/家属同款）：老人 4 项、家属 5 项，各自一行铺满 */
-.quick--large.cols-4 .quick-item {
-  width: 25%;
-}
-
-.quick--large.cols-5 .quick-item {
-  width: 20%;
-}
-
-.quick--large .quick-icon-box {
-  width: 84rpx;
-  height: 84rpx;
-  margin-bottom: 12rpx;
-}
-
-.quick--large .quick-icon {
-  font-size: 40rpx;
-}
-
-.quick--large .quick-label {
-  font-size: 24rpx;
 }
 
 /* 区域标题 */
@@ -256,16 +299,27 @@ page {
 .service-card {
   width: calc(50% - 8rpx);
   background: #ffffff;
-  border-radius: 16rpx;
+  border-radius: 20rpx;
   padding: 32rpx 24rpx;
   box-sizing: border-box;
   box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+  /* 图标在右：左侧文字块占满剩余宽度，右侧图标不压缩 */
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.service-info {
+  flex: 1;
+  min-width: 0;
 }
 
 .service-icon {
-  font-size: 48rpx;
-  display: block;
-  margin-bottom: 12rpx;
+  font-size: 72rpx;
+  line-height: 1;
+  margin-left: 16rpx;
+  flex-shrink: 0;
 }
 
 .service-name {
@@ -287,7 +341,7 @@ page {
 /* 可视区高度 = 单条 .announcement-item 128rpx x 2 条 + 容器上下内边距 8rpx x 2 = 272rpx，正好展示 2 条 */
 .announcement-list {
   background: #ffffff;
-  border-radius: 16rpx;
+  border-radius: 20rpx;
   padding: 8rpx 24rpx;
   box-shadow: 0 2rpx 16rpx rgba(0, 0, 0, 0.06);
   height: 272rpx;
@@ -304,7 +358,7 @@ page {
 /* 公告数为 0 时的空态容器（非 scroll-view） */
 .section .announcement-empty {
   background: #ffffff;
-  border-radius: 16rpx;
+  border-radius: 20rpx;
   box-shadow: 0 2rpx 16rpx rgba(0, 0, 0, 0.06);
 }
 
@@ -314,7 +368,7 @@ page {
   height: 128rpx;
   box-sizing: border-box;
   padding: 20rpx 0;
-  border-bottom: 1rpx solid #f5f5f4;
+  border-bottom: 1rpx solid #F2EDE7;
 }
 
 .announcement-item:last-child {
@@ -324,8 +378,8 @@ page {
 .announcement-tag {
   font-size: 22rpx;
   color: #ffffff;
-  background: #0d9488;
-  border-radius: 8rpx;
+  background: #48A888;
+  border-radius: 20rpx;
   padding: 4rpx 12rpx;
   margin-right: 20rpx;
   flex-shrink: 0;
@@ -333,7 +387,7 @@ page {
 
 /* 按公告类型配色：通知-红 活动-绿 提醒-蓝 */
 .announcement-tag.tag--notice {
-  background: #ef4444;
+  background: #F76060;
 }
 
 .announcement-tag.tag--activity {
@@ -381,5 +435,5 @@ page {
 }
 /* 定位失败时的引导样式（可点击重试） */
 .weather-city--fail {
-  color: #4A90D9;
+  color: #48A888;
 }

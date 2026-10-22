@@ -1,6 +1,6 @@
 /* 家属健康数据页样式 */
 page {
-  background-color: #fafaf9;
+  background-color: #F9F7F4;
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
 }
 
@@ -27,7 +27,7 @@ page {
   margin: 0 32rpx 16rpx;
   padding: 20rpx 28rpx;
   background: #ffffff;
-  border-radius: 16rpx;
+  border-radius: 20rpx;
   box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.03);
 }
 
@@ -80,7 +80,7 @@ page {
 .trend-value {
   font-size: 28rpx;
   font-weight: 700;
-  color: #0d9488;
+  color: #48A888;
 }
 
 .trend-tip {
@@ -109,7 +109,7 @@ page {
   display: flex;
   margin: 32rpx 32rpx;
   background: #ffffff;
-  border-radius: 16rpx;
+  border-radius: 20rpx;
   padding: 8rpx;
   box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.03);
 }
@@ -120,12 +120,12 @@ page {
   padding: 16rpx 0;
   font-size: 28rpx;
   color: #78716c;
-  border-radius: 12rpx;
+  border-radius: 20rpx;
   transition: all 0.3s;
 }
 
 .tab-active {
-  background: #0d9488;
+  background: #48A888;
   color: #ffffff;
   font-weight: 600;
 }
@@ -174,12 +174,12 @@ page {
 .legend-dot {
   width: 16rpx;
   height: 16rpx;
-  border-radius: 4rpx;
+  border-radius: 20rpx;
   margin-right: 8rpx;
 }
 
 .legend-systolic {
-  background: #dc2626;
+  background: #F76060;
 }
 
 .legend-diastolic {
@@ -217,14 +217,14 @@ page {
 
 .bar {
   width: 24rpx;
-  border-radius: 6rpx 6rpx 0 0;
+  border-radius: 20rpx 20rpx 0 0;
   position: relative;
   min-height: 20rpx;
   transition: height 0.5s ease;
 }
 
 .bar-systolic {
-  background: #dc2626;
+  background: #F76060;
 }
 
 .bar-diastolic {
@@ -233,7 +233,7 @@ page {
 
 .bar-sugar {
   width: 48rpx;
-  background: #0d9488;
+  background: #48A888;
 }
 
 .bar-value {
@@ -267,7 +267,7 @@ page {
 
 .record-item {
   background: #ffffff;
-  border-radius: 16rpx;
+  border-radius: 20rpx;
   padding: 24rpx;
   box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.03);
 }
@@ -292,10 +292,10 @@ page {
 
 .metric-tag {
   font-size: 24rpx;
-  color: #0d9488;
-  background: #ccfbf1;
+  color: #48A888;
+  background: #C7E8DC;
   padding: 6rpx 16rpx;
-  border-radius: 8rpx;
+  border-radius: 20rpx;
 }
 
 .record-note {

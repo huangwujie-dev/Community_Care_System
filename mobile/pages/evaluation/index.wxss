@@ -1,5 +1,5 @@
 page {
-  background: #fafaf9;
+  background: #F9F7F4;
 }
 
 /* Skyline 铁律：竖向滚动的 scroll-view 必须有明确高度 */
@@ -13,7 +13,7 @@ page {
 
 .section {
   background: #fff;
-  border-radius: 16rpx;
+  border-radius: 20rpx;
   padding: 28rpx;
   margin-top: 24rpx;
   box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
@@ -61,7 +61,7 @@ page {
 .star {
   font-size: 72rpx;
   line-height: 1;
-  color: #e7e5e4;
+  color: #EDE7E0;
 }
 
 .star--on {
@@ -86,15 +86,15 @@ page {
   padding: 12rpx 28rpx;
   font-size: 24rpx;
   color: #57534e;
-  background: #f5f5f4;
-  border-radius: 28rpx;
+  background: #F2EDE7;
+  border-radius: 20rpx;
   border: 1rpx solid transparent;
 }
 
 .tag--on {
-  color: #0d9488;
-  background: #f0fdfa;
-  border-color: #0d9488;
+  color: #48A888;
+  background: #E9F5F1;
+  border-color: #48A888;
 }
 
 /* 评价内容 */
@@ -105,8 +105,8 @@ page {
   box-sizing: border-box;
   font-size: 26rpx;
   color: #1c1917;
-  background: #fafaf9;
-  border-radius: 12rpx;
+  background: #F9F7F4;
+  border-radius: 20rpx;
 }
 
 .content-placeholder {
@@ -136,11 +136,11 @@ page {
 }
 
 .btn-submit {
-  background: #0d9488;
+  background: #48A888;
   color: #fff;
   font-size: 30rpx;
   font-weight: 600;
-  border-radius: 44rpx;
+  border-radius: 20rpx;
   line-height: 88rpx;
   height: 88rpx;
 }

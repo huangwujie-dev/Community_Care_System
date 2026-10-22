@@ -1,7 +1,7 @@
 <!-- 发布服务需求页 -->
 <view class="page">
   <!-- 自定义导航栏 -->
-  <navigation-bar title="发布服务需求" background="#ffffff" color="#1c1917" back="{{true}}" />
+  <navigation-bar title="发布服务需求" background="#F9F7F4" color="#1c1917" back="{{true}}" />
 
   <scroll-view class="demand-body" style="height: calc(100vh - 108px - {{statusBarHeight}}px - {{safeBottom}}px)" scroll-y enable-flex show-scrollbar="{{false}}">
     <!-- 服务分类 -->

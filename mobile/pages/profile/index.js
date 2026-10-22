@@ -159,9 +159,12 @@ Page({
     wx.showLoading({ title: '保存中', mask: true })
     api.updateUser({ id: userInfo.id, realName: name }).then((r) => {
       wx.hideLoading()
-      const okRes = r && (r.code === 200 || r.code === 0 || r.success)
+      // 必须同时校验 data：后端更新 0 行时会返回 code!=200，data=false 也一律视为失败，
+      // 否则会出现「提示已更新，但数据库没变」的假成功
+      const okRes = r && (r.code === 200 || r.code === 0 || r.success) && r.data !== false
       if (!okRes) {
-        wx.showToast({ title: (r && r.message) || '保存失败', icon: 'none' })
+        const tip = r && r.code === 401 ? '登录已过期，请重新登录' : ((r && r.message) || '保存失败')
+        wx.showToast({ title: tip, icon: 'none' })
         return
       }
       // 缓存里只改昵称，其余字段（token/头像/小区）原样保留
@@ -255,15 +258,23 @@ Page({
     nav.open('/pages/community/index')
   },
 
-  /** 设置：修改服务器地址（真机连不上后端时，输入电脑最新 IPv4） */
+  /** 设置：底部弹层修改个人信息（昵称 / 手机号 / 身份证号） */
   onNavigateToSettings() {
-    api.promptServerAddress().then((ip) => {
-      if (!ip) {
-        wx.showToast({ title: '连接失败，请检查 IP', icon: 'none' })
-        return
-      }
-      wx.showToast({ title: '已连接 ' + ip, icon: 'success' })
-    })
+    const sheet = this.selectComponent('#profileSheet')
+    if (!sheet) {
+      wx.showToast({ title: '页面未就绪，请重试', icon: 'none' })
+      return
+    }
+    sheet.open()
+  },
+
+  /** 弹层保存成功：同步我的页展示的昵称与手机号 */
+  onProfileSaved(e) {
+    const d = (e && e.detail) || {}
+    const patch = {}
+    if (d.realName) patch['userInfo.name'] = d.realName
+    if (d.phone) patch['userInfo.phone'] = d.phone
+    if (Object.keys(patch).length) this.setData(patch)
   },
 
   onLogout() {

@@ -1,6 +1,8 @@
 package com.care.user.service.controller;
 
 import com.care.common.R;
+import com.care.common.security.RequireRole;
+import com.care.common.security.Roles;
 import com.care.user.service.dto.LoginRequest;
 import com.care.user.service.dto.LoginResponse;
 import com.care.user.service.dto.MobileLoginRequest;
@@ -48,13 +50,14 @@ public class UserController {
     // ==================== 小程序端接口 ====================
 
     /**
-     * 发送短信验证码
+     * 发送短信验证码。
+     * 验证码不通过响应返回（演示环境输出在服务端控制台，见 MockSmsSender）。
      */
     @PostMapping("/send-code")
     public R<String> sendCode(@RequestParam("phone") String phone) {
         try {
-            String code = userService.sendCode(phone);
-            return R.ok(code);
+            userService.sendCode(phone);
+            return R.ok("验证码已发送");
         } catch (RuntimeException e) {
             return R.error(400, e.getMessage());
         }
@@ -113,8 +116,9 @@ public class UserController {
     }
 
     /**
-     * 查询列表
+     * 查询列表（管理端：平台 9 / 服务商 3）
      */
+    @RequireRole({Roles.ADMIN, Roles.PROVIDER})
     @GetMapping("/list")
     public R<List<User>> list() {
         return R.ok(userService.list());
@@ -129,24 +133,50 @@ public class UserController {
     }
 
     /**
-     * 新增
+     * 新增（仅平台管理员）
      */
+    @RequireRole({Roles.ADMIN})
     @PostMapping("/save")
     public R<Boolean> save(@RequestBody User record) {
         return R.ok(userService.saveOrUpdateRecord(record));
     }
 
     /**
-     * 更新
+     * 更新。
+     * 小程序「我的-编辑资料」(老人/家属) 与 PC 管理端共用此接口：
+     * 非平台管理员调用时强制忽略角色/状态/密码/归属服务商等特权字段，
+     * 防止普通用户把自己提权为管理员。
      */
     @PutMapping("/update")
-    public R<Boolean> update(@RequestBody User record) {
-        return R.ok(userService.saveOrUpdateRecord(record));
+    public R<Boolean> update(@RequestBody User record,
+                             @RequestHeader(value = "X-User-Role", required = false) Integer role,
+                             @RequestHeader(value = "X-User-Id", required = false) Long currentUserId) {
+        // 非管理员：身份一律以网关注入的 X-User-Id 为准，只能改自己的资料
+        if (role == null || role != Roles.ADMIN) {
+            if (currentUserId == null) {
+                return R.error(401, "未登录或登录已过期");
+            }
+            record.setRole(null);          // MyBatis-Plus 默认策略下 null 字段不参与更新
+            record.setStatus(null);
+            record.setPasswordHash(null);
+            record.setProviderId(null);
+            record.setId(currentUserId);   // 非管理员只能修改自己的资料
+        } else if (record.getId() == null) {
+            // 管理员也必须带 id：否则 saveOrUpdate 会退化成 INSERT，凭空多出一条用户记录
+            return R.error(400, "缺少用户ID");
+        }
+        // 更新 0 行（用户不存在）必须显式报错：返回 data=false 会被前端当成成功，
+        // 表现就是「页面提示昵称已更新，数据库却没变化」
+        if (!userService.updateRecord(record)) {
+            return R.error(400, "用户不存在，资料未更新");
+        }
+        return R.ok(true);
     }
 
     /**
-     * 根据 ID 删除
+     * 根据 ID 删除（仅平台管理员）
      */
+    @RequireRole({Roles.ADMIN})
     @DeleteMapping("/{id}")
     public R<Boolean> delete(@PathVariable Long id) {
         return R.ok(userService.removeRecordById(id));

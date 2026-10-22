@@ -1,7 +1,7 @@
 <!-- 家属健康数据页 -->
 <view class="page">
   <!-- 自定义导航栏 -->
-  <navigation-bar title="健康数据" background="#ffffff" color="#1c1917" back="{{true}}" />
+  <navigation-bar title="健康数据" background="#F9F7F4" color="#1c1917" back="{{true}}" />
 
   <!-- 时段选择 -->
   <view class="tabs">

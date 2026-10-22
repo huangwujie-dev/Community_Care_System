@@ -6,16 +6,24 @@
 
 本项目是一个面向社区养老场景的综合性服务平台，旨在通过信息化手段提升社区养老服务的效率和质量。平台涵盖服务预约、工单全流程管理（平台派单）、健康档案、服务商管理、服务上下架与审核、服务照片展示、评价体系、亲属绑定、社区管理与服务覆盖、实时天气、社区公告、紧急联系人与 SOS 紧急求助等核心业务模块。
 
-## 最近更新（2026-10-10）
+## 最近更新（2026-10-22）
 
-### 整套环境 Docker 化
+### 运行方式：改为 IDEA 直接运行（推荐）
 
-- 新增 `docker-compose.yml`（环境名 **Graduation_Project**，Compose 项目名 `graduation_project`）+ `docker/` 构建文件，**一条命令**拉起 MySQL / Redis / Nacos / 网关 / 7 个微服务 / PC 管理后台
-- 后端 8 个服务**共用同一个镜像** `care-community/server:1.0.0`，由 `SERVICE_JAR` 环境变量决定各容器启动哪个 jar；微服务 9001~9007 仅在容器网络内，统一经网关 8080 访问
-- MySQL 容器首次启动自动导入 `docker/mysql/init/01-care_community.sql`（17 张表 + 全部业务数据）
-- `upload/` 以 volume 挂载进 user-service 容器，头像/服务照片持久化仍在项目根目录
-- 一键脚本：`docker-up.bat`（构建并启动）、`docker-down.bat`（停止）
-- 顺带修掉旧有的「直跑 java 注册到 VMware 虚拟网卡 IP 导致网关 503」问题——容器网络内以服务名互访，无此隐患
+- 新增 `server/start-middleware.bat` / `stop-middleware.bat`，只拉起 Redis + Nacos 两个中间件，不再连带启动 8 个 jar（避免与 IDEA 抢 8080 / 9001~9007 端口）
+- `.idea/runConfigurations/` 提供 8 个 Spring Boot 启动配置 + `All Backend (IDEA)` 复合配置，Services 面板可多选或一键全启
+- 各服务 `application.yml` 内置 `discovery.ip: ${SPRING_CLOUD_NACOS_DISCOVERY_IP:127.0.0.1}`，避免本机多网卡（WSL / VMware）把服务注册成不可达 IP，导致网关转发 503
+
+### PC 端平台运营 / 服务商支持上传头像
+
+- 顶栏头像可点击更换（悬停浮出相机蒙层），上传后即时回显并写入登录态，刷新页面后仍是新头像
+- 后端 `/user/avatar/upload` 的角色放行由 1/2/9 扩展到 **1/2/3/9**，服务商管理员（role 3）现在也能上传
+- 抽出公共组件 `pc/src/components/UserAvatar.vue`，平台运营端与服务商端共用
+
+### 数据库瘦身
+
+- 清理 7 个无任何业务读写的冗余字段：`care_emergency_event.event_type/handled_by/handled_at`、`care_notification.channel/is_read`、`care_provider.license_url`、`care_service_category.sort_order`
+- 本机库 `ALTER`、`design-docs/database-schema.sql`、对应实体类字段三处同步；顺带修掉初始化脚本里 `care_user` 列数与 INSERT 值数不一致的问题
 
 ## 最近更新（2026-09-30）
 
@@ -24,7 +32,7 @@
 - **平台运营新增「社区管理」**：维护服务小区（增删改查，被用户引用的社区不可删除）；用户可在小程序自助添加缺失的小区（同名幂等返回已有社区）
 - **服务商工作台新增「可服务社区」**：勾选本机构可服务的小区（存 `care_provider.service_area`，逗号分隔），平台可代管
 - **服务预约按社区优先**：小程序选择所在小区后，覆盖该社区的服务商服务排在最前（仍展示其他服务）；无任何服务商覆盖时显示「你所在社区暂无服务内容，请等待后续扩张」
-- 小程序新&#x589E;**「我的地址」**（老人端，选择/添加小区）；**家属端为「家人地址」**，管理绑定老人的所在社区
+- 小程序新增**「我的地址」**（老人端，选择/添加小区）；**家属端为「家人地址」**，管理绑定老人的所在社区
 - 登录接口回带 `communityId/communityName`，重新登录不丢小区归属
 
 ### 首页实时天气与信息展示
@@ -93,8 +101,9 @@
 │   ├── care-health-service/         # 健康服务 9005（健康档案/紧急事件/紧急联系人）
 │   ├── care-evaluation-service/     # 评价服务 9006（一单一评价）
 │   ├── care-notice-service/         # 通知公告服务 9007（社区公告发布/审核）
-│   ├── start-all.bat                # 一键启动全部服务（含 Redis/Nacos/8 jar/PC 前端）
-│   ├── stop-all.bat                 # 按端口一键停止
+│   ├── start-middleware.bat         # 只启动 Redis + Nacos（推荐，后端交给 IDEA）
+│   ├── stop-middleware.bat          # 停止 Redis + Nacos
+│   ├── start-all.bat / stop-all.bat # 命令行一键启停全部（与 IDEA 同时开会抢端口，二选一）
 │   └── update-ip.cjs                # 电脑换网络后同步小程序默认服务器 IP
 ├── pc/                              # PC 管理后台（Vue3 + Vite + Element Plus）
 │   └── src/
@@ -102,6 +111,7 @@
 │       │                            #   社区管理、可服务社区、服务管理（多图上传）、我的工单、
 │       │                            #   评价、公告、排班、设置等
 │       ├── layouts/                 # 布局（AdminLayout / ProviderLayout，用户区在顶栏右上角）
+│       ├── components/              # 公共组件（UserAvatar 头像上传等）
 │       ├── router/                  # 路由配置（按角色分为 /admin/* 与 /provider/*）
 │       ├── api.js                   # 接口封装（统一带 token、错误提示、图片上传）
 │       └── auth.js                  # 登录态读写
@@ -170,78 +180,29 @@
 
 ## 快速开始
 
-### 方式 A：Docker 一键启动（推荐）
-
-> 环境名称 `graduation_project`。  
-> 前置：安装并启动 Docker Desktop。
-
-```bash
-# 1) 构建镜像并启动全部服务（首次约 3~5 分钟）
-docker compose up -d --build
-
-# 2) 查看容器状态（首次需等 1 分钟左右让各服务注册到 Nacos）
-docker compose ps
-
-# 3) 跟踪日志
-docker compose logs -f gateway
-docker compose logs -f user-service
-
-# 4) 停止 / 清理
-docker compose stop        # 停止容器（保留数据卷）
-docker compose down        # 删除容器（保留数据卷）
-docker compose down -v     # 连数据卷一起删除（会清空数据库！）
-```
-
-Windows 下也可直接双击根目录的 `docker-up.bat` / `docker-down.bat`。
-
-启动后的入口：
-
-| 入口         | 地址                            | 说明                               |
-| ---------- | ----------------------------- | -------------------------------- |
-| 网关（唯一接口入口） | <http://localhost:8080>       | 小程序 / PC 都请求它                    |
-| PC 管理后台    | <http://localhost:5173>       | Nginx 托管构建产物                     |
-| Nacos 控制台  | <http://localhost:8848/nacos> | 查看服务注册                           |
-| MySQL      | localhost:13307               | root / 123456（容器内是 `mysql:3306`） |
-| Redis      | localhost:6379                |                                  |
-
-编排要点：
-
-- 镜像构建在 `user-service` 上声明一次，其余 7 个后端服务复用同一镜像
-- `docker/server.Dockerfile` 直接打包 `server/*/target/*.jar`（快，需先本地 `mvn -DskipTests package`）
-- 想完全从源码构建（无需本地 jar，首次较慢）：`docker build -f docker/server-build.Dockerfile -t care-community/server:1.0.0 .`
-- 端口需要调整时改根目录 `.env`
-- **端口冲突**：本机若已装原生 MySQL 服务（占用 3307），`.env` 默认把容器 MySQL 映射到 **13307**；如已停掉原生服务（管理员 CMD 执行 `net stop MySQL8.0.4`）可改回 3307
-- 数据持久化：命名卷 `mysql-data` / `redis-data` / `nacos-data`，以及 bind 挂载的 `./upload`
-
-镜像与配置要点：
-
-- **后端运行镜像**基座为 `amazoncorretto:17-alpine`（OpenJDK 17）。如需更换，改 `docker/server.Dockerfile` 的 `FROM` 即可（若换成 `eclipse-temurin:17-jre-jammy` 这类 Debian 系基础镜像，可去掉其中 `apk add tzdata` 一行）
-- **前端镜像**两阶段构建：`node:20-alpine` 编译 Vue3 产物 → `nginx:1.27-alpine` 托管静态资源，并把 `/api` 反向代理到网关容器
-- **Redis 连接（重要）**：Spring Boot 3.x 的 Redis 属性前缀已改为 `spring.data.redis.*`，旧写法 `spring.redis.*` 不再生效。因此 compose 注入的是 `SPRING_DATA_REDIS_HOST=redis`；源码 `application.yml` 里那行 `spring.redis.host` 实际是被忽略的（本地运行恰好靠默认 `localhost` 兜底才没暴露问题）
-- Nacos 容器为单机模式（内嵌 Derby，无需额外数据库），仅承担服务发现
-- 首次执行会拉取基础镜像（mysql / redis / nacos / nginx / node 等，约 3GB）
-
-> 不想用 Docker？下面是**方式 B：本地原生启动**。
-
 ### 环境要求
 
-- JDK 17+
+- JDK 17+（本机实测 JDK 22 可正常运行）
 - Maven 3.6+
-- MySQL 8.0（端口 3307）
+- MySQL 8.0（端口 3307，以 Windows 服务方式运行）
 - Redis 3.2（端口 6379）
-- Nacos 2.3.2（端口 8848）
+- Nacos 2.3.2（端口 8848，单机模式）
 - Node.js 16+（PC 前端）
+- IntelliJ IDEA（推荐，用于一键启动 8 个后端服务）
 - 微信开发者工具（移动端）
 
-### 1. 启动依赖服务
+### 1. 启动中间件（Redis + Nacos）
 
-```bash
-# 启动 Redis
-D:\Redis\redis-server.exe
+```bat
+:: 双击运行，只启动 Redis + Nacos，不会启动任何 jar
+server\start-middleware.bat
 
-# 启动 Nacos（单机模式）
-D:\nacos\bin\startup.cmd -m standalone
+:: 停止
+server\stop-middleware.bat
 ```
+
+> Nacos 启动时必须带 `-Dnacos.home=D:\nacos --server.port=8848`。只给 `-Dnacos.standalone=true` 会回退到 `%USERPROFILE%\nacos`（无 conf 目录）并**随机取端口**，容易撞到已占用端口而启动失败。脚本里已处理。
+
 
 ### 2. 初始化数据库
 
@@ -261,15 +222,20 @@ mysql -u root -p < design-docs/database-schema.sql
 
 ### 3. 启动后端服务
 
-推荐使用一键启动脚本（`start` 创建独立进程，不受终端会话影响）：
+**推荐用 IntelliJ IDEA**：`View → Tool Windows → Services` 里 Spring Boot 分组多选后 Run，或直接用复合配置 `All Backend (IDEA)`（配置已放在 `.idea/runConfigurations/`，一次性拉起网关 + 7 个微服务）。
+
+VM 参数统一带 `-Dspring.cloud.nacos.discovery.ip=127.0.0.1`（本机有 WSL / VMware 虚拟网卡时，不钉死会注册到不可达 IP，网关转发直接 503）；`application.yml` 里已有同名兜底配置，所以 IDEA 直跑不手动设变量也可以。
+
+> 下拉里看不到 `All Backend (IDEA)` 时，是 IDEA 没感知到外部新建的配置文件，完全退出重开即可。
+
+命令行方式（备选，注意`start-all.bat` 会连 8 个 jar 一起起，**不要与 IDEA 同时开**，否则抢 8080 / 9001~9007 端口）：
 
 ```bat
-:: 双击运行，按依赖顺序拉起 Redis、Nacos、网关与全部微服务、PC 前端
-server\start-all.bat
+:: 只启中间件，后端交给 IDEA
+server\start-middleware.bat
 ```
 
-
-或手动启动（注意：必须显式指定 `--server.port`，防止环境变量劫持端口；user 服务需从项目根目录启动，否则 upload/ 落到模块目录）：
+或手动启动（必须显式指定 `--server.port`，防止环境变量劫持端口；user 服务需从项目根目录启动，否则 upload/ 落到模块目录）：
 
 ```bash
 cd server
@@ -311,10 +277,8 @@ npm run dev
 | care-notice-service          | 9007                                     |
 | Nacos                        | 8848                                     |
 | Redis                        | 6379                                     |
-| MySQL                        | 3307（Docker 映射到宿主机 13307）                |
-| PC 前端                        | 5173（本地为 Vite dev server；Docker 为 Nginx） |
-
-> Docker 环境下，9001~9007 的微服务端口**不对外暴露**，只存在于容器网络 `care-net` 中，外部一律通过网关 8080 访问，与生产部署一致。
+| MySQL                        | 3307                                     |
+| PC 前端                        | 5173（Vite dev server）                    |
 
 ## 网关路由与鉴权
 
@@ -355,7 +319,7 @@ npm run dev
 
 ### 文件上传
 
-- 头像：`POST /api/user/avatar/upload`（role 1/2 改自己，role 9 可代改；png/jpg/webp/gif，≤5MB）
+- 头像：`POST /api/user/avatar/upload`（role 1/2/3/9 改自己的，role 9 可代他人改；png/jpg/webp/gif，≤5MB；接口内部已写 `care_user.avatar`）
 - 服务照片：`POST /api/user/serviceImage/upload`（role 3/9；仅落盘不入库）
 - 数据库一律存**相对路径** `/upload/{avatar|service}/yyyy/MM/uuid.ext`，前端经 `resolveFileUrl`（`FILE_BASE_URL`）拼完整 URL；上线切云存储只改 `FILE_BASE_URL`，数据无需迁移
 - 图片读取走 `/api/upload/**` 免 token 白名单（网关路由到 user 服务静态资源映射）
@@ -411,7 +375,7 @@ npm run dev
 - 小程序页面跳转统一使用 `utils/nav.js` 的 `nav.open()`，并在页面 `onShow` 首行调用 `nav.reset()`，否则**从二级页返回后立刻点击另一张卡片会失效**（返回转场吞掉点击 + onShow 重建节点）
 - PC 表格列宽之和需控制在内容区可用宽度内（1366 屏幕约 1020px）：超出时 Element Plus 不会出现滚动条，而是**右侧列被裁切**；长文本列配 `show-overflow-tooltip`
 - 重新打包后端服务前必须先停掉对应进程（jar 被占用会报 rename 失败）；Maven 打包需带 `-am` 以联动重新编译 care-common
-- 后台服务进程会随终端会话回收，长期运行用 `server/start-all.bat`（停止用 `stop-all.bat`）；MySQL 需自行先启动
+- 后台服务进程会随终端会话回收，日常开发用 IDEA 的 Services 面板（或 `All Backend (IDEA)` 复合配置）常驻；命令行方式用 `server/start-middleware.bat` 起中间件 + IDEA 起后端，**不要两套同时开**（会同时注册到 Nacos 导致网关轮询，且两边连的可能不是同一个库）
 
 ## 许可证
 

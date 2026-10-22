@@ -1,6 +1,6 @@
 /* 家属首页样式 */
 page {
-  background-color: #fafaf9;
+  background-color: #F9F7F4;
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
 }
 
@@ -58,7 +58,7 @@ page {
   height: 88rpx;
   border-radius: 50%;
   overflow: hidden;
-  background: #e7e5e4;
+  background: #EDE7E0;
   margin-right: 24rpx;
 }
 
@@ -128,13 +128,13 @@ page {
 .summary-value {
   font-size: 32rpx;
   font-weight: 700;
-  color: #0d9488;
+  color: #48A888;
 }
 
 .summary-divider {
   width: 2rpx;
   height: 48rpx;
-  background: #e7e5e4;
+  background: #EDE7E0;
 }
 
 .summary-time {
@@ -163,18 +163,18 @@ page {
 }
 
 .shortcut-hover {
-  background: #f5f5f4;
+  background: #F2EDE7;
 }
 
 .shortcut-icon {
   width: 64rpx;
   height: 64rpx;
-  border-radius: 16rpx;
+  border-radius: 20rpx;
   margin-bottom: 12rpx;
 }
 
 .shortcut-icon-service {
-  background: #0d9488;
+  background: #48A888;
 }
 
 .shortcut-icon-health {
@@ -215,7 +215,7 @@ page {
 
 .section-more {
   font-size: 26rpx;
-  color: #0d9488;
+  color: #48A888;
 }
 
 .records-list {
@@ -227,7 +227,7 @@ page {
 .record-item {
   display: flex;
   background: #ffffff;
-  border-radius: 16rpx;
+  border-radius: 20rpx;
   padding: 24rpx;
   box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.03);
 }
@@ -236,7 +236,7 @@ page {
   width: 12rpx;
   height: 12rpx;
   border-radius: 50%;
-  background: #0d9488;
+  background: #48A888;
   margin-top: 8rpx;
   margin-right: 20rpx;
   flex-shrink: 0;

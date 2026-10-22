@@ -173,8 +173,12 @@ Page({
     return parts.join(' · ') || '无数据'
   },
 
+  /** 添加记录：与编辑一致，走底部半屏弹层（open 不带 id 即新增模式） */
   onAddRecord() {
-    nav.open('/pages/health-record-add/index')
+    const sheet = this.selectComponent('#recordSheet')
+    // 弹层取不到时退回原整页表单，保证功能不会因为组件异常而丢失
+    if (sheet) sheet.open()
+    else nav.open('/pages/health-record-add/index')
   },
 
   /** 编辑已添加的记录：从底部弹出半屏弹层（家属只读，页面上不渲染该入口） */

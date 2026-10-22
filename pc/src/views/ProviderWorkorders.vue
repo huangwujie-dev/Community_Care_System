@@ -107,7 +107,7 @@
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="64" align="center" fixed="right">
+        <el-table-column label="操作" width="80" align="center" fixed="right">
           <template #default="{ row }">
             <el-button
               v-if="row.status === 0 || row.status === 1"
@@ -118,7 +118,15 @@
               派单
             </el-button>
             <el-button
-              v-if="row.status === 2 || row.status === 3"
+              v-if="row.status === 2"
+              link
+              type="primary"
+              @click="handleStart(row)"
+            >
+              开始服务
+            </el-button>
+            <el-button
+              v-if="row.status === 3"
               link
               type="success"
               @click="handleComplete(row)"
@@ -181,6 +189,7 @@ import {
   getOrdersByProvider,
   getStaffByProvider,
   dispatchOrder,
+  startOrder,
   completeOrder,
   getServiceItems
 } from '../api.js'
@@ -323,6 +332,25 @@ async function handleDispatch() {
     ElMessage.error(err.response?.data?.message || '派单失败')
   } finally {
     dispatching.value = false
+  }
+}
+
+// === 开始服务（已派单 2 → 服务中 3） ===
+async function handleStart(row) {
+  const operatorId = getProviderId()
+  loading.value = true
+  try {
+    const res = await startOrder(row.id, operatorId)
+    if (res.data.code === 200) {
+      ElMessage.success('已开始服务')
+      await loadWorkorders()
+    } else {
+      ElMessage.error(res.data.message || '操作失败')
+    }
+  } catch (err) {
+    ElMessage.error(err.response?.data?.message || '操作失败')
+  } finally {
+    loading.value = false
   }
 }
 

@@ -1,6 +1,6 @@
 /* 紧急求助页样式 */
 page {
-  background: #dc2626;
+  background: #F76060;
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
   height: 100%;
 }
@@ -60,7 +60,7 @@ page {
   margin-bottom: 32rpx;
   padding: 16rpx 24rpx;
   background: rgba(255, 255, 255, 0.12);
-  border-radius: 12rpx;
+  border-radius: 20rpx;
 }
 
 .location-text {
@@ -68,7 +68,7 @@ page {
   color: rgba(255, 255, 255, 0.85);
 }
 
-/* 主操作按钮：呼叫 120 / 呼叫社区（同款大圆按钮，上下排列） */
+/* 主操作按钮：呼叫社区（单个大圆按钮） */
 .btn-main-col {
   flex-shrink: 0;
   display: flex;
@@ -104,7 +104,7 @@ page {
 }
 
 .btn-circle-hover {
-  background: #fee2e2;
+  background: #FEECEC;
 }
 
 .btn-circle .btn-icon {
@@ -116,7 +116,7 @@ page {
 .btn-circle .btn-label {
   font-size: 32rpx;
   font-weight: 700;
-  color: #dc2626;
+  color: #F76060;
   line-height: 40rpx;
 }
 
@@ -140,7 +140,7 @@ page {
   margin-bottom: 32rpx;
   padding: 16rpx 28rpx;
   background: rgba(255, 255, 255, 0.14);
-  border-radius: 12rpx;
+  border-radius: 20rpx;
 }
 
 .community-org {
@@ -172,7 +172,7 @@ page {
   line-height: 96rpx;
   background: rgba(255, 255, 255, 0.15);
   border: none;
-  border-radius: 48rpx;
+  border-radius: 20rpx;
   text-align: center;
   display: flex;
   align-items: center;
@@ -223,7 +223,7 @@ page {
 .contact-item {
   flex-shrink: 0;
   background: rgba(255, 255, 255, 0.14);
-  border-radius: 16rpx;
+  border-radius: 20rpx;
   padding: 22rpx 28rpx;
   display: flex;
   align-items: center;
@@ -235,7 +235,7 @@ page {
   height: 68rpx;
   border-radius: 50%;
   background: #ffffff;
-  color: #dc2626;
+  color: #F76060;
   font-size: 28rpx;
   font-weight: 700;
   display: flex;
@@ -265,7 +265,7 @@ page {
 
 .contact-relation {
   font-size: 22rpx;
-  color: #dc2626;
+  color: #F76060;
   background: #ffffff;
   padding: 4rpx 16rpx;
   border-radius: 20rpx;
@@ -291,7 +291,7 @@ page {
   gap: 12rpx;
   padding: 32rpx 24rpx;
   background: rgba(255, 255, 255, 0.1);
-  border-radius: 16rpx;
+  border-radius: 20rpx;
 }
 
 .contacts-empty-text {

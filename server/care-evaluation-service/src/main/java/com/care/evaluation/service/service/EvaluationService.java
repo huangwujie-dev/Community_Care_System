@@ -1,6 +1,7 @@
 package com.care.evaluation.service.service;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.care.common.BusinessException;
 import com.care.evaluation.service.dto.EvaluationVO;
 import com.care.evaluation.service.entity.Evaluation;
 import com.care.evaluation.service.mapper.EvaluationMapper;
@@ -38,10 +39,87 @@ public class EvaluationService extends ServiceImpl<EvaluationMapper, Evaluation>
     }
 
     /**
-     * 新增或更新记录
+     * 新增或更新评价。
+     *
+     * <p>归属校验：只能评价本人（或已绑定家属）名下的工单，评价人与服务商一律以服务端取值为准，
+     * 不信任请求体里的 from_user_id / to_provider_id；校验通过后同步把工单推进为「已完成」(5)。</p>
+     *
+     * @param record        评价内容
+     * @param currentUserId 当前登录用户（网关注入的 X-User-Id）
+     * @param currentRole   当前角色（网关注入的 X-User-Role，9 为平台运营）
      */
-    public boolean saveOrUpdateRecord(Evaluation record) {
-        return this.saveOrUpdate(record);
+    public boolean saveOrUpdateRecord(Evaluation record, Long currentUserId, Integer currentRole) {
+        if (currentUserId == null) {
+            throw new BusinessException("未登录或登录已过期");
+        }
+        boolean isUpdate = record.getId() != null;
+        if (isUpdate) {
+            verifyCanModify(record.getId(), currentUserId, currentRole);
+        } else {
+            bindOwnerAndValidate(record, currentUserId);
+        }
+
+        boolean ok = this.saveOrUpdate(record);
+        // 新评价落库成功后推进工单状态（幂等：仅 status=4 时改写）
+        if (ok && !isUpdate && record.getOrderId() != null) {
+            this.baseMapper.completeWorkOrder(record.getOrderId());
+        }
+        return ok;
+    }
+
+    /**
+     * 新评价：校验工单归属，并回填评价人 / 被评价服务商
+     */
+    private void bindOwnerAndValidate(Evaluation record, Long currentUserId) {
+        if (record.getOrderId() == null) {
+            throw new BusinessException("请先选择要评价的工单");
+        }
+        java.util.Map<String, Object> owner = this.baseMapper.getOrderOwner(record.getOrderId());
+        if (owner == null || owner.isEmpty()) {
+            throw new BusinessException("工单不存在");
+        }
+        Long elderlyId = toLong(owner.get("elderlyUserId"));
+        Long providerId = toLong(owner.get("providerId"));
+        if (elderlyId == null) {
+            throw new BusinessException("工单不存在");
+        }
+        boolean self = elderlyId.equals(currentUserId);
+        boolean family = !self && this.baseMapper.countFamilyBind(elderlyId, currentUserId) > 0;
+        if (!self && !family) {
+            throw new BusinessException("只能评价本人名下的工单");
+        }
+        record.setFromUserId(currentUserId);
+        if (providerId != null) {
+            record.setToProviderId(providerId);
+        }
+    }
+
+    /**
+     * 修改评价：仅评价人本人或平台运营可改
+     */
+    private void verifyCanModify(Long id, Long currentUserId, Integer currentRole) {
+        Evaluation saved = this.getById(id);
+        if (saved == null) {
+            throw new BusinessException("评价不存在");
+        }
+        boolean admin = currentRole != null && currentRole == 9;
+        if (!admin && !currentUserId.equals(saved.getFromUserId())) {
+            throw new BusinessException("无权修改他人评价");
+        }
+    }
+
+    private static Long toLong(Object value) {
+        if (value == null) {
+            return null;
+        }
+        if (value instanceof Number) {
+            return ((Number) value).longValue();
+        }
+        try {
+            return Long.parseLong(value.toString());
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 
     /**

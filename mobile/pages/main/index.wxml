@@ -1,4 +1,5 @@
-<!-- 主容器页：横向 swiper 承载 5 个底部 tab（原生跟手滑动切页）
+<!-- 主容器页：横向 swiper 承载 4 个底部 pane tab（原生跟手滑动切页）
+     底栏中间的 SOS 不是 pane（见 utils/tabs.js），点它走 nav.open 进独立页，不参与滑动
      刻意不给 swiper 绑任何 touch 事件：拖动期间不跑 JS，位移与回弹全由原生层处理 -->
 <view class="tabs-root">
   <swiper
@@ -16,25 +17,19 @@
 
     <swiper-item class="tab-slot">
       <view class="tab-pane">
-        <tab-pane-services wx:if="{{mounted[1]}}" id="pane-services" embedded="{{true}}" params="{{servicesParams}}" />
+        <tab-pane-orders wx:if="{{mounted[1]}}" id="pane-orders" embedded="{{true}}" />
       </view>
     </swiper-item>
 
     <swiper-item class="tab-slot">
       <view class="tab-pane">
-        <tab-pane-orders wx:if="{{mounted[2]}}" id="pane-orders" embedded="{{true}}" />
+        <tab-pane-health wx:if="{{mounted[2]}}" id="pane-health" embedded="{{true}}" />
       </view>
     </swiper-item>
 
     <swiper-item class="tab-slot">
       <view class="tab-pane">
-        <tab-pane-health wx:if="{{mounted[3]}}" id="pane-health" embedded="{{true}}" />
-      </view>
-    </swiper-item>
-
-    <swiper-item class="tab-slot">
-      <view class="tab-pane">
-        <tab-pane-profile wx:if="{{mounted[4]}}" id="pane-profile" embedded="{{true}}" />
+        <tab-pane-profile wx:if="{{mounted[3]}}" id="pane-profile" embedded="{{true}}" />
       </view>
     </swiper-item>
   </swiper>
