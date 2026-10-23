@@ -21,5 +21,18 @@ export default defineConfig({
         changeOrigin: true
       }
     }
+  },
+  build: {
+    // 看板引入 echarts 后单包接近 2MB，拆成独立 vendor chunk 便于浏览器缓存
+    chunkSizeWarningLimit: 1200,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules/echarts') || id.includes('node_modules/zrender')) return 'echarts'
+          if (id.includes('node_modules/element-plus')) return 'element-plus'
+          return undefined
+        }
+      }
+    }
   }
 })

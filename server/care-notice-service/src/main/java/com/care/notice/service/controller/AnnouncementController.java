@@ -21,10 +21,13 @@ public class AnnouncementController {
 
     /**
      * 全部公告（平台管理端）
+     *
+     * <p>不传分页参数返回数组（最多 500 条）；传 pageNum/pageSize 返回分页对象。</p>
      */
     @GetMapping("/list")
-    public R<List<Announcement>> list() {
-        return R.ok(announcementService.listAll());
+    public R<?> list(@RequestParam(required = false) Long pageNum,
+                     @RequestParam(required = false) Integer pageSize) {
+        return R.ok(announcementService.listPage(pageNum, pageSize));
     }
 
     /**

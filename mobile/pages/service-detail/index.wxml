@@ -135,13 +135,13 @@
         </picker>
       </view>
 
-      <!-- 地址 -->
+      <!-- 详细地址：默认带出「我的地址」保存的详细地址，可修改 -->
       <view class="form-item">
-        <text class="form-label">服务地址</text>
+        <text class="form-label">详细地址</text>
         <input
           class="form-input"
           value="{{bookingForm.address}}"
-          placeholder="请输入详细地址"
+          placeholder="楼栋单元门牌，如：3栋2单元501"
           placeholder-class="form-placeholder"
           bindinput="onAddressInput"
         />

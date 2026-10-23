@@ -65,4 +65,8 @@ public class User extends BaseEntity implements java.io.Serializable {
     @TableField(value = "provider_id")
     private Long providerId;
 
+    /** 详细地址（楼栋单元门牌）：小程序「我的地址」保存，预约服务时默认带出并写入工单 */
+    @TableField(value = "address")
+    private String address;
+
 }

@@ -36,9 +36,10 @@ Page({
       }).catch(() => {})
     }
     // 已评价过的订单不允许重复评价（order_id 唯一键）
-    api.getEvaluations().then(res => {
-      const list = res.data || []
-      if (list.some(e => String(e.orderId) === String(this.data.orderId))) {
+    // 只查本单的评价：不要用 /evaluation/list 拉全表——既是越权读，也会被服务端 403
+    api.getEvaluationByOrder(this.data.orderId).then(res => {
+      const existed = res && res.data
+      if (existed && existed.id) {
         this.setData({ submitting: true }) // 复用提交锁，禁用提交按钮
         wx.showToast({ title: '该订单已评价过', icon: 'none' })
       }

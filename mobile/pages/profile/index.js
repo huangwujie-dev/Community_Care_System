@@ -22,6 +22,8 @@ Page({
     isFamily: false,
     // 我的地址：当前所属小区（选择后服务预约优先展示可服务该小区的服务商）
     communityName: '',
+    // 详细地址（楼栋单元门牌）：在「我的地址」页保存
+    detailAddress: '',
     // 家人地址（仅家属端）：绑定老人当前所选小区
     familyCommunityName: ''
   },
@@ -70,13 +72,19 @@ Page({
         this.setData({ familyCommunityName: cached.communityName })
       }
     }
+    if (cached.address && cached.address !== this.data.detailAddress) {
+      this.setData({ detailAddress: cached.address })
+    }
     family.resolveTargetElderly().then((target) => {
       if (!target || !target.id) {
-        this.setData({ familyCommunityName: '' })
+        this.setData({ familyCommunityName: '', detailAddress: '' })
         return
       }
       api.getUserDetail(target.id).then((r) => {
         const u = r.data || r || {}
+        if (u.address !== undefined && (u.address || '') !== this.data.detailAddress) {
+          this.setData({ detailAddress: u.address || '' })
+        }
         const cid = u.communityId
         if (!cid) {
           this.setData({ familyCommunityName: '' })
@@ -91,12 +99,16 @@ Page({
     })
   },
 
-  /** 同步本地缓存中的用户信息（昵称 + 我的地址小区名） */
+  /** 同步本地缓存中的用户信息（昵称 + 我的地址小区名 + 详细地址） */
   applyUserInfo(userInfo) {
     if (!userInfo) return
     const patch = {}
     if ((userInfo.communityName || '') !== this.data.communityName) {
       patch.communityName = userInfo.communityName || ''
+    }
+    if (!this.data.isFamily) {
+      const detail = userInfo.address || ''
+      if (detail !== this.data.detailAddress) patch.detailAddress = detail
     }
     const name = userInfo.realName || '用户'
     if (name !== this.data.userInfo.name) {

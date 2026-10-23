@@ -39,6 +39,32 @@ public class EvaluationService extends ServiceImpl<EvaluationMapper, Evaluation>
     }
 
     /**
+     * 当前登录用户能看到的评价。
+     *
+     * <p>服务商端（role=3）只看自己机构收到的评价——providerId 由服务端按登录用户反查，
+     * 不接受客户端传参，避免通过改参数翻看别家机构的评价；平台运营（role=9）看全量。</p>
+     *
+     * @param currentUserId 网关注入的 X-User-Id
+     * @param currentRole   网关注入的 X-User-Role
+     */
+    public List<EvaluationVO> listMine(Long currentUserId, Integer currentRole) {
+        if (currentUserId == null || currentRole == null) {
+            throw new BusinessException("未登录或登录已过期");
+        }
+        if (currentRole == 9) {
+            return this.baseMapper.listVO(null, null);
+        }
+        if (currentRole != 3) {
+            throw new SecurityException("无权查看服务商评价");
+        }
+        Long providerId = this.baseMapper.getProviderIdByUserId(currentUserId);
+        if (providerId == null) {
+            throw new BusinessException("当前账号未关联服务商机构，请联系平台运营");
+        }
+        return this.baseMapper.listVO(providerId, null);
+    }
+
+    /**
      * 新增或更新评价。
      *
      * <p>归属校验：只能评价本人（或已绑定家属）名下的工单，评价人与服务商一律以服务端取值为准，
@@ -123,9 +149,38 @@ public class EvaluationService extends ServiceImpl<EvaluationMapper, Evaluation>
     }
 
     /**
-     * 根据 ID 删除记录
+     * 评价列表：不传分页参数返回数组（最多 500 条），传了返回分页对象
      */
-    public boolean removeRecordById(Long id) {
+    public Object listPage(Long pageNum, Integer pageSize) {
+        if (pageNum == null && pageSize == null) {
+            return this.lambdaQuery()
+                    .orderByDesc(Evaluation::getId)
+                    .last("LIMIT " + com.care.common.config.MybatisPlusConfig.MAX_PAGE_SIZE)
+                    .list();
+        }
+        long num = (pageNum == null || pageNum < 1) ? 1 : pageNum;
+        int size = (pageSize == null || pageSize < 1) ? 10
+                : (int) Math.min(pageSize, com.care.common.config.MybatisPlusConfig.MAX_PAGE_SIZE);
+        return com.care.common.PageResult.of(this.page(
+                new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(num, size),
+                com.baomidou.mybatisplus.core.toolkit.Wrappers.<Evaluation>lambdaQuery()
+                        .orderByDesc(Evaluation::getId)));
+    }
+
+    /**
+     * 根据 ID 删除记录（仅平台运营）
+     *
+     * <p>评价是对服务商的公开约束，服务商或对家机构不得删除差评；
+     * 策略表已限制该端点角色，这里再做一层防御性校验。</p>
+     */
+    public boolean removeRecordById(Long id, Integer currentRole) {
+        if (currentRole == null || currentRole != 9) {
+            throw new SecurityException("仅平台运营可以删除评价");
+        }
+        Evaluation saved = this.getById(id);
+        if (saved == null) {
+            return false;
+        }
         return this.removeById(id);
     }
 }

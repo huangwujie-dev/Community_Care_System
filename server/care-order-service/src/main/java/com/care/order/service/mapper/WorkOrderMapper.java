@@ -33,6 +33,24 @@ public interface WorkOrderMapper extends BaseMapper<WorkOrder> {
     String getProviderName(@Param("providerId") Long providerId);
 
     /**
+     * 查登录用户绑定的服务商机构（服务商账号的归属校验用）
+     */
+    @Select("SELECT provider_id FROM care_user WHERE id = #{userId} LIMIT 1")
+    Long getProviderIdByUserId(@Param("userId") Long userId);
+
+    /**
+     * 查家属已绑定的老人 ID（家属端只能看这些老人的工单）
+     */
+    @Select("SELECT elderly_user_id FROM care_family_bind WHERE family_user_id = #{familyUserId}")
+    List<Long> listBoundElderly(@Param("familyUserId") Long familyUserId);
+
+    /**
+     * 查服务人员所属机构（派单时校验员工归属：不许把工单派给别家机构的员工）
+     */
+    @Select("SELECT provider_id FROM care_provider_staff WHERE id = #{staffId} LIMIT 1")
+    Long getStaffProviderId(@Param("staffId") Long staffId);
+
+    /**
      * 查询订单详情（联表服务名/服务商名/老人姓名/社区名/员工姓名）
      */
     @Select("SELECT wo.id, wo.order_no AS orderNo, wo.elderly_user_id AS elderlyUserId, " +
@@ -76,6 +94,10 @@ public interface WorkOrderMapper extends BaseMapper<WorkOrder> {
             "LEFT JOIN care_provider_staff s ON wo.staff_id = s.id " +
             "<where>" +
             "<if test='elderlyUserId != null'> AND wo.elderly_user_id = #{elderlyUserId}</if>" +
+            "<if test='elderlyIds != null and elderlyIds.size() > 0'>" +
+            "  AND wo.elderly_user_id IN " +
+            "  <foreach collection='elderlyIds' item='eid' open='(' separator=',' close=')'>#{eid}</foreach>" +
+            "</if>" +
             "<if test='status != null'> AND wo.status = #{status}</if>" +
             "<if test='providerId != null'> AND wo.provider_id = #{providerId}</if>" +
             "<if test='communityId != null'> AND wo.community_id = #{communityId}</if>" +
@@ -83,10 +105,14 @@ public interface WorkOrderMapper extends BaseMapper<WorkOrder> {
             "</where>" +
             // 下单时间倒序：最新的工单排在最前；同一时间用 id 兜底保证顺序稳定
             "ORDER BY wo.created_at DESC, wo.id DESC" +
+            // 兜底上限：列表不做分页时也最多返回 limit 条，避免整表进内存
+            "<if test='limit != null'> LIMIT #{limit}</if>" +
             "</script>")
     List<WorkOrderVO> listVO(@Param("elderlyUserId") Long elderlyUserId,
                              @Param("status") Integer status,
                              @Param("providerId") Long providerId,
                              @Param("communityId") Integer communityId,
-                             @Param("assignedOnly") Boolean assignedOnly);
+                             @Param("assignedOnly") Boolean assignedOnly,
+                             @Param("elderlyIds") List<Long> elderlyIds,
+                             @Param("limit") Integer limit);
 }

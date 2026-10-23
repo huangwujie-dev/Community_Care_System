@@ -1,5 +1,6 @@
 package com.care.user.service.controller;
 
+import com.care.common.BusinessException;
 import com.care.common.R;
 import com.care.common.security.RequireRole;
 import com.care.common.security.Roles;
@@ -9,6 +10,8 @@ import com.care.user.service.dto.MobileLoginRequest;
 import com.care.user.service.dto.RegisterRequest;
 import com.care.user.service.dto.SetPasswordRequest;
 import com.care.user.service.entity.User;
+import com.care.user.service.service.AuthService;
+import com.care.user.service.service.SmsCodeService;
 import com.care.user.service.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -17,6 +20,9 @@ import java.util.List;
 
 /**
  * 用户表 控制器
+ *
+ * <p>业务校验失败一律抛 {@link BusinessException}，由 GlobalExceptionHandler
+ * 统一转成 code=400，不再每个方法手写 try/catch。</p>
  */
 @RestController
 @RequestMapping("/user")
@@ -25,25 +31,26 @@ public class UserController {
     @Autowired
     private UserService userService;
 
+    @Autowired
+    private AuthService authService;
+
+    @Autowired
+    private SmsCodeService smsCodeService;
+
     /**
-     * 登录
+     * 登录（PC 管理后台：平台运营 / 服务商）
      */
     @PostMapping("/login")
     public R<LoginResponse> login(@RequestBody LoginRequest request) {
-        try {
-            LoginResponse resp = userService.login(request);
-            return R.ok(resp);
-        } catch (RuntimeException e) {
-            return R.error(401, e.getMessage());
-        }
+        return R.ok(authService.login(request));
     }
 
     /**
      * 退出登录
      */
     @PostMapping("/logout")
-    public R<Void> logout(@RequestHeader(value = "Authorization", required = false) String token) {
-        userService.logout(token);
+    public R<Void> logout(@RequestHeader(value = "Authorization", required = false) String authorization) {
+        authService.logout(authorization);
         return R.ok();
     }
 
@@ -55,12 +62,8 @@ public class UserController {
      */
     @PostMapping("/send-code")
     public R<String> sendCode(@RequestParam("phone") String phone) {
-        try {
-            userService.sendCode(phone);
-            return R.ok("验证码已发送");
-        } catch (RuntimeException e) {
-            return R.error(400, e.getMessage());
-        }
+        smsCodeService.sendCode(phone);
+        return R.ok("验证码已发送");
     }
 
     /**
@@ -68,12 +71,7 @@ public class UserController {
      */
     @PostMapping("/register")
     public R<User> register(@RequestBody RegisterRequest request) {
-        try {
-            User user = userService.register(request);
-            return R.ok(user);
-        } catch (RuntimeException e) {
-            return R.error(400, e.getMessage());
-        }
+        return R.ok(authService.register(request));
     }
 
     /**
@@ -81,12 +79,7 @@ public class UserController {
      */
     @PostMapping("/mobile-login")
     public R<LoginResponse> mobileLogin(@RequestBody MobileLoginRequest request) {
-        try {
-            LoginResponse resp = userService.mobileLogin(request);
-            return R.ok(resp);
-        } catch (RuntimeException e) {
-            return R.error(401, e.getMessage());
-        }
+        return R.ok(authService.mobileLogin(request));
     }
 
     /**
@@ -94,12 +87,7 @@ public class UserController {
      */
     @PostMapping("/app-login")
     public R<LoginResponse> appLogin(@RequestBody LoginRequest request) {
-        try {
-            LoginResponse resp = userService.appLogin(request);
-            return R.ok(resp);
-        } catch (RuntimeException e) {
-            return R.error(401, e.getMessage());
-        }
+        return R.ok(authService.appLogin(request));
     }
 
     /**
@@ -107,29 +95,32 @@ public class UserController {
      */
     @PostMapping("/set-password")
     public R<Void> setPassword(@RequestBody SetPasswordRequest request) {
-        try {
-            userService.setPassword(request);
-            return R.ok();
-        } catch (RuntimeException e) {
-            return R.error(400, e.getMessage());
-        }
+        authService.setPassword(request);
+        return R.ok();
     }
 
     /**
-     * 查询列表（管理端：平台 9 / 服务商 3）
+     * 查询列表（仅平台运营）
+     *
+     * <p>不传分页参数返回数组（最多 500 条，兼容旧前端）；传 pageNum/pageSize 返回分页对象。
+     * role 可选：1 老人 / 2 家属 / 3 服务商 / 9 平台，不传即全部。</p>
      */
-    @RequireRole({Roles.ADMIN, Roles.PROVIDER})
+    @RequireRole({Roles.ADMIN})
     @GetMapping("/list")
-    public R<List<User>> list() {
-        return R.ok(userService.list());
+    public R<?> list(@RequestParam(required = false) Long pageNum,
+                     @RequestParam(required = false) Integer pageSize,
+                     @RequestParam(required = false) Integer role) {
+        return R.ok(userService.listPage(pageNum, pageSize, role));
     }
 
     /**
-     * 根据 ID 查询详情
+     * 根据 ID 查询详情（本人 / 亲属绑定对端 / 平台运营）
      */
     @GetMapping("/{id}")
-    public R<User> detail(@PathVariable Long id) {
-        return R.ok(userService.getDetailById(id));
+    public R<User> detail(@PathVariable Long id,
+                           @RequestHeader(value = "X-User-Id", required = false) Long currentUser,
+                           @RequestHeader(value = "X-User-Role", required = false) Integer currentRole) {
+        return R.ok(userService.getProfile(id, currentUser, currentRole));
     }
 
     /**
@@ -154,7 +145,7 @@ public class UserController {
         // 非管理员：身份一律以网关注入的 X-User-Id 为准，只能改自己的资料
         if (role == null || role != Roles.ADMIN) {
             if (currentUserId == null) {
-                return R.error(401, "未登录或登录已过期");
+                throw new BusinessException("未登录或登录已过期");
             }
             record.setRole(null);          // MyBatis-Plus 默认策略下 null 字段不参与更新
             record.setStatus(null);
@@ -163,12 +154,12 @@ public class UserController {
             record.setId(currentUserId);   // 非管理员只能修改自己的资料
         } else if (record.getId() == null) {
             // 管理员也必须带 id：否则 saveOrUpdate 会退化成 INSERT，凭空多出一条用户记录
-            return R.error(400, "缺少用户ID");
+            throw new BusinessException("缺少用户ID");
         }
         // 更新 0 行（用户不存在）必须显式报错：返回 data=false 会被前端当成成功，
         // 表现就是「页面提示昵称已更新，数据库却没变化」
         if (!userService.updateRecord(record)) {
-            return R.error(400, "用户不存在，资料未更新");
+            throw new BusinessException("用户不存在，资料未更新");
         }
         return R.ok(true);
     }
@@ -183,13 +174,41 @@ public class UserController {
     }
 
     /**
-     * 更新用户社区
+     * 更新用户所属社区（本人 / 平台运营）
      */
     @PutMapping("/updateCommunity")
-    public R<Boolean> updateCommunity(@RequestParam Long userId, @RequestParam Integer communityId) {
-        User user = userService.getById(userId);
-        if (user == null) return R.error("用户不存在");
-        user.setCommunityId(communityId);
-        return R.ok(userService.updateById(user));
+    public R<Boolean> updateCommunity(@RequestParam Long userId,
+                                       @RequestParam Integer communityId,
+                                       @RequestHeader(value = "X-User-Id", required = false) Long currentUser,
+                                       @RequestHeader(value = "X-User-Role", required = false) Integer currentRole) {
+        return R.ok(userService.updateCommunity(userId, communityId, currentUser, currentRole));
+    }
+
+    /**
+     * 保存「详细地址」（楼栋单元门牌）
+     *
+     * <p>小程序「我的地址」页保存；预约服务时默认带出并写入工单 address。
+     * 请求体：{@code {"address": "3栋2单元501", "userId": 5}}，userId 省略即改自己；
+     * 家属可传已绑定老人的 id（家人地址）。</p>
+     *
+     * <p>用 JSON body 而不是 query 参数：地址带中文，query 传参依赖 URL 编码，
+     * 一旦漏编码就会 400。</p>
+     */
+    @PutMapping("/address")
+    public R<Boolean> updateAddress(@RequestBody(required = false) java.util.Map<String, Object> body,
+                                    @RequestHeader(value = "X-User-Id", required = false) Long currentUser,
+                                    @RequestHeader(value = "X-User-Role", required = false) Integer currentRole) {
+        String address = body == null || body.get("address") == null
+                ? null : String.valueOf(body.get("address"));
+        Long userId = null;
+        Object rawId = body == null ? null : body.get("userId");
+        if (rawId != null && !"".equals(String.valueOf(rawId))) {
+            try {
+                userId = Long.valueOf(String.valueOf(rawId));
+            } catch (NumberFormatException e) {
+                throw new BusinessException("用户ID格式不正确");
+            }
+        }
+        return R.ok(userService.updateAddress(address, userId, currentUser, currentRole));
     }
 }

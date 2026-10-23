@@ -55,6 +55,12 @@ public interface EvaluationMapper extends BaseMapper<Evaluation> {
     java.util.Map<String, Object> getOrderOwner(@Param("orderId") Long orderId);
 
     /**
+     * 按登录用户反查其所属服务商机构（服务商端只能看自己收到的评价）
+     */
+    @Select("SELECT provider_id FROM care_user WHERE id = #{userId}")
+    Long getProviderIdByUserId(@Param("userId") Long userId);
+
+    /**
      * 家属是否绑定了该老人（家属可代老人评价）
      */
     @Select("SELECT COUNT(1) FROM care_family_bind " +

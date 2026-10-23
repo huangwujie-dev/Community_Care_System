@@ -21,7 +21,8 @@ Page({
     realName: '',
     idCard: '',
     role: 1,              // 1=老人 2=家属
-    countdown: 0
+    countdown: 0,
+    serverIp: ''          // 当前后端地址，底部可点改（换 Wi-Fi 后 IP 变了不用重新编译）
   },
 
   onLoad() {
@@ -30,8 +31,38 @@ Page({
     if (userInfo && userInfo.token) {
       tabs.go('home')
     }
+    this.refreshServerIp()
     // 启动时静默自动探测可用服务器地址（电脑 IP 变了也能自动连上）
-    api.autoDetectServer()
+    api.autoDetectServer().then(() => this.refreshServerIp()).catch(() => {})
+  },
+
+  /** 刷新底部显示的服务器地址 */
+  refreshServerIp() {
+    this.setData({ serverIp: api.getServerIp() })
+  },
+
+  /**
+   * 手动修改服务器地址。
+   * 真机预览连不上后端时，这是唯一补救入口（小程序没有获取电脑 IP 的 API）。
+   */
+  onEditServer() {
+    const before = api.getServerIp()
+    api.promptServerAddress().then((ip) => {
+      this.refreshServerIp()
+      if (ip) {
+        wx.showToast({ title: '已连接 ' + ip, icon: 'none' })
+        return
+      }
+      // 取消 = 地址没变，静默返回；填了新地址但探测不通 = 明确报原因
+      if (api.getServerIp() !== before) {
+        wx.showModal({
+          title: '连不上后端',
+          content: '地址已保存，但仍无法连接。请确认：\n1. 后端服务已启动\n2. 手机和电脑连同一个 Wi-Fi\n3. Windows 防火墙放行 8080 端口',
+          showCancel: false,
+          confirmText: '知道了'
+        })
+      }
+    })
   },
 
   onPhoneInput(e) {

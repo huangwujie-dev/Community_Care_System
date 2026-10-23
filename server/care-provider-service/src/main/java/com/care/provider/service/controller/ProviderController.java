@@ -31,10 +31,13 @@ public class ProviderController {
 
     /**
      * 查询列表
+     *
+     * <p>不传分页参数返回数组（最多 500 条）；传 pageNum/pageSize 返回分页对象。</p>
      */
     @GetMapping("/list")
-    public R<List<Provider>> list() {
-        return R.ok(providerService.list());
+    public R<?> list(@RequestParam(required = false) Long pageNum,
+                     @RequestParam(required = false) Integer pageSize) {
+        return R.ok(providerService.listPage(pageNum, pageSize));
     }
 
     /**
@@ -56,6 +59,9 @@ public class ProviderController {
 
     /**
      * 更新（服务商 3 仅能维护本机构资料；平台 9 可管理全部）
+     *
+     * <p>服务商分支会强制清空资质审核字段：否则改资料时顺手带上 {@code status=1}
+     * 就能把自己「审核通过」，平台审核形同虚设。</p>
      */
     @RequireRole({Roles.PROVIDER, Roles.ADMIN})
     @PutMapping("/update")
@@ -70,7 +76,9 @@ public class ProviderController {
             if (ownProviderId == null) {
                 return R.error(403, "当前账号未关联服务商");
             }
-            record.setId(ownProviderId); // 强制改自己的机构，避免改到别家
+            record.setId(ownProviderId);   // 强制改自己的机构，避免改到别家
+            record.setStatus(null);        // 资质审核状态由平台维护
+            record.setAuditRemark(null);
         }
         return R.ok(providerService.saveOrUpdateRecord(record));
     }
@@ -103,11 +111,7 @@ public class ProviderController {
      */
     @PostMapping("/register")
     public R<Boolean> register(@RequestBody ProviderRegisterRequest request) {
-        try {
-            return R.ok(providerService.register(request));
-        } catch (RuntimeException e) {
-            return R.error(400, e.getMessage());
-        }
+        return R.ok(providerService.register(request));
     }
 
     /**

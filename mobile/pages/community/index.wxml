@@ -24,6 +24,22 @@
       <view class="current-val">{{isFamily ? '请在下方选择家人所在的社区' : '请在下方选择您所在的社区'}}</view>
     </view>
 
+    <!-- 详细地址：楼栋单元门牌，保存后预约服务时自动带出 -->
+    <view class="address-card">
+      <view class="address-title">详细地址</view>
+      <view class="address-desc">填写楼栋、单元、门牌，预约服务时自动带出，不用每次重复输入</view>
+      <textarea
+        class="address-input"
+        value="{{detailAddress}}"
+        placeholder="如：3栋2单元501"
+        placeholder-class="add-input-placeholder"
+        maxlength="120"
+        auto-height
+        bindinput="onAddressInput"
+      />
+      <view class="address-save {{addressSaving ? 'address-save--disabled' : ''}}" bindtap="onSaveAddress">{{addressSaving ? '保存中...' : '保存详细地址'}}</view>
+    </view>
+
     <!-- 添加小区：列表里没有自己小区时可自行添加 -->
     <view class="add-card">
       <view class="add-title">找不到您的小区？</view>

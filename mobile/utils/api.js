@@ -2,7 +2,7 @@
 // 默认 IP 只是兜底：真机上优先使用「自动探测到的可用地址」或手动设置的结果（存本地 Storage）
 // 电脑换 Wi-Fi 后 IP 变了：小程序会自动探测；探测不到时到登录页底部「服务器地址」手动输入新 IP，无需改代码重新编译
 // 项目上线：把 getBaseUrl() 的实现改成固定云域名（如 https://api.example.com/api）即可
-const DEFAULT_SERVER_IP = '192.168.0.2'
+const DEFAULT_SERVER_IP = '192.168.0.3'
 const SERVER_IP_KEY = 'serverIp'
 
 /** 当前生效的服务器 IP（Storage 里的手动/自动设置值优先，其次默认值） */
@@ -199,6 +199,12 @@ module.exports = {
   updateUser: (data) => request({ url: '/user/update', method: 'PUT', data }),
   mobileLogin: (data) => request({ url: '/user/mobile-login', method: 'POST', data }),
   updateCommunity: (userId, communityId) => request({ url: `/user/updateCommunity?userId=${userId}&communityId=${communityId}`, method: 'PUT' }),
+  // 保存详细地址（楼栋单元门牌）；userId 省略即改自己，家属传绑定老人 id（家人地址）
+  updateAddress: (address, userId) => request({
+    url: '/user/address',
+    method: 'PUT',
+    data: userId ? { address, userId } : { address }
+  }),
   // 上传头像（filePath 为本地临时文件路径）
   uploadAvatar: (filePath) => uploadFile({ url: '/user/avatar/upload', filePath, name: 'file' }),
 

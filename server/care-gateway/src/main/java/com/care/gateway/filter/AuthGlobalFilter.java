@@ -46,6 +46,8 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
             "/api/user/set-password",
             "/api/user/register",
             "/api/provider/register",
+            // 小区列表：登录前就要用（注册页选小区、社区页展示），无敏感信息
+            "/api/user/community/list",
             // 上传的静态图片（头像/服务照片等）无需 token 直接访问；上传接口本身仍需 token
             "/api/upload/"
     );

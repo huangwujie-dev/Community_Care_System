@@ -143,7 +143,7 @@ export function auditService(id, status, remark) {
 export function updateCommunity(userId, communityId) {
   return request.put(`/user/updateCommunity?userId=${userId}&communityId=${communityId}`)
 }
-export function getUserList() { return request.get('/user/list') }
+export function getUserList(params) { return request.get('/user/list', { params }) }
 export function updateUser(data) { return request.put('/user/update', data) }
 export function getCommunities() { return request.get('/user/community/list') }
 
@@ -162,6 +162,8 @@ export function saveProviderServiceArea(names, providerId) {
 
 // === 评价 ===
 export function getEvaluations() { return request.get('/evaluation/list') }
+/** 当前登录用户可见的评价：服务商=本机构收到的评价，平台运营=全量（服务端按身份过滤） */
+export function getMyEvaluations() { return request.get('/evaluation/mine') }
 
 // === 系统配置 ===
 export function getSystemConfig() { return request.get('/notice/systemConfig/list') }

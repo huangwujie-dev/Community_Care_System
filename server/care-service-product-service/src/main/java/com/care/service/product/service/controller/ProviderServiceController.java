@@ -49,15 +49,12 @@ public class ProviderServiceController {
                                    @RequestParam Integer status,
                                    @RequestHeader(value = "X-User-Role", required = false) String role,
                                    @RequestHeader(value = "X-User-Id", required = false) String userId) {
-        try {
-            return R.ok(providerServiceService.toggleOnShelf(id, status, role, userId));
-        } catch (SecurityException e) {
-            return R.error(403, e.getMessage());
-        } catch (IllegalArgumentException e) {
-            return R.error(400, e.getMessage());
-        }
+        return R.ok(providerServiceService.toggleOnShelf(id, status, role, userId));
     }
 
+    /**
+     * 平台审核服务上架（仅平台运营）
+     */
     @PutMapping("/audit/{id}")
     public R<Boolean> audit(@PathVariable Long id, @RequestParam Integer status, @RequestParam(required = false) String remark) {
         return R.ok(providerServiceService.audit(id, status, remark));
@@ -68,18 +65,33 @@ public class ProviderServiceController {
         return R.ok(providerServiceService.getDetailVO(id));
     }
 
+    /**
+     * 新增服务定价（只能为本机构添加，平台运营不受限）
+     */
     @PostMapping("/save")
-    public R<Boolean> save(@RequestBody ProviderService record) {
-        return R.ok(providerServiceService.saveOrUpdateRecord(record));
+    public R<Boolean> save(@RequestBody ProviderService record,
+                            @RequestHeader(value = "X-User-Role", required = false) String role,
+                            @RequestHeader(value = "X-User-Id", required = false) String userId) {
+        return R.ok(providerServiceService.saveOrUpdateRecord(record, role, userId));
     }
 
+    /**
+     * 修改服务定价（只能改本机构的）
+     */
     @PutMapping("/update")
-    public R<Boolean> update(@RequestBody ProviderService record) {
-        return R.ok(providerServiceService.saveOrUpdateRecord(record));
+    public R<Boolean> update(@RequestBody ProviderService record,
+                              @RequestHeader(value = "X-User-Role", required = false) String role,
+                              @RequestHeader(value = "X-User-Id", required = false) String userId) {
+        return R.ok(providerServiceService.saveOrUpdateRecord(record, role, userId));
     }
 
+    /**
+     * 删除服务定价（只能删本机构的）
+     */
     @DeleteMapping("/{id}")
-    public R<Boolean> delete(@PathVariable Long id) {
-        return R.ok(providerServiceService.removeRecordById(id));
+    public R<Boolean> delete(@PathVariable Long id,
+                              @RequestHeader(value = "X-User-Role", required = false) String role,
+                              @RequestHeader(value = "X-User-Id", required = false) String userId) {
+        return R.ok(providerServiceService.removeRecordById(id, role, userId));
     }
 }

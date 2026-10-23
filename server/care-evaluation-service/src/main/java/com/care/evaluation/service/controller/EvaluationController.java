@@ -20,11 +20,14 @@ public class EvaluationController {
     private EvaluationService evaluationService;
 
     /**
-     * 查询列表
+     * 查询列表（仅平台运营）
+     *
+     * <p>不传分页参数返回数组（最多 500 条）；传 pageNum/pageSize 返回分页对象。</p>
      */
     @GetMapping("/list")
-    public R<List<Evaluation>> list() {
-        return R.ok(evaluationService.list());
+    public R<?> list(@RequestParam(required = false) Long pageNum,
+                     @RequestParam(required = false) Integer pageSize) {
+        return R.ok(evaluationService.listPage(pageNum, pageSize));
     }
 
     /**
@@ -42,6 +45,18 @@ public class EvaluationController {
     public R<List<EvaluationVO>> listByProvider(@RequestParam("providerId") Long providerId,
                                                 @RequestParam(value = "itemId", required = false) Integer itemId) {
         return R.ok(evaluationService.listVO(providerId, itemId));
+    }
+
+    /**
+     * 当前登录用户可见的评价：
+     * 服务商（role=3）返回本机构收到的评价（providerId 由服务端反查），平台运营（role=9）返回全量。
+     *
+     * <p>服务商端不要再调 {@code /evaluation/list}（那是管理端专用，服务商调用会 403）。</p>
+     */
+    @GetMapping("/mine")
+    public R<List<EvaluationVO>> mine(@RequestHeader(value = "X-User-Id", required = false) Long userId,
+                                      @RequestHeader(value = "X-User-Role", required = false) Integer role) {
+        return R.ok(evaluationService.listMine(userId, role));
     }
 
     /**
@@ -73,10 +88,11 @@ public class EvaluationController {
     }
 
     /**
-     * 根据 ID 删除
+     * 根据 ID 删除（仅平台运营）
      */
     @DeleteMapping("/{id}")
-    public R<Boolean> delete(@PathVariable Long id) {
-        return R.ok(evaluationService.removeRecordById(id));
+    public R<Boolean> delete(@PathVariable Long id,
+                              @RequestHeader(value = "X-User-Role", required = false) Integer currentRole) {
+        return R.ok(evaluationService.removeRecordById(id, currentRole));
     }
 }

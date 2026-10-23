@@ -125,6 +125,59 @@ page {
   color: #d6d3d1;
 }
 
+/* 详细地址卡片 */
+.address-card {
+  background: #ffffff;
+  border-radius: 20rpx;
+  padding: 28rpx 24rpx;
+  margin-bottom: 32rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.05);
+}
+
+.address-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #1c1917;
+  margin-bottom: 8rpx;
+}
+
+.address-desc {
+  font-size: 22rpx;
+  color: #a8a29e;
+  line-height: 34rpx;
+  margin-bottom: 20rpx;
+}
+
+.address-input {
+  width: 100%;
+  min-height: 88rpx;
+  background: #F9F7F4;
+  border: 2rpx solid #EDE7E0;
+  border-radius: 20rpx;
+  padding: 18rpx 20rpx;
+  font-size: 28rpx;
+  line-height: 40rpx;
+  color: #1c1917;
+  box-sizing: border-box;
+}
+
+.address-save {
+  margin-top: 20rpx;
+  height: 76rpx;
+  background: #48A888;
+  border-radius: 20rpx;
+  color: #ffffff;
+  font-size: 28rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.address-save--disabled {
+  background: #C7E8DC;
+}
+
 .add-btn {
   flex-shrink: 0;
   width: 128rpx;

@@ -13,6 +13,9 @@ import java.util.List;
 
 /**
  * 工单/订单表 控制器
+ *
+ * <p>操作人一律取网关注入的 X-User-Id，不再接受 {@code ?operatorId=} 查询参数
+ * （客户端随便填就能伪造流转日志）。归属与金额规则在 Service 层集中校验。</p>
  */
 @RestController
 @RequestMapping("/order/workOrder")
@@ -22,25 +25,29 @@ public class WorkOrderController {
     private WorkOrderService workOrderService;
 
     /**
-     * 查询列表（支持按老人/状态/服务商过滤）
+     * 查询列表（结果按当前身份收敛：老人只看自己的，服务商只看派给本机构的）
      */
     @GetMapping("/list")
     public R<List<WorkOrderVO>> list(@RequestParam(required = false) Long elderlyUserId,
-                                   @RequestParam(required = false) Integer status,
-                                   @RequestParam(required = false) Long providerId) {
-        return R.ok(workOrderService.listByCondition(elderlyUserId, status, providerId));
+                                     @RequestParam(required = false) Integer status,
+                                     @RequestParam(required = false) Long providerId,
+                                     @RequestHeader(value = "X-User-Id", required = false) Long currentUser,
+                                     @RequestHeader(value = "X-User-Role", required = false) Integer currentRole) {
+        return R.ok(workOrderService.listVisible(elderlyUserId, status, providerId, currentUser, currentRole));
     }
 
     /**
      * 根据 ID 查询详情（联表服务名/服务商名）
      */
     @GetMapping("/{id}")
-    public R<WorkOrderVO> detail(@PathVariable Long id) {
-        return R.ok(workOrderService.getDetailVO(id));
+    public R<WorkOrderVO> detail(@PathVariable Long id,
+                                  @RequestHeader(value = "X-User-Id", required = false) Long currentUser,
+                                  @RequestHeader(value = "X-User-Role", required = false) Integer currentRole) {
+        return R.ok(workOrderService.getDetailVO(id, currentUser, currentRole));
     }
 
     /**
-     * 新增
+     * 新增（仅平台运营；客户端下单请走 /createOrder）
      */
     @PostMapping("/save")
     public R<Boolean> save(@RequestBody WorkOrder record) {
@@ -66,16 +73,15 @@ public class WorkOrderController {
     }
 
     /**
-     * 服务商派单给员工（服务商 3 / 平台 9）
+     * 服务商派单给员工（服务商 3 / 平台 9；员工必须属于本机构）
      */
     @RequireRole({Roles.PROVIDER, Roles.ADMIN})
     @PostMapping("/dispatch/{orderId}")
-    public R<Boolean> dispatch(@PathVariable Long orderId, @RequestParam Long staffId, @RequestParam(required = false) Long operatorId) {
-        try {
-            return R.ok(workOrderService.dispatch(orderId, staffId, operatorId));
-        } catch (RuntimeException e) {
-            return R.error(400, e.getMessage());
-        }
+    public R<Boolean> dispatch(@PathVariable Long orderId,
+                                @RequestParam Long staffId,
+                                @RequestHeader(value = "X-User-Id", required = false) Long currentUser,
+                                @RequestHeader(value = "X-User-Role", required = false) Integer currentRole) {
+        return R.ok(workOrderService.dispatch(orderId, staffId, currentUser, currentRole));
     }
 
     /**
@@ -85,37 +91,42 @@ public class WorkOrderController {
      */
     @RequireRole({Roles.ADMIN})
     @PostMapping("/assignProvider/{orderId}")
-    public R<Boolean> assignProvider(@PathVariable Long orderId, @RequestParam Long providerId, @RequestParam(required = false) Long operatorId) {
-        try {
-            return R.ok(workOrderService.assignProvider(orderId, providerId, operatorId));
-        } catch (RuntimeException e) {
-            return R.error(400, e.getMessage());
-        }
+    public R<Boolean> assignProvider(@PathVariable Long orderId,
+                                      @RequestParam Long providerId,
+                                      @RequestHeader(value = "X-User-Id", required = false) Long currentUser,
+                                      @RequestHeader(value = "X-User-Role", required = false) Integer currentRole) {
+        return R.ok(workOrderService.assignProvider(orderId, providerId, currentUser, currentRole));
     }
 
     /**
-     * 取消订单（老人/家属在小程序取消，平台管理员可代取消）
+     * 取消订单（老人/家属取消自己的单，平台管理员可代取消）
      */
     @RequireRole({Roles.ELDERLY, Roles.FAMILY, Roles.ADMIN})
     @PostMapping("/cancel/{orderId}")
-    public R<Boolean> cancel(@PathVariable Long orderId, @RequestParam(required = false) Long operatorId) {
-        return R.ok(workOrderService.cancel(orderId, operatorId));
+    public R<Boolean> cancel(@PathVariable Long orderId,
+                              @RequestHeader(value = "X-User-Id", required = false) Long currentUser,
+                              @RequestHeader(value = "X-User-Role", required = false) Integer currentRole) {
+        return R.ok(workOrderService.cancel(orderId, currentUser, currentRole));
     }
 
     /**
      * 按社区查询工单列表
      */
     @GetMapping("/listByCommunity/{communityId}")
-    public R<List<WorkOrderVO>> listByCommunity(@PathVariable Integer communityId) {
-        return R.ok(workOrderService.listByCommunity(communityId));
+    public R<List<WorkOrderVO>> listByCommunity(@PathVariable Integer communityId,
+                                                 @RequestHeader(value = "X-User-Id", required = false) Long currentUser,
+                                                 @RequestHeader(value = "X-User-Role", required = false) Integer currentRole) {
+        return R.ok(workOrderService.listByCommunity(communityId, currentUser, currentRole));
     }
 
     /**
      * 按服务商查询工单列表
      */
     @GetMapping("/listByProvider/{providerId}")
-    public R<List<WorkOrderVO>> listByProvider(@PathVariable Long providerId) {
-        return R.ok(workOrderService.listByProvider(providerId));
+    public R<List<WorkOrderVO>> listByProvider(@PathVariable Long providerId,
+                                                @RequestHeader(value = "X-User-Id", required = false) Long currentUser,
+                                                @RequestHeader(value = "X-User-Role", required = false) Integer currentRole) {
+        return R.ok(workOrderService.listByProvider(providerId, currentUser, currentRole));
     }
 
     /**
@@ -123,8 +134,10 @@ public class WorkOrderController {
      */
     @RequireRole({Roles.ELDERLY, Roles.FAMILY, Roles.ADMIN})
     @PostMapping("/createOrder")
-    public R<WorkOrder> createOrder(@RequestBody WorkOrder record) {
-        return R.ok(workOrderService.createOrder(record));
+    public R<WorkOrder> createOrder(@RequestBody WorkOrder record,
+                                     @RequestHeader(value = "X-User-Id", required = false) Long currentUser,
+                                     @RequestHeader(value = "X-User-Role", required = false) Integer currentRole) {
+        return R.ok(workOrderService.createOrder(record, currentUser, currentRole));
     }
 
     /**
@@ -132,23 +145,20 @@ public class WorkOrderController {
      */
     @RequireRole({Roles.PROVIDER, Roles.ADMIN})
     @PostMapping("/start/{orderId}")
-    public R<Boolean> start(@PathVariable Long orderId, @RequestParam(required = false) Long operatorId) {
-        try {
-            return R.ok(workOrderService.start(orderId, operatorId));
-        } catch (RuntimeException e) {
-            return R.error(400, e.getMessage());
-        }
+    public R<Boolean> start(@PathVariable Long orderId,
+                             @RequestHeader(value = "X-User-Id", required = false) Long currentUser,
+                             @RequestHeader(value = "X-User-Role", required = false) Integer currentRole) {
+        return R.ok(workOrderService.start(orderId, currentUser, currentRole));
     }
 
     /**
-     * 服务商完成工单
+     * 服务商完成工单（3 服务中 → 4 待评价）
      */
+    @RequireRole({Roles.PROVIDER, Roles.ADMIN})
     @PostMapping("/complete/{orderId}")
-    public R<Boolean> complete(@PathVariable Long orderId, @RequestParam(required = false) Long operatorId) {
-        try {
-            return R.ok(workOrderService.complete(orderId, operatorId));
-        } catch (RuntimeException e) {
-            return R.error(400, e.getMessage());
-        }
+    public R<Boolean> complete(@PathVariable Long orderId,
+                                @RequestHeader(value = "X-User-Id", required = false) Long currentUser,
+                                @RequestHeader(value = "X-User-Role", required = false) Integer currentRole) {
+        return R.ok(workOrderService.complete(orderId, currentUser, currentRole));
     }
 }

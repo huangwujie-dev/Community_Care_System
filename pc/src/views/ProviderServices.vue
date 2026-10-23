@@ -20,26 +20,44 @@
 
       <div v-loading="loading" class="service-list-wrapper">
         <el-row :gutter="24">
-          <el-col :xs="24" :sm="12" :lg="8" v-for="service in services" :key="service.id">
+          <el-col v-for="service in services" :key="service.id" :xs="24" :sm="12" :lg="8" class="service-col">
             <el-card shadow="hover" class="service-card">
-              <div class="service-header">
-                <h3 class="service-name">
-                  {{ service.name || '未命名服务' }}
-                </h3>
-                <el-tag :type="serviceStatusType(service.status)" effect="light" round>
-                  {{ serviceStatusText(service.status) }}
-                </el-tag>
+              <div class="service-main">
+                <div class="service-header">
+                  <h3 class="service-name">
+                    {{ service.name || '未命名服务' }}
+                  </h3>
+                  <el-tag :type="serviceStatusType(service.status)" effect="light" round>
+                    {{ serviceStatusText(service.status) }}
+                  </el-tag>
+                </div>
+                <p class="service-desc">
+                  {{ service.description || '暂无描述' }}
+                </p>
+                <p class="service-price">
+                  ¥{{ service.price ?? '-' }}
+                  <span class="service-unit">{{ service.unit || '/次' }}</span>
+                </p>
+
+                <!-- 右侧封面：取服务照片的第一张，底边与价格对齐 -->
+                <div class="card-cover" :class="{ empty: !coverUrl(service) }">
+                  <img
+                    v-if="coverUrl(service)"
+                    :src="coverUrl(service)"
+                    :alt="service.name || '服务封面'"
+                    loading="lazy"
+                  />
+                  <div v-else class="cover-placeholder">
+                    <el-icon :size="16"><Picture /></el-icon>
+                    <span>暂无封面</span>
+                  </div>
+                </div>
               </div>
-              <p class="service-desc">
-                {{ service.description || '暂无描述' }}
-              </p>
-              <p class="service-price">
-                ¥{{ service.price ?? '-' }}
-                <span class="service-unit">{{ service.unit || '/次' }}</span>
-              </p>
+
               <div v-if="service.status === 3 && service.auditRemark" class="audit-remark">
                 审核意见：{{ service.auditRemark }}
               </div>
+
               <div class="service-actions">
                 <!-- 已上架 → 下架；已下架 → 上架；待审核/审核拒绝 → 置灰并说明原因 -->
                 <el-tooltip
@@ -77,7 +95,7 @@
             </el-card>
           </el-col>
           <!-- 新增服务占位卡片 -->
-          <el-col :xs="24" :sm="12" :lg="8">
+          <el-col :xs="24" :sm="12" :lg="8" class="service-col">
             <div class="add-service-card" @click="openAddDialog">
               <el-icon size="32" color="#a8a29e"><Plus /></el-icon>
               <span class="add-text">新增服务</span>
@@ -170,7 +188,7 @@
 
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
-import { Plus } from '@element-plus/icons-vue'
+import { Plus, Picture } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getAuth } from '../auth'
 import {
@@ -180,7 +198,8 @@ import {
   deleteProviderService,
   toggleProviderServiceStatus,
   getServiceItems,
-  uploadServiceImage
+  uploadServiceImage,
+  FILE_BASE
 } from '../api.js'
 
 const loading = ref(false)
@@ -253,6 +272,12 @@ function parseImages(raw) {
   } catch {
     return []
   }
+}
+
+/** 卡片右下角封面：images 存的是 JSON 数组字符串，取第一张（弹窗里第一张即封面） */
+function coverUrl(service) {
+  const first = parseImages(service.images)[0]
+  return first ? FILE_BASE + first : ''
 }
 
 const rules = {
@@ -499,39 +524,74 @@ onMounted(() => {
   color: var(--care-text-secondary);
   background: var(--care-bg-secondary, #f7f5f2);
   border-radius: 8px;
-  padding: 8px 12px;
-  margin-bottom: 12px;
+  padding: 6px 10px;
+  margin: 8px 0 0;
+}
+
+/* 列间距统一放到 el-col，占位卡才能靠 height:100% 与卡片等高 */
+.service-col {
+  margin-bottom: 18px;
 }
 
 .service-card {
   border-radius: 12px;
-  margin-bottom: 24px;
+  /* 同一行卡片等高（有审核意见的卡片会更高，拉齐后更整齐） */
+  height: 100%;
+}
+
+/* 卡片内边距收紧，让标题/描述/价格/按钮/封面彼此靠拢 */
+.service-card :deep(.el-card__body) {
+  padding: 14px 16px 14px;
+}
+
+/* 内容区：左列（标题/描述/价格）+ 右列封面，整体收紧 */
+.service-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 10px;
+  row-gap: 6px;
+  align-items: start;
 }
 
 .service-header {
+  grid-column: 1 / -1;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 12px;
+  gap: 8px;
 }
 
 .service-name {
   font-size: 16px;
   font-weight: 600;
   margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .service-desc {
-  font-size: 14px;
+  grid-column: 1;
+  font-size: 13px;
+  line-height: 20px;
   color: var(--care-text-secondary);
+  margin: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  /* 固定两行高度，保证多张卡片价格行与封面横向对齐 */
   min-height: 40px;
-  margin: 0 0 12px;
 }
 
 .service-price {
-  font-size: 24px;
+  grid-column: 1;
+  align-self: end;
+  font-size: 22px;
   font-weight: 700;
-  margin: 0 0 16px;
+  line-height: 1.15;
+  margin: 0;
 }
 
 .service-unit {
@@ -542,7 +602,45 @@ onMounted(() => {
 
 .service-actions {
   display: flex;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+/* 右侧封面：取服务照片的第一张，底边与价格对齐、紧贴内容 */
+.card-cover {
+  grid-column: 2;
+  grid-row: 2 / span 2;
+  align-self: end;
+  width: 76px;
+  height: 76px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--care-border);
+  background: var(--care-bg-secondary, #f7f5f2);
+}
+
+.card-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.card-cover.empty {
+  border-style: dashed;
+}
+
+.cover-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: #b9b4ad;
+  font-size: 12px;
 }
 
 .action-disabled {
@@ -556,7 +654,7 @@ onMounted(() => {
 
 .add-service-card {
   height: 100%;
-  min-height: 200px;
+  min-height: 168px;
   border: 1px dashed var(--care-border);
   border-radius: 12px;
   display: flex;
@@ -566,7 +664,6 @@ onMounted(() => {
   color: var(--care-text-secondary);
   cursor: pointer;
   transition: border-color 0.2s;
-  margin-bottom: 24px;
 }
 
 .add-service-card:hover {

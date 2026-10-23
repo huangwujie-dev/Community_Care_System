@@ -168,3 +168,27 @@
   color: #48A888;
 }
 
+/* 底部服务器地址：真机预览连不上后端时的手动入口 */
+.server-tip {
+  margin-top: 56rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  font-size: 22rpx;
+  color: #A8A29A;
+}
+
+.server-tip-value {
+  font-family: Menlo, Consolas, monospace;
+  color: #48A888;
+}
+
+.server-tip-edit {
+  padding: 2rpx 16rpx;
+  border: 1rpx solid #C7E8DC;
+  border-radius: 999rpx;
+  font-size: 20rpx;
+  color: #48A888;
+}
+

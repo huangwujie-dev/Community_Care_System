@@ -144,6 +144,13 @@
             想起密码了？<text class="link">返回登录</text>
           </view>
         </view>
+
+        <!-- 服务器地址：真机预览连不上后端时点这里改成电脑的局域网 IP（换 Wi-Fi 后 IP 会变） -->
+        <view class="server-tip" bindtap="onEditServer">
+          <text class="server-tip-label">服务器</text>
+          <text class="server-tip-value">{{serverIp || '未探测'}}</text>
+          <text class="server-tip-edit">修改</text>
+        </view>
     </view>
   </scroll-view>
 </view>

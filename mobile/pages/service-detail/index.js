@@ -220,7 +220,9 @@ Page({
   openBooking() {
     const userInfo = wx.getStorageSync('userInfo') || {}
     const community = userInfo.communityName || ''
-    const address = community ? (community + ' ') : ''
+    // 详细地址默认带出「我的地址」里保存的值（本地缓存 → 拼成「小区 + 楼栋门牌」）
+    const saved = this.savedDetailAddress()
+    const address = [community, saved].filter(Boolean).join(' ')
     // 预约日期/时间默认取"打开弹窗这一刻"的真实日期与时间（防止页面久置跨天后仍是旧值）
     const { date, time } = formatNow()
     this._clearBookingTimer()
@@ -237,10 +239,45 @@ Page({
       'bookingForm.appointmentTime': time,
       'bookingForm.address': address
     })
+    // 缓存里没有详细地址（老账号首次进入）：异步再补一次，不覆盖用户已手输的内容
+    if (!saved) this.loadSavedAddress()
     this._bookingTimer = setTimeout(() => {
       this._bookingTimer = null
       this.setData({ bookingShow: true, bookingOffset: 0 })
     }, BOOK_OPEN_TICK)
+  },
+
+  /** 已保存的详细地址（同步读缓存：老人读自己，家属读绑定老人） */
+  savedDetailAddress() {
+    const userInfo = wx.getStorageSync('userInfo') || {}
+    if (Number(userInfo.role) === 2) {
+      const t = wx.getStorageSync('targetElderly') || {}
+      return t.address || ''
+    }
+    return userInfo.address || ''
+  },
+
+  /** 缓存没有详细地址时，接口兜底补一次 */
+  loadSavedAddress() {
+    const userInfo = wx.getStorageSync('userInfo') || {}
+    const apply = (addr) => {
+      if (!addr || !this.data.showBooking) return
+      // 用户已经手动改过地址就别覆盖
+      if ((this.data.bookingForm.address || '').trim()) return
+      const community = userInfo.communityName || ''
+      this.setData({ 'bookingForm.address': [community, addr].filter(Boolean).join(' ') })
+    }
+    const pick = (r) => ((r && r.data) || r || {}).address || ''
+    if (Number(userInfo.role) === 2) {
+      resolveTargetElderly().then((t) => {
+        if (!t || !t.id) return
+        api.getUserDetail(t.id).then((r) => apply(pick(r))).catch(() => {})
+      }).catch(() => {})
+      return
+    }
+    const uid = userInfo.id || userInfo.userId
+    if (!uid) return
+    api.getUserDetail(uid).then((r) => apply(pick(r))).catch(() => {})
   },
 
   /* 关闭预约表单：先滑出屏幕，动画结束再卸载 */
@@ -358,6 +395,8 @@ Page({
       api.createOrder(orderData).then(res => {
         wx.hideLoading()
         if (res.code === 200 || res.code === 0 || res.success) {
+          // 预约地址回写到个人档案：下次预约自动带出（只存详细部分，避免与小区名重复拼接）
+          this.syncAddressToProfile(address, userInfo, t)
           this.closeBooking()
           wx.showToast({ title: '预约成功', icon: 'success' })
           setTimeout(() => {
@@ -371,5 +410,21 @@ Page({
         wx.showToast({ title: '预约失败，请重试', icon: 'none' })
       })
     })
+  },
+
+  /**
+   * 把本次预约的地址回写到 care_user.address
+   * 去掉前缀的小区名，只保留楼栋门牌；失败静默（不影响下单结果）
+   */
+  syncAddressToProfile(address, userInfo, target) {
+    const community = (userInfo && userInfo.communityName) || ''
+    let detail = (address || '').trim()
+    if (community && detail.indexOf(community) === 0) {
+      detail = detail.slice(community.length).trim()
+    }
+    if (!detail) return
+    const isFamily = Number(userInfo && userInfo.role) === 2
+    const targetId = isFamily ? (target && target.id) : null
+    api.updateAddress(detail, targetId).catch(() => {})
   }
 })

@@ -13,6 +13,7 @@ import ProviderRegister from '../views/ProviderRegister.vue'
 import AdminDashboard from '../views/AdminDashboard.vue'
 import UserManagement from '../views/UserManagement.vue'
 import ProviderAudit from '../views/ProviderAudit.vue'
+import ProviderManagement from '../views/ProviderManagement.vue'
 import ServiceAudit from '../views/ServiceAudit.vue'
 import ServiceItemManagement from '../views/ServiceItemManagement.vue'
 import QualitySupervision from '../views/QualitySupervision.vue'
@@ -69,6 +70,12 @@ const routes = [
         name: 'ProviderAudit',
         component: ProviderAudit,
         meta: { title: '服务商审核' }
+      },
+      {
+        path: 'providers',
+        name: 'ProviderManagement',
+        component: ProviderManagement,
+        meta: { title: '服务商管理' }
       },
       {
         path: 'service-audit',

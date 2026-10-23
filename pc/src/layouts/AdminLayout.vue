@@ -48,6 +48,10 @@
               <el-icon><User /></el-icon>
               <span>服务商审核</span>
             </el-menu-item>
+            <el-menu-item index="/admin/providers">
+              <el-icon><OfficeBuilding /></el-icon>
+              <span>服务商管理</span>
+            </el-menu-item>
             <el-menu-item index="/admin/service-audit">
               <el-icon><Goods /></el-icon>
               <span>服务上架审核</span>
@@ -150,7 +154,7 @@ const pageTitle = computed(() => route.meta?.title || '')
 
 /* 「服务管理」分组：手动点击展开/合并
    展开状态完全由本地 ref 控制，不碰 el-menu 的内部展开状态，也不响应 hover */
-const SERVICE_PATHS = ['/admin/provider-audit', '/admin/service-audit', '/admin/service-items']
+const SERVICE_PATHS = ['/admin/provider-audit', '/admin/providers', '/admin/service-audit', '/admin/service-items']
 const svcOpen = ref(SERVICE_PATHS.includes(route.path))
 // 从其它入口（地址栏、面包屑、重定向）进入这三项时，自动展开，避免当前位置看不出来
 watch(() => route.path, (p) => {
