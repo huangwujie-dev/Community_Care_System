@@ -1,6 +1,6 @@
 /* 健康档案页样式 */
 page {
-  background-color: #F9F7F4;
+  background-color: #F6F7F8;
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
 }
 
@@ -27,7 +27,6 @@ page {
   margin: 32rpx 32rpx;
   padding: 32rpx;
   border-radius: 20rpx;
-  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
 }
 
 .user-avatar {
@@ -73,7 +72,6 @@ page {
   border-radius: 20rpx;
   padding: 28rpx 16rpx;
   text-align: center;
-  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
 }
 
 .metric-label {
@@ -142,7 +140,6 @@ page {
   background: #ffffff;
   border-radius: 20rpx;
   padding: 24rpx;
-  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.03);
 }
 
 /* 记录卡片头部：时间（到分钟）+ 编辑入口 */
@@ -195,7 +192,7 @@ page {
   left: 0;
   right: 0;
   padding: 20rpx 32rpx;
-  background: #F9F7F4;
+  background: #F6F7F8;
 }
 
 .btn-add {

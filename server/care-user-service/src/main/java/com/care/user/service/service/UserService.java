@@ -2,8 +2,6 @@ package com.care.user.service.service;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.care.common.BusinessException;
-import com.care.common.PageResult;
-import com.care.common.config.MybatisPlusConfig;
 import com.care.common.security.Roles;
 import com.care.user.service.entity.User;
 import com.care.user.service.mapper.UserMapper;
@@ -19,13 +17,6 @@ import org.springframework.stereotype.Service;
 @Slf4j
 @Service
 public class UserService extends ServiceImpl<UserMapper, User> {
-
-    /**
-     * 根据 ID 查询详情
-     */
-    public User getDetailById(Long id) {
-        return this.getById(id);
-    }
 
     /**
      * 查询用户资料（带归属校验）
@@ -118,48 +109,23 @@ public class UserService extends ServiceImpl<UserMapper, User> {
      *             管理端的「用户管理」拉 1、2，「服务商管理」拉 3，避免前端拉全表再过滤。
      */
     public Object listPage(Long pageNum, Integer pageSize, Integer role) {
-        if (pageNum == null && pageSize == null) {
-            return this.lambdaQuery()
-                    .eq(role != null, User::getRole, role)
-                    .orderByAsc(User::getRole)
-                    .orderByDesc(User::getId)
-                    .last("LIMIT " + MybatisPlusConfig.MAX_PAGE_SIZE)
-                    .list();
-        }
-        long num = (pageNum == null || pageNum < 1) ? 1 : pageNum;
-        int size = (pageSize == null || pageSize < 1) ? 10
-                : (int) Math.min(pageSize, MybatisPlusConfig.MAX_PAGE_SIZE);
-        return PageResult.of(this.page(
-                new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(num, size),
+        return com.care.common.PageSupport.listOrPage(this, pageNum, pageSize, () ->
                 com.baomidou.mybatisplus.core.toolkit.Wrappers.<User>lambdaQuery()
                         .eq(role != null, User::getRole, role)
                         .orderByAsc(User::getRole)
-                        .orderByDesc(User::getId)));
-    }
-
-    /**
-     * 新增或更新记录（仅用于新增类入口 /user/save）
-     */
-    public boolean saveOrUpdateRecord(User record) {
-        return this.saveOrUpdate(record);
+                        .orderByDesc(User::getId));
     }
 
     /**
      * 只更新、绝不新增。
      *
-     * <p>saveOrUpdate 会先按 id 查库，查不到就退化成 INSERT：
+     * <p>新增入口用 MyBatis-Plus 自带的 {@code saveOrUpdate}，更新必须走这里：
+     * saveOrUpdate 会先按 id 查库，查不到就退化成 INSERT，
      * 更新接口传了不存在的 id 时，会凭空插一条缺 phone 的用户并抛
      * "Field 'phone' doesn't have a default value"（HTTP 500）。
      * 更新必须走 updateById，更新 0 行直接返回 false 交给上层报错。</p>
      */
     public boolean updateRecord(User record) {
         return this.updateById(record);
-    }
-
-    /**
-     * 根据 ID 删除记录
-     */
-    public boolean removeRecordById(Long id) {
-        return this.removeById(id);
     }
 }

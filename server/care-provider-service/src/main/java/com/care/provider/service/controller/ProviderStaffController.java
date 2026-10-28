@@ -33,7 +33,7 @@ public class ProviderStaffController {
      */
     @GetMapping("/{id}")
     public R<ProviderStaff> detail(@PathVariable Long id) {
-        return R.ok(providerStaffService.getDetailById(id));
+        return R.ok(providerStaffService.getById(id));
     }
 
     /**

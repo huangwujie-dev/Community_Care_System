@@ -1,7 +1,7 @@
 /* ⚠️ 由 scripts/gen-tab-panes.cjs 从 pages/profile/index.wxss 自动生成，请勿直接修改 */
 /* 我的页面样式 */
 .page {
-  background-color: #F9F7F4;
+  background-color: #F6F7F8;
   /* Skyline 铁律：必须是 height 而非 min-height，否则页面被锁在一屏、溢出内容滑不动 */
   height: 100vh;
 }
@@ -25,7 +25,6 @@
   flex-direction: column;
   margin: 0 32rpx 24rpx;
   border-radius: 20rpx;
-  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
 }
 
 /* 头像与昵称/手机号的横向层 */
@@ -115,7 +114,6 @@
   margin: 0 32rpx;
   border-radius: 20rpx;
   overflow: hidden;
-  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
 }
 
 .menu-item {

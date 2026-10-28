@@ -51,7 +51,7 @@ public class AnnouncementController {
      */
     @GetMapping("/{id}")
     public R<Announcement> detail(@PathVariable Long id) {
-        return R.ok(announcementService.getDetailById(id));
+        return R.ok(announcementService.getById(id));
     }
 
     /**
@@ -99,7 +99,7 @@ public class AnnouncementController {
     public R<Boolean> delete(@PathVariable Long id,
                              @RequestHeader(value = "X-User-Id", required = false) Long userId,
                              @RequestHeader(value = "X-User-Role", required = false) Integer role) {
-        Announcement a = announcementService.getDetailById(id);
+        Announcement a = announcementService.getById(id);
         if (a == null) {
             return R.error("公告不存在");
         }
@@ -108,6 +108,6 @@ public class AnnouncementController {
         if (!isAdmin && !isOwner) {
             return R.error("无权删除该公告");
         }
-        return R.ok(announcementService.removeRecordById(id));
+        return R.ok(announcementService.removeById(id));
     }
 }

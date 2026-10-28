@@ -4,7 +4,7 @@
   class="page"
 >
   <!-- 自定义导航栏 -->
-  <navigation-bar title="我的" background="#F9F7F4" color="#1c1917" back="{{false}}" />
+  <navigation-bar title="我的" background="#F6F7F8" color="#1c1917" back="{{false}}" />
 
   <!-- Skyline 铁律：页面级滚动不可靠，内容区必须用显式高度的 scroll-view 承载 -->
   <scroll-view
@@ -76,7 +76,7 @@
             <view class="menu-icon menu-icon-address"><image class="menu-icon-img" src="/images/icon-address.png" mode="aspectFit" /></view>
             <view class="menu-label">
               <text>{{isFamily ? '家人地址' : '我的地址'}}</text>
-              <text class="menu-sub">{{isFamily ? (familyCommunityName || '未选择小区') : (communityName || '未选择小区')}}</text>
+              <text class="menu-sub">{{(isFamily ? (familyCommunityName || '未选择小区') : (communityName || '未选择小区'))}}{{detailAddress ? ' · ' + detailAddress : ''}}</text>
             </view>
           </view>
           <view class="menu-arrow">></view>

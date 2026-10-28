@@ -7,19 +7,11 @@ import org.springframework.stereotype.Service;
 
 /**
  * 服务项 业务类
+ *
+ * <p>无额外业务规则，CRUD 直接用 MyBatis-Plus {@code ServiceImpl} 自带方法；
+ * 原先的 {@code getDetailById / saveOrUpdateRecord / removeRecordById}
+ * 只是这些方法的别名转发，已删除。</p>
  */
 @Service
 public class ServiceItemService extends ServiceImpl<ServiceItemMapper, ServiceItem> {
-
-    public ServiceItem getDetailById(Integer id) {
-        return this.getById(id);
-    }
-
-    public boolean saveOrUpdateRecord(ServiceItem record) {
-        return this.saveOrUpdate(record);
-    }
-
-    public boolean removeRecordById(Integer id) {
-        return this.removeById(id);
-    }
 }

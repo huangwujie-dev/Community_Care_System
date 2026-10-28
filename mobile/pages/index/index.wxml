@@ -13,7 +13,7 @@
   bindrefresherrefresh="onRefresh"
 >
   <!-- 顶部导航栏：左侧显示「我的地址」小区，点击可切换（平台维护的支持服务的小区） -->
-  <navigation-bar title="首页" background="#F9F7F4" color="#1c1917" back="{{false}}">
+  <navigation-bar title="首页" background="#F6F7F8" color="#1c1917" back="{{false}}">
     <view slot="left" class="navbar-community" bindtap="onCommunityTap">
       <text class="navbar-community-name">{{communityName || '选择小区'}}</text>
       <text class="navbar-community-arrow">›</text>

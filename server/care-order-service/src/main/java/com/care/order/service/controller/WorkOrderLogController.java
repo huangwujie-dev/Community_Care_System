@@ -31,7 +31,7 @@ public class WorkOrderLogController {
      */
     @GetMapping("/{id}")
     public R<WorkOrderLog> detail(@PathVariable Long id) {
-        return R.ok(workOrderLogService.getDetailById(id));
+        return R.ok(workOrderLogService.getById(id));
     }
 
     /**
@@ -39,7 +39,7 @@ public class WorkOrderLogController {
      */
     @PostMapping("/save")
     public R<Boolean> save(@RequestBody WorkOrderLog record) {
-        return R.ok(workOrderLogService.saveOrUpdateRecord(record));
+        return R.ok(workOrderLogService.saveOrUpdate(record));
     }
 
     /**
@@ -47,7 +47,7 @@ public class WorkOrderLogController {
      */
     @PutMapping("/update")
     public R<Boolean> update(@RequestBody WorkOrderLog record) {
-        return R.ok(workOrderLogService.saveOrUpdateRecord(record));
+        return R.ok(workOrderLogService.saveOrUpdate(record));
     }
 
     /**
@@ -55,6 +55,6 @@ public class WorkOrderLogController {
      */
     @DeleteMapping("/{id}")
     public R<Boolean> delete(@PathVariable Long id) {
-        return R.ok(workOrderLogService.removeRecordById(id));
+        return R.ok(workOrderLogService.removeById(id));
     }
 }

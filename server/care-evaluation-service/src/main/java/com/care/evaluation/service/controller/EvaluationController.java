@@ -64,7 +64,7 @@ public class EvaluationController {
      */
     @GetMapping("/{id}")
     public R<Evaluation> detail(@PathVariable Long id) {
-        return R.ok(evaluationService.getDetailById(id));
+        return R.ok(evaluationService.getById(id));
     }
 
     /**

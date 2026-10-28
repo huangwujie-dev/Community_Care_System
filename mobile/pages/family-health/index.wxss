@@ -1,6 +1,6 @@
 /* 家属健康数据页样式 */
 page {
-  background-color: #F9F7F4;
+  background-color: #F6F7F8;
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
 }
 
@@ -28,7 +28,6 @@ page {
   padding: 20rpx 28rpx;
   background: #ffffff;
   border-radius: 20rpx;
-  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.03);
 }
 
 .elderly-banner__label {
@@ -48,7 +47,6 @@ page {
   margin: 0 32rpx 24rpx;
   padding: 28rpx;
   border-radius: 20rpx;
-  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
 }
 
 .trend-header {
@@ -111,7 +109,6 @@ page {
   background: #ffffff;
   border-radius: 20rpx;
   padding: 8rpx;
-  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.03);
 }
 
 .tab-item {
@@ -136,7 +133,6 @@ page {
   margin: 0 32rpx 24rpx;
   padding: 28rpx;
   border-radius: 20rpx;
-  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
 }
 
 .chart-header {
@@ -269,7 +265,6 @@ page {
   background: #ffffff;
   border-radius: 20rpx;
   padding: 24rpx;
-  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.03);
 }
 
 .record-date {

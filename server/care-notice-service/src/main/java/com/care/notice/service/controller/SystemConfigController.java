@@ -31,7 +31,7 @@ public class SystemConfigController {
      */
     @GetMapping("/{id}")
     public R<SystemConfig> detail(@PathVariable Integer id) {
-        return R.ok(systemConfigService.getDetailById(id));
+        return R.ok(systemConfigService.getById(id));
     }
 
     /**
@@ -39,7 +39,7 @@ public class SystemConfigController {
      */
     @PostMapping("/save")
     public R<Boolean> save(@RequestBody SystemConfig record) {
-        return R.ok(systemConfigService.saveOrUpdateRecord(record));
+        return R.ok(systemConfigService.saveOrUpdate(record));
     }
 
     /**
@@ -47,7 +47,7 @@ public class SystemConfigController {
      */
     @PutMapping("/update")
     public R<Boolean> update(@RequestBody SystemConfig record) {
-        return R.ok(systemConfigService.saveOrUpdateRecord(record));
+        return R.ok(systemConfigService.saveOrUpdate(record));
     }
 
     /**
@@ -55,6 +55,6 @@ public class SystemConfigController {
      */
     @DeleteMapping("/{id}")
     public R<Boolean> delete(@PathVariable Integer id) {
-        return R.ok(systemConfigService.removeRecordById(id));
+        return R.ok(systemConfigService.removeById(id));
     }
 }

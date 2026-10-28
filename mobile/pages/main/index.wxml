@@ -2,7 +2,12 @@
      底栏中间的 SOS 不是 pane（见 utils/tabs.js），点它走 nav.open 进独立页，不参与滑动
      刻意不给 swiper 绑任何 touch 事件：拖动期间不跑 JS，位移与回弹全由原生层处理 -->
 <view class="tabs-root">
+  <!-- swiperHidden：覆盖层「稳定展开」后才隐藏 swiper（省掉 4 个 pane 的渲染）。
+       不用 sosOpen 直接控制——那样一来回快速切换就会让 swiper 反复 display 切换，
+       Skyline 下 swiper 从 display:none 恢复后会丢掉对 current 变化的响应（表现为卡住）。
+       hidden 只影响 display，不销毁 pane 组件，切回来状态仍在 -->
   <swiper
+    hidden="{{swiperHidden}}"
     class="tab-swiper"
     current="{{index}}"
     duration="{{duration}}"
@@ -33,6 +38,14 @@
       </view>
     </swiper-item>
   </swiper>
+
+  <!-- 紧急求助覆盖层：SOS 不占 swiper 页（见 utils/tabs.js），点底栏时在本容器内原地展开，
+       不跳转页面 → 底栏不重建（不会出现「底栏刷新一下」的观感）
+       两层控制：外层 view 常驻（靠 class 做滑入/滑出动画，切走时不销毁组件 → 来回切换不卡），
+       内层组件用 sosMounted 惰性创建一次，之后常驻保持状态 -->
+  <view class="sos-layer {{sosOpen ? 'sos-layer--open' : ''}}" hidden="{{!sosVisible}}">
+    <tab-pane-emergency wx:if="{{sosMounted}}" id="pane-sos" embedded="{{true}}" />
+  </view>
 </view>
 
 <!-- 底部自定义 tabBar：与 .tabs-root 平级（不在 swiper 子树里），

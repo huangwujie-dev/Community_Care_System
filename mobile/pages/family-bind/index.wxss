@@ -1,5 +1,5 @@
 page {
-  background: #F9F7F4;
+  background: #F6F7F8;
 }
 
 /* Skyline 铁律：竖向滚动的 scroll-view 必须有明确高度（顶部扣除固定导航栏） */
@@ -40,7 +40,6 @@ page {
   border-radius: 20rpx;
   padding: 12rpx 28rpx;
   margin-top: 24rpx;
-  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
 }
 
 .form-item {

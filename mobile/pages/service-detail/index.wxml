@@ -1,7 +1,7 @@
 <!-- 服务详情页 -->
 <view class="page">
   <!-- 自定义导航栏 -->
-  <navigation-bar title="服务详情" background="#F9F7F4" color="#1c1917" back="{{true}}" />
+  <navigation-bar title="服务详情" background="#F6F7F8" color="#1c1917" back="{{true}}" />
 
   <scroll-view class="detail-body" style="{{bodyHeight ? 'height:' + bodyHeight + 'px' : ''}}" scroll-y enable-flex show-scrollbar="{{false}}">
     <!-- 服务照片轮播：有照片时全宽轮播；无照片回退图标 -->

@@ -14,16 +14,23 @@ const api = require('./api.js')
 
 // 两类入口（用 item.pane 区分）：
 //   · pane: true  —— 是容器页 swiper 的一个 pane，参与跟手左右滑动（首页/订单/健康/我的）
-//   · pane: false —— 只是底栏上的一个快捷入口，点击后作为独立页面 push 进来（SOS）
-//   底栏中间那颗红色 SOS 按钮就是后者：它不占 swiper 页，点了直接进紧急求助页。
+//   · pane: false —— 只是底栏上的一个快捷入口（SOS）：外观与其它 tab 完全一致（图标 + 文字，
+//     用 phone.png），但视觉位置仍在底栏中间；它不占 swiper 页、不参与左右滑动
+//
+//   SOS 的落点分两种情况（go() 里判断）：
+//     · 已在容器页内 → 由容器原地展开「覆盖层」（底栏不重建，不会闪一下）
+//     · 不在容器页内（深链直达某个独立 tab 页）→ 才 push 独立页 pages/emergency/index
+//   家属端例外：点它不展开任何页，直接拨打社区电话（见 callCommunityDirect）
+
 
 const TABS = [
-  { key: 'home', label: '首页', icon: '🏠', path: '/pages/index/index', pane: true },
-  { key: 'orders', label: '订单', icon: '📋', path: '/pages/orders/index', pane: true },
-  { key: 'sos', label: 'SOS', icon: 'SOS', path: '/pages/emergency/index', pane: false, center: true },
-  { key: 'health', label: '健康', icon: '💚', path: '/pages/health/index', pane: true },
-  { key: 'profile', label: '我的', icon: '👤', path: '/pages/profile/index', pane: true }
+  { key: 'home', label: '首页', icon: '/images/tab/home.png', iconActive: '/images/tab/home_z.png', path: '/pages/index/index', pane: true },
+  { key: 'orders', label: '订单', icon: '/images/tab/order.png', iconActive: '/images/tab/order_z.png', path: '/pages/orders/index', pane: true },
+  { key: 'sos', label: '呼叫', icon: '/images/tab/phone.png', iconActive: '/images/tab/phone_z.png', path: '/pages/emergency/index', pane: false },
+  { key: 'health', label: '健康', icon: '/images/tab/healthy.png', iconActive: '/images/tab/healthy_z.png', path: '/pages/health/index', pane: true },
+  { key: 'profile', label: '我的', icon: '/images/tab/people.png', iconActive: '/images/tab/people_z.png', path: '/pages/profile/index', pane: true }
 ]
+
 
 /** 参与容器页 swiper 的 pane（按 TABS 顺序过滤出来，下标即 swiper 的 current） */
 const PANES = TABS.filter((t) => t.pane)
@@ -125,16 +132,17 @@ function go(key, params) {
     return true
   }
 
-  // 非 swiper pane 的入口（SOS）：作为独立页面打开，不参与容器切页
-  if (!item.pane) {
-    return nav.open(item.path)
-  }
-
-  // 已在容器页内：原地切页（swiper 动画），避免整页重建、丢掉其它 tab 的状态
+  // 已在容器页内：原地切页（swiper 动画）/ 展开覆盖层（SOS），
+  // 避免整页重建、丢掉其它 tab 的状态 —— 底栏也因此不会重新创建（观感上不会「刷新一下」）
   const container = currentContainerPage()
   if (container) {
     container.__goTab(key, params || null)
     return true
+  }
+
+  // 不在容器页内：非 pane 的入口（SOS）作为独立页面打开；pane 则回容器页
+  if (!item.pane) {
+    return nav.open(item.path)
   }
 
   const query = ['tab=' + key]

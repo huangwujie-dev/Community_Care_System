@@ -1,5 +1,5 @@
 page {
-  background: #F9F7F4;
+  background: #F6F7F8;
 }
 
 .page {
@@ -53,7 +53,6 @@ page {
   border-radius: 20rpx;
   padding: 28rpx;
   margin-bottom: 20rpx;
-  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
 }
 
 .order-card__header {

@@ -83,20 +83,6 @@ public class EmergencyEventService extends ServiceImpl<EmergencyEventMapper, Eme
         return record;
     }
 
-    /**
-     * 更新（处置）求助事件：状态由服务商/平台维护
-     */
-    public boolean saveOrUpdateRecord(EmergencyEvent record) {
-        return this.saveOrUpdate(record);
-    }
-
-    /**
-     * 根据 ID 删除记录
-     */
-    public boolean removeRecordById(Long id) {
-        return this.removeById(id);
-    }
-
     private boolean canManage(Long targetUserId, Long currentUser, Integer currentRole) {
         return currentRole != null && currentRole == Roles.FAMILY
                 && targetUserId != null && this.baseMapper.countFamilyBind(targetUserId, currentUser) > 0;

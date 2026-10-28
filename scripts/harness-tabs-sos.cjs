@@ -75,7 +75,7 @@ console.log('\n[2] 点击 SOS（非容器页场景）')
   ok('没有触发 reLaunch（不重建容器）', calls.reLaunch.length === 0, JSON.stringify(calls.reLaunch))
 }
 
-console.log('\n[3] 点击 SOS（在容器页内）')
+console.log('\n[3] 点击 SOS（在容器页内 → 覆盖层，底栏不重建）')
 {
   const container = {
     __goTab(key) {
@@ -84,8 +84,14 @@ console.log('\n[3] 点击 SOS（在容器页内）')
   }
   const { tabs, calls } = loadTabs({ container })
   tabs.go('sos')
-  ok('容器未被切页（__goTab 没被调用）', container.last === undefined, String(container.last))
-  ok('仍然只是 push 了紧急求助页', calls.navigateTo[0] === '/pages/emergency/index', calls.navigateTo[0])
+  ok('交给容器原地展开（__goTab(\'sos\')）', container.last === 'sos', String(container.last))
+  ok('没有 push 独立页（底栏才不会重建）', calls.navigateTo.length === 0, calls.navigateTo[0])
+}
+{
+  // 不在容器页内（深链直达某个独立 tab 页）：退化为 push 独立页
+  const { tabs, calls } = loadTabs({})
+  tabs.go('sos')
+  ok('容器外 → push 紧急求助页', calls.navigateTo[0] === '/pages/emergency/index', calls.navigateTo[0])
 }
 
 console.log('\n[4] 其余 tab 仍走容器切页')

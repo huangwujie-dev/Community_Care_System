@@ -25,21 +25,21 @@ public class ServiceItemController {
 
     @GetMapping("/{id}")
     public R<ServiceItem> detail(@PathVariable Integer id) {
-        return R.ok(serviceItemService.getDetailById(id));
+        return R.ok(serviceItemService.getById(id));
     }
 
     @PostMapping("/save")
     public R<Boolean> save(@RequestBody ServiceItem record) {
-        return R.ok(serviceItemService.saveOrUpdateRecord(record));
+        return R.ok(serviceItemService.saveOrUpdate(record));
     }
 
     @PutMapping("/update")
     public R<Boolean> update(@RequestBody ServiceItem record) {
-        return R.ok(serviceItemService.saveOrUpdateRecord(record));
+        return R.ok(serviceItemService.saveOrUpdate(record));
     }
 
     @DeleteMapping("/{id}")
     public R<Boolean> delete(@PathVariable Integer id) {
-        return R.ok(serviceItemService.removeRecordById(id));
+        return R.ok(serviceItemService.removeById(id));
     }
 }

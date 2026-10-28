@@ -3,7 +3,7 @@
   class="page"
 >
   <!-- 自定义导航栏 -->
-  <navigation-bar title="我的订单" background="#F9F7F4" color="#1c1917" back="{{false}}" />
+  <navigation-bar title="我的订单" background="#F6F7F8" color="#1c1917" back="{{false}}" />
 
   <!-- 订单状态 tab：6 个等分占满页宽（flex:1），一行放得下无需横向滚动 -->
   <view class="tabs">

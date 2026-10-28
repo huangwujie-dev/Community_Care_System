@@ -48,13 +48,6 @@ public class WorkOrderService extends ServiceImpl<WorkOrderMapper, WorkOrder> {
     }
 
     /**
-     * 根据 ID 查询详情
-     */
-    public WorkOrder getDetailById(Long id) {
-        return this.getById(id);
-    }
-
-    /**
      * 查询详情（联表服务名/服务商名，带归属校验）
      */
     public WorkOrderVO getDetailVO(Long id, Long currentUser, Integer currentRole) {
@@ -78,13 +71,6 @@ public class WorkOrderService extends ServiceImpl<WorkOrderMapper, WorkOrder> {
             record.setAssignedAt(LocalDateTime.now());
         }
         return this.saveOrUpdate(record);
-    }
-
-    /**
-     * 根据 ID 删除记录
-     */
-    public boolean removeRecordById(Long id) {
-        return this.removeById(id);
     }
 
     /**

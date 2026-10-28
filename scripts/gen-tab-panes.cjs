@@ -34,14 +34,14 @@ const MAP = [
     page: 'orders',
     pane: 'orders',
     rootRule: '.page',
-    rootExtra: ['height: 100%;', 'background: #F9F7F4;', 'box-sizing: border-box;'],
+    rootExtra: ['height: 100%;', 'background: #F6F7F8;', 'box-sizing: border-box;'],
     patches: []
   },
   {
     page: 'health',
     pane: 'health',
     rootRule: '.page',
-    rootExtra: ['background-color: #F9F7F4;', 'position: relative;'],
+    rootExtra: ['background-color: #F6F7F8;', 'position: relative;'],
     // 组件里有 5 个 pane 同时挂载，fixed 定位的元素会逃出 swiper-item 叠在别的 tab 上；
     // pane 根节点已 position: relative，改用 absolute 即可稳定地留在本页内
     patches: [[/position:\s*fixed;/g, 'position: absolute;']]
@@ -50,7 +50,17 @@ const MAP = [
     page: 'profile',
     pane: 'profile',
     rootRule: '.page',
-    rootExtra: ['background-color: #F9F7F4;'],
+    rootExtra: ['background-color: #F6F7F8;'],
+    patches: []
+  },
+  {
+    // 紧急求助：不占 swiper 页（见 utils/tabs.js 的 item.pane=false），
+    // 但仍要生成 pane 组件 —— 容器页把它当作「覆盖层」原地展开，
+    // 这样点底栏 SOS 不跳转页面、底栏不会重建。独立页用法照旧保留（深链直达）。
+    page: 'emergency',
+    pane: 'emergency',
+    rootRule: '.page',
+    rootExtra: ['background-color: #F6F7F8;'],
     patches: []
   }
 ]

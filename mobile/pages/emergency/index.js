@@ -15,8 +15,6 @@ Page({
     notifying: false,
     location: null,
     reportError: false,
-    // 两个圆形按钮的直径（rpx）：固定宽高 + 正圆，需要调整大小改这里
-    circleSize: 240,
     // 社区服务商联系方式（数据库 care_provider）
     provider: null,
     communityPhone: '',
@@ -172,7 +170,7 @@ Page({
     const data = {
       userId: userId,
       location: location || '',
-      description: '用户触发一键 SOS 紧急求助'
+      description: '用户触发一键紧急求助'
     }
     api.createEmergency(data).then(res => {
       if (res.code === 200 || res.code === 0 || res.success) {
@@ -203,15 +201,5 @@ Page({
     nav.open('/pages/emergency-contacts/index')
   },
 
-  onCancel() {
-    wx.showModal({
-      title: '确认取消',
-      content: '确定要取消紧急求助吗？',
-      success: (res) => {
-        if (res.confirm) {
-          wx.navigateBack()
-        }
-      }
-    })
-  }
+  /* 说明：本页不再提供「取消求助」与返回箭头，出口统一是底部常驻 tabBar */
 })

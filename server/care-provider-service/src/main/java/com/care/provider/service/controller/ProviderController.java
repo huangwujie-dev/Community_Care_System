@@ -45,7 +45,7 @@ public class ProviderController {
      */
     @GetMapping("/{id}")
     public R<Provider> detail(@PathVariable Long id) {
-        return R.ok(providerService.getDetailById(id));
+        return R.ok(providerService.getById(id));
     }
 
     /**
@@ -54,7 +54,7 @@ public class ProviderController {
     @RequireRole({Roles.ADMIN})
     @PostMapping("/save")
     public R<Boolean> save(@RequestBody Provider record) {
-        return R.ok(providerService.saveOrUpdateRecord(record));
+        return R.ok(providerService.saveOrUpdate(record));
     }
 
     /**
@@ -80,7 +80,7 @@ public class ProviderController {
             record.setStatus(null);        // 资质审核状态由平台维护
             record.setAuditRemark(null);
         }
-        return R.ok(providerService.saveOrUpdateRecord(record));
+        return R.ok(providerService.saveOrUpdate(record));
     }
 
     /**
@@ -89,7 +89,7 @@ public class ProviderController {
     @RequireRole({Roles.ADMIN})
     @DeleteMapping("/{id}")
     public R<Boolean> delete(@PathVariable Long id) {
-        return R.ok(providerService.removeRecordById(id));
+        return R.ok(providerService.removeById(id));
     }
 
     /**

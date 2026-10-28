@@ -1,4 +1,5 @@
-// pages/main/index.js —— 主容器页：4 个底部 pane tab 由一个横向 swiper 承载
+// pages/main/index.js —— 主容器页：4 个底部 pane tab 由一个横向 swiper 承载，
+//                        紧急求助（SOS）不占 swiper 页，点底栏时作为覆盖层在容器内原地展开
 //
 // 交互定位：
 //   - 跟手：swiper 原生 1:1 跟手指滑动，滑到一半松手自动回弹到原页
@@ -31,6 +32,14 @@ const JUMP_DURATION = 1
 // pane 的组件 id（下标与 PANES 一致），供 selectComponent 精确驱动生命周期
 const PANE_IDS = ['pane-home', 'pane-orders', 'pane-health', 'pane-profile']
 
+// 不占 swiper 页的入口：紧急求助（覆盖层，见 __goTab / openSos）
+const SOS_KEY = 'sos'
+const SOS_ID = 'pane-sos'
+// 覆盖层滑入/滑出时长(ms)：与 .sos-layer 的 transition 保持一致
+const SOS_ANIM_MS = 280
+// 「先让它可见、下一帧再切 class」的间隔(ms)：足够跨一帧，又不至于被感知为延迟
+const SOS_NEXT_TICK = 30
+
 /** 当前页 + 左右相邻页标记为已挂载：拖动时相邻页已经有内容，不会滑出一片空白 */
 function markMounted(prev, i) {
   const out = (prev || []).slice()
@@ -53,12 +62,31 @@ Page({
     withAnimation: false,
     index: 0,
     currentKey: PANES[0].key,
+    // 紧急求助覆盖层：sosOpen=是否在屏幕内（控制滑入/滑出），sosVisible=是否 display（动画期间仍可见），
+    // sosMounted=首次展开后组件常驻（切走不销毁 → 来回切换不卡、也不会重复上报）
+    sosOpen: false,
+    sosVisible: false,
+    sosMounted: false,
+    // 覆盖层「稳定展开」后才隐藏 swiper；快速来回切换时不隐藏（见 scheduleSwiperHide）
+    swiperHidden: false,
     // 惰性挂载：只挂当前页与相邻页（最多 3 个），避免一次渲染全部 tab 的内容
     mounted: markMounted([], 0)
   },
 
   onLoad(options) {
     const opts = options || {}
+    // 深链 ?tab=sos：直接把紧急求助覆盖层展开（同样是容器内原地展开，底栏不重建）
+    if (opts.tab === SOS_KEY) {
+      // 深链直达：首帧就带 --open，不会播动画（直接就位）
+      this.setData({
+        sosVisible: true,
+        sosOpen: true,
+        sosMounted: true,
+        swiperHidden: true,
+        currentKey: SOS_KEY
+      })
+      return
+    }
     // 只认 pane tab（首页/订单/健康/我的）；SOS 等独立入口不占 swiper 页
     const found = paneIndexOfKey(opts.tab)
     const index = found < 0 ? 0 : found
@@ -76,12 +104,14 @@ Page({
 
   /** 返回本页 / 首次进入：通知当前 pane（等价页面 onShow），返回时刷新列表 */
   onShow() {
-    this.notifyShow(this.data.index)
+    if (this.data.sosOpen) this.notifySosShow()
+    else this.notifyShow(this.data.index)
   },
 
   /** 离开容器（push 了二级页）：通知当前 pane（等价页面 onHide），取消待执行刷新 */
   onHide() {
-    this.notifyPaneHide(this.data.index)
+    if (this.data.sosOpen) this.notifySosHide()
+    else this.notifyPaneHide(this.data.index)
   },
 
   onUnload() {
@@ -89,16 +119,114 @@ Page({
       clearTimeout(this._durTimer)
       this._durTimer = null
     }
+    this._sosWant = false
+    this.clearSosTimers()
   },
 
   /* ---------------- 切换 ---------------- */
 
-  /** tabBar 点击（tabs.go 在容器内会调用到这里）：原地切页，不重建页面 */
+  /** tabBar 点击（tabs.go 在容器内会调用到这里）：原地切页 / 展开覆盖层，不重建页面 */
   __goTab(key) {
     const i = paneIndexOfKey(key)
-    if (i < 0) return
-    if (!this.switchTo(i)) this.notifyShow(i)
+    if (i < 0) {
+      // 不占 swiper 页的入口（SOS）：作为覆盖层在容器内展开，底栏保持原实例
+      if (key === SOS_KEY) this.openSos()
+      return
+    }
+    // 从紧急求助切回普通 tab：收起覆盖层（滑出动画与 swiper 落位同时进行）
+    this.closeSos()
+    if (!this.switchTo(i)) {
+      // 已在第 i 页（最常见的就是「在本页点开呼叫、再点回本页」）：switchTo 不会重复切页，
+      // 但 currentKey 早被 openSos 改成了 sos —— 必须显式恢复，否则底栏高亮会卡在「呼叫」上，
+      // 再点同一个 tab 也永远走这条早退分支（表现为「点了没反应、切不动」）。
+      this.setData({ currentKey: PANES[i].key })
+      this.notifyShow(i)
+    }
   },
+
+  /**
+   * 展开紧急求助覆盖层（从下方滑入）。
+   * 连点安全的关键三点：
+   *   1) 任何时刻重复调用都幂等，且**先清掉所有待执行的定时器**再判断当前状态；
+   *   2) 滑入不依赖 setData 回调（回调在快速连点时会排队堆积，曾导致「点了没反应」）；
+   *   3) 用 _sosWant 记录「最后一次点击的意图」，延迟生效的那一步只认最新意图。
+   */
+  openSos() {
+    this._sosWant = true
+    // 清掉「待滑入 / 待隐藏 / 待隐藏 swiper」三个定时器，避免旧意图与新点击打架
+    this.clearSosTimers()
+
+    if (this.data.sosOpen) return   // 已展开：什么都不用做
+
+    this.notifyPaneHide(this.data.index)
+    this.setData({ currentKey: SOS_KEY, swiperHidden: false })
+
+    if (this.data.sosVisible) {
+      // 组件还在（刚滑出去、还没被 hidden）：直接滑回来，动画从当前位置接着走
+      this.setData({ sosOpen: true })
+      this.notifySosShow()
+      this.scheduleSwiperHide()
+      return
+    }
+    // 首次：先挂载并可见（此刻 transform 还在屏幕外），下一帧再切 open 触发 transition
+    this.setData({ sosMounted: true, sosVisible: true })
+    this._sosOpenTimer = setTimeout(() => {
+      this._sosOpenTimer = null
+      if (!this._sosWant) return    // 期间已改主意点了别的 tab
+      this.setData({ sosOpen: true })
+      this.notifySosShow()
+      this.scheduleSwiperHide()
+    }, SOS_NEXT_TICK)
+  },
+
+  /** 收起覆盖层（滑出）；动画走完再 display:none，避免在屏幕外继续参与渲染 */
+  closeSos() {
+    this._sosWant = false
+    // 关键：旧的 closeSos 在这里有 `if (!sosOpen) return` 的早退 ——
+    // 首次展开的那一帧 sosOpen 还是 false（要等下一帧才置 true），
+    // 于是「点呼叫后立刻点订单」时收起被整个跳过，随后覆盖层又被延迟的逻辑拉回来，
+    // 表现就是快速来回切换会卡住、切不走。这里清完定时器后按「是否曾展开」判断。
+    this.clearSosTimers()
+    if (!this.data.sosOpen && !this.data.sosVisible) return
+
+    this.setData({ sosOpen: false, swiperHidden: false })
+    this._sosHideTimer = setTimeout(() => {
+      this._sosHideTimer = null
+      if (this.data.sosOpen) return   // 期间又被点开了（连点）就不隐藏
+      this.setData({ sosVisible: false })
+    }, SOS_ANIM_MS + 20)
+  },
+
+  /** 清掉覆盖层相关的全部待执行定时器（_sosWant 由调用方自己设置） */
+  clearSosTimers() {
+    if (this._sosOpenTimer) {
+      clearTimeout(this._sosOpenTimer)
+      this._sosOpenTimer = null
+    }
+    if (this._sosHideTimer) {
+      clearTimeout(this._sosHideTimer)
+      this._sosHideTimer = null
+    }
+    if (this._swiperHideTimer) {
+      clearTimeout(this._swiperHideTimer)
+      this._swiperHideTimer = null
+    }
+  },
+
+  /**
+   * 覆盖层「稳定展开」后才隐藏 swiper（省渲染）。
+   * 延迟到动画结束之后：快速来回切换时这个定时器会被 clearSosTimers 清掉，
+   * swiper 从头到尾不做 display 切换 —— 这正是之前「来回点会卡住」的另一个诱因
+   * （Skyline 下 swiper 从 display:none 恢复后对 current 变化的响应会丢）。
+   */
+  scheduleSwiperHide() {
+    if (this._swiperHideTimer) clearTimeout(this._swiperHideTimer)
+    this._swiperHideTimer = setTimeout(() => {
+      this._swiperHideTimer = null
+      if (this.data.sosOpen) this.setData({ swiperHidden: true })
+    }, SOS_ANIM_MS + 40)
+  },
+
 
   /**
    * 原地切到第 i 个 tab（不做页面重建）。
@@ -177,6 +305,20 @@ Page({
     const id = PANE_IDS[i]
     if (!id) return
     const pane = this.selectComponent('#' + id)
+    if (pane && typeof pane.__paneHide === 'function') pane.__paneHide()
+  },
+
+  /** 紧急求助覆盖层：展开 / 从二级页返回时刷新（等价页面 onShow） */
+  notifySosShow() {
+    nav.reset()
+    setTimeout(() => {
+      const pane = this.selectComponent('#' + SOS_ID)
+      if (pane && typeof pane.__paneShow === 'function') pane.__paneShow()
+    }, 0)
+  },
+
+  notifySosHide() {
+    const pane = this.selectComponent('#' + SOS_ID)
     if (pane && typeof pane.__paneHide === 'function') pane.__paneHide()
   }
 })

@@ -8,7 +8,7 @@
 //   「只有正对图标才能切换」。
 //   所以：item 用 catchtap 读 dataset（精确路径），根节点再用 bindtap 按 x 坐标兜底，
 //   整条底栏任何位置都能切页。
-const { TABS, switchTab, isFamily } = require('../../utils/tabs.js')
+const { TABS, switchTab } = require('../../utils/tabs.js')
 
 /** 窗口宽度（按 x 判定落在哪个 tab 用；取不到时退回 375） */
 function windowWidth() {
@@ -45,16 +45,7 @@ Component({
     }
   },
   data: {
-    tabs: TABS,
-    // 家属端：中间那颗按钮是「电话」，点了直接拨社区号码（不进 SOS 页）
-    isFamily: false
-  },
-
-  lifetimes: {
-    attached() {
-      const family = isFamily()
-      if (family !== this.data.isFamily) this.setData({ isFamily: family })
-    }
+    tabs: TABS
   },
 
   methods: {

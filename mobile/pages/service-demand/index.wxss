@@ -1,6 +1,6 @@
 /* 发布服务需求页样式 */
 page {
-  background-color: #F9F7F4;
+  background-color: #F6F7F8;
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
 }
 
@@ -9,7 +9,7 @@ page {
   flex-direction: column;
   /* Skyline 铁律：必须是 height 而非 min-height，否则子级 flex 高度算不出来 */
   height: 100vh;
-  background-color: #F9F7F4;
+  background-color: #F6F7F8;
 }
 
 .demand-body {
@@ -43,7 +43,6 @@ page {
   border-radius: 20rpx;
   font-size: 28rpx;
   color: #1c1917;
-  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.03);
 }
 
 .form-input {
@@ -53,7 +52,6 @@ page {
   border-radius: 20rpx;
   font-size: 28rpx;
   color: #1c1917;
-  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.03);
 }
 
 .form-textarea {
@@ -65,7 +63,6 @@ page {
   font-size: 28rpx;
   color: #1c1917;
   box-sizing: border-box;
-  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.03);
 }
 
 .form-textarea--desc {

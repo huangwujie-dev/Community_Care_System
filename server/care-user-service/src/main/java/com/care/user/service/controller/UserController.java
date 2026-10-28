@@ -129,7 +129,7 @@ public class UserController {
     @RequireRole({Roles.ADMIN})
     @PostMapping("/save")
     public R<Boolean> save(@RequestBody User record) {
-        return R.ok(userService.saveOrUpdateRecord(record));
+        return R.ok(userService.saveOrUpdate(record));
     }
 
     /**
@@ -170,7 +170,7 @@ public class UserController {
     @RequireRole({Roles.ADMIN})
     @DeleteMapping("/{id}")
     public R<Boolean> delete(@PathVariable Long id) {
-        return R.ok(userService.removeRecordById(id));
+        return R.ok(userService.removeById(id));
     }
 
     /**

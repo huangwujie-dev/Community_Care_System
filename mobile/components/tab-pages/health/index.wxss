@@ -1,7 +1,7 @@
 /* ⚠️ 由 scripts/gen-tab-panes.cjs 从 pages/health/index.wxss 自动生成，请勿直接修改 */
 /* 健康档案页样式 */
 .page {
-  background-color: #F9F7F4;
+  background-color: #F6F7F8;
   position: relative;
   /* Skyline 铁律：必须是 height 而非 min-height，否则页面被锁在一屏、溢出内容滑不动 */
   height: 100vh;
@@ -25,7 +25,6 @@
   margin: 32rpx 32rpx;
   padding: 32rpx;
   border-radius: 20rpx;
-  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
 }
 
 .user-avatar {
@@ -71,7 +70,6 @@
   border-radius: 20rpx;
   padding: 28rpx 16rpx;
   text-align: center;
-  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
 }
 
 .metric-label {
@@ -140,7 +138,6 @@
   background: #ffffff;
   border-radius: 20rpx;
   padding: 24rpx;
-  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.03);
 }
 
 /* 记录卡片头部：时间（到分钟）+ 编辑入口 */
@@ -193,7 +190,7 @@
   left: 0;
   right: 0;
   padding: 20rpx 32rpx;
-  background: #F9F7F4;
+  background: #F6F7F8;
 }
 
 .btn-add {

@@ -14,9 +14,9 @@
     <description>社区智慧养老服务平台 - Spring Boot 微服务后端</description>
 
     <properties>
-        <java.version>17</java.version>
-        <maven.compiler.source>17</maven.compiler.source>
-        <maven.compiler.target>17</maven.compiler.target>
+        <java.version>22</java.version>
+        <maven.compiler.source>22</maven.compiler.source>
+        <maven.compiler.target>22</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
         <spring-boot.version>3.2.12</spring-boot.version>
@@ -68,19 +68,7 @@
                 <scope>import</scope>
             </dependency>
 
-            <!--
-              MyBatis-Plus：使用 Spring Boot 3 专用 starter。
-              它内部依赖 mybatis-spring 3.0.4（≥3.0.3），修复了 Spring Framework 6.1
-              对 factoryBeanObjectType 的严格校验（旧 boot-starter 带的是 mybatis-spring 2.1.2，
-              启动会抛 Invalid value type for attribute 'factoryBeanObjectType': java.lang.String）。
-              这也是可以移除 Jdk22CompatibilityFixer 的前提。
-            -->
-            <!--
-              ⚠️ 不要在这里加 <exclusions> 排除 org.mybatis:mybatis-spring：
-              exclusion 按 groupId:artifactId 匹配、与版本无关，会把 starter 自带的
-              正确版本（3.0.4）一起排掉，导致 org.mybatis.spring.annotation.MapperScan
-              找不到、所有服务编译失败。Spring Boot 3 专用 starter 带的正是我们要的版本。
-            -->
+
             <dependency>
                 <groupId>com.baomidou</groupId>
                 <artifactId>mybatis-plus-spring-boot3-starter</artifactId>
@@ -94,11 +82,7 @@
                 <version>3.0.4</version>
             </dependency>
 
-            <!--
-              3.5.9 起 jsqlparser 从 mybatis-plus-extension 拆出，分页插件
-              PaginationInnerInterceptor（care-common/config/MybatisPlusConfig）必须显式引入。
-              JDK 11+ 用 mybatis-plus-jsqlparser；JDK 8 才用 mybatis-plus-jsqlparser-4.9。
-            -->
+
             <dependency>
                 <groupId>com.baomidou</groupId>
                 <artifactId>mybatis-plus-jsqlparser</artifactId>

@@ -41,19 +41,9 @@ public class AnnouncementService extends ServiceImpl<AnnouncementMapper, Announc
      * 公告列表：不传分页参数返回数组（最多 500 条），传了返回分页对象
      */
     public Object listPage(Long pageNum, Integer pageSize) {
-        if (pageNum == null && pageSize == null) {
-            return this.lambdaQuery()
-                    .orderByDesc(Announcement::getCreateTime)
-                    .last("LIMIT " + com.care.common.config.MybatisPlusConfig.MAX_PAGE_SIZE)
-                    .list();
-        }
-        long num = (pageNum == null || pageNum < 1) ? 1 : pageNum;
-        int size = (pageSize == null || pageSize < 1) ? 10
-                : (int) Math.min(pageSize, com.care.common.config.MybatisPlusConfig.MAX_PAGE_SIZE);
-        return com.care.common.PageResult.of(this.page(
-                new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(num, size),
+        return com.care.common.PageSupport.listOrPage(this, pageNum, pageSize, () ->
                 com.baomidou.mybatisplus.core.toolkit.Wrappers.<Announcement>lambdaQuery()
-                        .orderByDesc(Announcement::getCreateTime)));
+                        .orderByDesc(Announcement::getCreateTime));
     }
 
     /**
@@ -83,20 +73,6 @@ public class AnnouncementService extends ServiceImpl<AnnouncementMapper, Announc
             record.setPublishTime(record.getCreateTime());
         }
         return this.save(record);
-    }
-
-    /**
-     * 公告详情
-     */
-    public Announcement getDetailById(Long id) {
-        return this.getById(id);
-    }
-
-    /**
-     * 删除公告
-     */
-    public boolean removeRecordById(Long id) {
-        return this.removeById(id);
     }
 
     /**

@@ -18,10 +18,6 @@ import java.util.List;
 @Service
 public class ProviderServiceService extends ServiceImpl<ProviderServiceMapper, ProviderService> {
 
-    public ProviderService getDetailById(Long id) {
-        return this.getById(id);
-    }
-
     /**
      * 新增或更新服务定价。
      *

@@ -1,32 +1,21 @@
 <!-- 底部自定义 tabBar
      · 每一项用 catchtap 读 dataset.key（命中项本身时最精确）
      · 根节点再兜一层 bindtap：手指落在项之外（安全区留白、项之间、图标与文字的行间隙）时
-       也能按 x 坐标算出目标 tab，保证整条底栏任何位置都能切页 -->
+       也能按 x 坐标算出目标 tab，保证整条底栏任何位置都能切页
+     · 5 个入口外观完全一致（图标 + 文字）。SOS 只是位置在中间，
+       它不占 swiper 页（item.pane=false），点了由 tabs.go() 按角色分派：
+       老人端进紧急求助页，家属端直接拨社区电话 -->
 <view class="tabbar" bindtap="onBarTap">
-  <block wx:for="{{tabs}}" wx:key="key">
-    <!-- 中间那颗凸起圆钮：老人端=SOS（进紧急求助页）；家属端=电话（直接拨社区号码）。
-         它不是 swiper 的 pane（item.pane=false），点了不切页；具体行为由 tabs.go() 按角色分派 -->
-    <view
-      wx:if="{{item.center}}"
-      class="tabbar-sos"
-      data-key="{{item.key}}"
-      hover-class="tabbar-sos--hover"
-      catchtap="onSwitch"
-    >
-      <view class="tabbar-sos__circle">
-        <text class="tabbar-sos__text {{isFamily ? 'tabbar-sos__text--icon' : ''}}">{{isFamily ? '📞' : item.icon}}</text>
-      </view>
-    </view>
-
-    <view
-      wx:else
-      class="tabbar-item {{current === item.key ? 'active' : ''}}"
-      data-key="{{item.key}}"
-      data-path="{{item.path}}"
-      catchtap="onSwitch"
-    >
-      <text class="tabbar-icon">{{item.icon}}</text>
-      <text class="tabbar-label">{{item.label}}</text>
-    </view>
-  </block>
+  <view
+    wx:for="{{tabs}}"
+    wx:key="key"
+    class="tabbar-item {{current === item.key ? 'active' : ''}}"
+    hover-class="tabbar-item--hover"
+    data-key="{{item.key}}"
+    data-path="{{item.path}}"
+    catchtap="onSwitch"
+  >
+    <image class="tabbar-icon" src="{{current === item.key ? item.iconActive : item.icon}}" mode="aspectFit" />
+    <text class="tabbar-label">{{item.label}}</text>
+  </view>
 </view>

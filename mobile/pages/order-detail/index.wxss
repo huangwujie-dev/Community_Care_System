@@ -1,5 +1,5 @@
 page {
-  background: #F9F7F4;
+  background: #F6F7F8;
 }
 
 /* Skyline 铁律：根级滚动容器必须有明确高度，否则页面不能滚动 */
@@ -66,7 +66,6 @@ page {
   border-radius: 20rpx;
   padding: 28rpx;
   margin: 0 24rpx 20rpx;
-  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
 }
 
 .section__title {
@@ -145,7 +144,7 @@ page {
 .review-reply {
   margin-top: 12rpx;
   padding: 16rpx;
-  background: #F9F7F4;
+  background: #F6F7F8;
   border-radius: 20rpx;
   font-size: 24rpx;
   color: #78716c;

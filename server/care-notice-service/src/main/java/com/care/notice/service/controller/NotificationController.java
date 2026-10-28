@@ -31,7 +31,7 @@ public class NotificationController {
      */
     @GetMapping("/{id}")
     public R<Notification> detail(@PathVariable Long id) {
-        return R.ok(notificationService.getDetailById(id));
+        return R.ok(notificationService.getById(id));
     }
 
     /**
@@ -39,7 +39,7 @@ public class NotificationController {
      */
     @PostMapping("/save")
     public R<Boolean> save(@RequestBody Notification record) {
-        return R.ok(notificationService.saveOrUpdateRecord(record));
+        return R.ok(notificationService.saveOrUpdate(record));
     }
 
     /**
@@ -47,7 +47,7 @@ public class NotificationController {
      */
     @PutMapping("/update")
     public R<Boolean> update(@RequestBody Notification record) {
-        return R.ok(notificationService.saveOrUpdateRecord(record));
+        return R.ok(notificationService.saveOrUpdate(record));
     }
 
     /**
@@ -55,6 +55,6 @@ public class NotificationController {
      */
     @DeleteMapping("/{id}")
     public R<Boolean> delete(@PathVariable Long id) {
-        return R.ok(notificationService.removeRecordById(id));
+        return R.ok(notificationService.removeById(id));
     }
 }

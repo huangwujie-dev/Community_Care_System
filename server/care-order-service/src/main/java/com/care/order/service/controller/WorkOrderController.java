@@ -69,7 +69,7 @@ public class WorkOrderController {
     @RequireRole({Roles.ADMIN})
     @DeleteMapping("/{id}")
     public R<Boolean> delete(@PathVariable Long id) {
-        return R.ok(workOrderService.removeRecordById(id));
+        return R.ok(workOrderService.removeById(id));
     }
 
     /**

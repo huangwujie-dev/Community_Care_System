@@ -6,6 +6,29 @@
   height: 100vh;
   background: #EDE7E0;
   overflow: hidden;
+  /* 紧急求助覆盖层的定位基准 */
+  position: relative;
+}
+
+/* 紧急求助覆盖层：铺满内容区（底栏不在 .tabs-root 内，所以底栏不受影响、不会被遮住）
+   动画：与 swiper 切页（DURATION=260ms）同一量级，从下方升起 / 降下（280ms）。
+   显隐用 hidden 控制（display:none，不吃点击也省渲染），transform 只负责位移；
+   时序由容器页 JS 保证：先 hidden=false 让它可见（此时在屏幕外），下一帧再切
+   .sos-layer--open 触发 transition；收起则等动画走完再 hidden=true。 */
+.sos-layer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: #F6F7F8;
+  overflow: hidden;
+  transform: translateY(100%);
+  transition: transform 280ms ease;
+}
+
+.sos-layer--open {
+  transform: translateY(0);
 }
 
 .tab-swiper {

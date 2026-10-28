@@ -1,7 +1,7 @@
 .page {
   /* Skyline 铁律：必须是 height 而非 min-height，否则页面被锁一屏、溢出内容滑不动 */
   height: 100vh;
-  background: linear-gradient(180deg, #48A888 0%, #F9F7F4 40%);
+  background: linear-gradient(180deg, #48A888 0%, #F6F7F8 40%);
   padding: 0 48rpx;
   box-sizing: border-box;
 }
@@ -76,7 +76,6 @@
   background: #ffffff;
   color: #48A888;
   font-weight: 600;
-  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.08);
 }
 
 /* 表单底部说明文字 */

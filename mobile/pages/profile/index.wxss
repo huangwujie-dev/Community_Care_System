@@ -1,6 +1,6 @@
 /* 我的页面样式 */
 page {
-  background-color: #F9F7F4;
+  background-color: #F6F7F8;
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
 }
 
@@ -28,7 +28,6 @@ page {
   flex-direction: column;
   margin: 0 32rpx 24rpx;
   border-radius: 20rpx;
-  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
 }
 
 /* 头像与昵称/手机号的横向层 */
@@ -118,7 +117,6 @@ page {
   margin: 0 32rpx;
   border-radius: 20rpx;
   overflow: hidden;
-  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
 }
 
 .menu-item {

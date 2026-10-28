@@ -1,7 +1,7 @@
 /* ⚠️ 由 scripts/gen-tab-panes.cjs 从 pages/orders/index.wxss 自动生成，请勿直接修改 */
 .page {
   height: 100%;
-  background: #F9F7F4;
+  background: #F6F7F8;
   box-sizing: border-box;
   padding-bottom: 140rpx;
 }
@@ -53,7 +53,6 @@
   border-radius: 20rpx;
   padding: 28rpx;
   margin-bottom: 20rpx;
-  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
 }
 
 .order-card__header {

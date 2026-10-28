@@ -1,68 +1,80 @@
-<!-- 紧急求助页：根级滚动（Skyline 下根节点不滚动，必须显式给高度） -->
-<scroll-view class="page-scroll" scroll-y show-scrollbar="{{false}}">
-  <view class="emergency-bg" style="padding: calc({{statusBarHeight}}px + 48rpx) 48rpx calc({{safeBottom}}px + 48rpx)">
-    <!-- SOS 大字 -->
-    <view class="sos-text">SOS</view>
+<!-- 紧急求助页：遇到紧急情况拨打社区 / 已绑定的紧急联系人
+     底部常驻自定义 tabBar（与其它 tab 页一致），点底栏「SOS」进本页后底栏仍在 -->
+<view class="page">
+  <!-- 自定义导航栏（无返回箭头：出口统一走底部常驻 tabBar） -->
+  <navigation-bar title="紧急求助" background="#F6F7F8" color="#1c1917" back="{{false}}" />
 
-    <!-- 状态提示 -->
-    <view class="calling-text" wx:if="{{reporting}}">正在上报紧急求助...</view>
-    <view class="calling-text" wx:if="{{!reporting && triggered}}">请点「呼叫社区」联系工作人员</view>
-    <view class="calling-text" wx:if="{{!reporting && reportError}}">上报失败，请点「呼叫社区」重试，或直接拨打电话</view>
+  <!-- Skyline 铁律：页面级滚动不可靠，内容区必须用显式高度的 scroll-view 承载
+       高度里额外减掉 100rpx（底栏高度），避免末尾内容被常驻底栏遮住 -->
+  <scroll-view
+    class="page-scroll"
+    style="height: calc(100vh - 44px - {{statusBarHeight}}px - {{safeBottom}}px - 100rpx)"
+    scroll-y
+    enable-flex
+    show-scrollbar="{{false}}"
+  >
+    <view class="page-body">
 
-    <!-- 位置信息 -->
-    <view class="location-info" wx:if="{{location}}">
-      <text class="location-text">已上报位置：{{location.latitude}}, {{location.longitude}}</text>
-    </view>
-
-    <!-- 社区服务商联系方式（「呼叫社区」拨打的号码） -->
-    <view class="community-info" wx:if="{{provider}}">
-      <text class="community-org">{{providerText}}</text>
-      <text class="community-contact">{{providerContactText}}</text>
-    </view>
-
-    <!-- 主操作：呼叫社区（正圆按钮）
-         用 view 而非 button：Skyline 下 button 自带样式会破坏圆形，也更容易被 flex 压成椭圆 -->
-    <view class="btn-main-col">
-      <view class="btn-circle" style="width:{{circleSize}}rpx;height:{{circleSize}}rpx;border-radius: 50%;" hover-class="btn-circle-hover" bindtap="onNotifyCommunity">
-        <view class="btn-icon">📞</view>
-        <view class="btn-label">{{notifying ? '呼叫中' : '呼叫社区'}}</view>
-        <view class="btn-sub" wx:if="{{communityPhone}}">{{communityPhone}}</view>
-      </view>
-    </view>
-
-    <!-- 次级操作 -->
-    <view class="btn-group">
-      <view class="btn-cancel" hover-class="btn-cancel-hover" bindtap="onCancel">
-        <view class="btn-label">取消</view>
-      </view>
-    </view>
-
-    <!-- 紧急联系人信息 -->
-    <view class="contacts-section">
-      <view class="contacts-header">
-        <text class="contacts-title">已绑定紧急联系人</text>
-        <text class="contacts-manage" catchtap="onManageContacts">管理 ></text>
+      <!-- 说明 + 上报状态 -->
+      <view class="card notice-card">
+        <text class="notice-title">遇到紧急情况</text>
+        <text class="notice-desc">请直接拨打社区服务电话，或联系下方已绑定的紧急联系人</text>
+        <view class="notice-status" wx:if="{{reporting}}">正在通知社区…</view>
+        <view class="notice-status notice-status--ok" wx:elif="{{triggered && !reportError}}">已通知社区，请留意来电</view>
+        <view class="notice-status notice-status--warn" wx:elif="{{reportError}}">通知失败，请直接拨打电话</view>
       </view>
 
-      <view class="contacts-list" wx:if="{{emergencyContacts.length > 0}}">
-        <block wx:for="{{emergencyContacts}}" wx:key="id">
-          <view class="contact-item" bindtap="onCallContact" data-phone="{{item.phone}}">
-            <view class="contact-avatar">{{item.avatar}}</view>
-            <view class="contact-info">
-              <view class="contact-name">{{item.name}}</view>
-              <view class="contact-phone">{{item.phone}}</view>
+      <!-- 呼叫社区：主操作 -->
+      <view class="card call-card">
+        <view
+          class="call-circle"
+          hover-class="call-circle--hover"
+          bindtap="onNotifyCommunity"
+        >
+          <text class="call-icon">📞</text>
+          <text class="call-label">{{notifying ? '呼叫中' : '呼叫社区'}}</text>
+        </view>
+        <view class="call-meta">
+          <text class="call-org">{{providerText || '社区服务商'}}</text>
+          <text class="call-phone">{{communityPhone || '暂未获取到社区联系电话'}}</text>
+        </view>
+      </view>
+
+      <!-- 已上报的位置（定位失败时不显示） -->
+      <view class="location-bar" wx:if="{{location}}">
+        <text class="location-text">已上报位置：{{location.latitude}}, {{location.longitude}}</text>
+      </view>
+
+      <!-- 已绑定的紧急联系人 -->
+      <view class="card contacts-card">
+        <view class="contacts-header">
+          <text class="contacts-title">已绑定紧急联系人</text>
+          <text class="contacts-manage" catchtap="onManageContacts">管理 ></text>
+        </view>
+
+        <view class="contacts-list" wx:if="{{emergencyContacts.length > 0}}">
+          <block wx:for="{{emergencyContacts}}" wx:key="id">
+            <view class="contact-item" hover-class="contact-item--hover" bindtap="onCallContact" data-phone="{{item.phone}}">
+              <view class="contact-avatar">{{item.avatar}}</view>
+              <view class="contact-info">
+                <view class="contact-name">{{item.name}}</view>
+                <view class="contact-phone">{{item.phone}}</view>
+              </view>
+              <view class="contact-relation">{{item.relation}}</view>
+              <view class="contact-call">📞</view>
             </view>
-            <view class="contact-relation">{{item.relation}}</view>
-            <view class="contact-call">📞</view>
-          </view>
-        </block>
-        <view class="contacts-hint">点击联系人可直接拨号</view>
-      </view>
+          </block>
+          <view class="contacts-hint">点击联系人可直接拨号</view>
+        </view>
 
-      <view class="contacts-empty" wx:else bindtap="onManageContacts">
-        <text class="contacts-empty-text">暂无绑定紧急联系人，请到"紧急联系人"中添加</text>
-        <text class="contacts-empty-link">去添加 ></text>
+        <view class="contacts-empty" wx:else hover-class="contacts-empty--hover" bindtap="onManageContacts">
+          <text class="contacts-empty-text">暂无绑定紧急联系人，请到「紧急联系人」中添加</text>
+          <text class="contacts-empty-link">去添加 ></text>
+        </view>
       </view>
     </view>
-  </view>
-</scroll-view>
+  </scroll-view>
+
+  <!-- 底栏常驻：current=sos 时点自己不跳转，点其它 tab 回容器页 -->
+  <tab-bar current="sos" />
+</view>

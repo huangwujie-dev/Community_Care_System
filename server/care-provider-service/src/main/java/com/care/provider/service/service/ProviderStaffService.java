@@ -27,13 +27,6 @@ public class ProviderStaffService extends ServiceImpl<ProviderStaffMapper, Provi
     private ProviderMapper providerMapper;
 
     /**
-     * 根据 ID 查询详情
-     */
-    public ProviderStaff getDetailById(Long id) {
-        return this.getById(id);
-    }
-
-    /**
      * 新增或更新记录（带机构归属校验）
      */
     public boolean saveOrUpdateRecord(ProviderStaff record, Integer role, Long currentUserId) {

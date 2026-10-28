@@ -20,6 +20,29 @@
 > 1. **只把版本号改成 3.5.9 而 starter 不变是不能删 fixer 的**——`mybatis-plus-boot-starter` 内部仍是 mybatis-spring 2.1.2，启动会报 `Invalid bean definition ... factoryBeanObjectType: java.lang.String`。
 > 2. **父 pom 里不要用 `<exclusions>` 排除 `mybatis-spring`**——exclusion 按 groupId:artifactId 生效，会把正确的 3.0.4 一起排掉，导致 `org.mybatis.spring.annotation` 包不存在编译失败。用 dependencyManagement 显式钉版本即可。
 
+### Service 层去重：收口分页模板，删掉 30 个纯转发方法
+
+- **`care-common` 新增 `PageSupport`**：项目里 4 处 `listPage`（`UserService` / `ProviderService` / `EvaluationService` / `AnnouncementService`）是 12 行逐字复制，统一收口为 `PageSupport.listOrPage(...)`，保留「不传分页参数返数组、传了返 `PageResult`」的对外契约（含页码/页大小归一化与 `MAX_PAGE_SIZE` 截断），前端解析方式不变
+- **删除 30 个纯转发壳方法**：`getDetailById` / `saveOrUpdateRecord` / `removeRecordById` 这类函数体只有一行 `return this.getById(...)` 的别名，12 个 Controller 改为直接调 MyBatis-Plus 自带的 `getById / saveOrUpdate / removeById`
+- **带校验的方法一律保留**：`HealthRecordService`、`ProviderStaffService`、`ProviderServiceService`、`EvaluationService.removeRecordById`（仅管理员可删）、`WorkOrderService.saveOrUpdateRecord`（补 `assignedAt` 兜底）等内含归属/权限校验或业务规则，不能套通用基类，否则会把安全校验抹掉
+- 顺带删除 3 处 0 调用的死代码（`UserService.getDetailById`、`WorkOrderService.getDetailById`、`ProviderServiceService.getDetailById`，实际用的是 `getProfile` / `getDetailVO`）
+- 验证：9 模块 `mvn clean compile` 全绿；临时实例冒烟 4 种返回形态（数组 / 分页对象 / role 过滤 / `pageSize=999` 截断为 500）与重构前完全一致
+
+> 说明：`ServiceImpl<M,T>` 本身已是 MyBatis-Plus 提供的通用 CRUD 基类，再抽一层 `BaseService` 封装 CRUD 属于抽象错位（只多一层调用链）。真正有收益的是收口分页模板 + 删掉别名壳。
+
+### 小程序：底栏图标图片化、主题换冷灰、紧急求助改为容器内覆盖层
+
+- **底栏图标由 emoji 改为 PNG**：新增 `mobile/images/tab/`（`tab-<key>.png` + `tab-<key>_z.png`，`_z` = 选中态，规格 81×81 透明底）。`utils/tabs.js` 的 `TABS` 改配 `icon` / `iconActive`，`tab-bar.wxml` 由 `<text>` 换成 `<image>`；底栏背景改为**白色**
+- **SOS 由凸起红钮改为普通 tab**：与其余 4 项外观完全一致（电话图标 + 文字），删除 `.tabbar-sos__circle` 等凸起样式与 `isFamily` 相关分支（家属端"点了直接拨社区电话"的判定仍在 `tabs.go()`，行为不变）
+- **主题底色统一**：`#F9F7F4`（暖米白）→ **`#F6F7F8`（冷灰）**，卡片去掉中性淡阴影改为纯白无阴影（`--color-bg` 同步；`.card` 圆角对齐全站 20rpx）。⚠️ 换主题色要同时扫 **`*.wxss`、`*.wxml`（`navigation-bar` 的行内 `background`）、`scripts/gen-tab-panes.cjs` 的 `rootExtra`**，只改一类会留下色差
+- **紧急求助页重写**：红底大圆钮 → 冷灰底白卡的拨号页（「遇到紧急情况」说明卡 + 绿色「呼叫社区」按钮 + 紧急联系人列表点行拨号 + 位置信息），移除 SOS 大字/脉冲动画、「取消求助」按钮与左上角返回箭头，出口统一为底部常驻底栏
+- **SOS 改为容器页内的覆盖层**（不再 `nav.open` 跳独立页）：`scripts/gen-tab-panes.cjs` 的 MAP 增加 `emergency`，生成 `components/tab-pages/emergency`；`pages/main/index` 用 `.sos-layer` 从下方滑入（280ms），**底栏不重建**（消除"点呼叫时底栏刷新一下"），覆盖层组件常驻不销毁（来回切换不卡、也不会重复上报）
+- 修复两个导致「快速来回切换卡住、切不动」的 bug：
+  1. `switchTo()` 因页码未变早退时**没有恢复 `currentKey`** → 底栏高亮卡在「呼叫」，再点同一个 tab 永远走早退分支
+  2. `closeSos()` 的 `if (!sosOpen) return` 早退 → 首次展开那一帧 `sosOpen` 仍是 false，收起被跳过，30ms 后覆盖层又被拉回来
+  另外 swiper 不再用 `hidden="{{sosOpen}}"` 瞬间隐藏（Skyline 下 swiper 从 `display:none` 恢复后会丢掉对 `current` 变化的响应），改为覆盖层**稳定展开后**才隐藏
+- 新增回归脚本 **`scripts/harness-sos-toggle.cjs`**（mock `Page` + 定时器直跑容器页状态机，20 项）：覆盖「点呼叫后 5ms 内改点订单」「连切 5 个来回」「稳定展开后切回」「连点同一 tab」等场景
+
 ### 其它近期修复
 
 - **服务商工作台「我的评价」看不到评论**：旧实现调管理端 `/evaluation/list`（策略仅 role 9），服务商拿到 `{code:403}` 被前端 catch 吞掉表现为全空 → 新增 `GET /evaluation/mine`（PROVIDER_ADMIN），`providerId` 由服务端用 `X-User-Id` 反查 `care_user.provider_id`，不接受前端传参
@@ -142,15 +165,19 @@
 │   │                                #   我的地址（家属端=家人地址）、SOS 紧急求助、紧急联系人、
 │   │                                #   发布需求、我的、登录
 │   ├── components/                  # navigation-bar（自定义导航栏，纯像素状态栏适配）/ tab-bar（底部 tab）
-│   ├── images/                      # 图标与默认头像
+│   │                                #   / tab-pages/*（由 scripts/gen-tab-panes.cjs 从 pages/* 生成的 pane 组件，
+│   │                                #   供容器页 swiper 与 SOS 覆盖层复用，勿手改）
+│   ├── images/                      # 图标与默认头像；images/tab/ 为底栏图标（*_z.png 为选中态）
 │   ├── utils/
 │   │   ├── api.js                   # 请求封装（返回 { code, data }；动态服务器 IP + 自动重试；FILE_BASE_URL 文件拼接）
 │   │   ├── family.js                # 家属视角解析（当前查看哪位老人）
 │   │   ├── nav.js                   # 统一跳转入口（防连点锁 + 返回后立刻可点）
+│   │   ├── tabs.js                  # 底栏 5 个入口配置 + 统一切页入口 go()（容器内原地切 / 容器外 reLaunch）
+│   │   ├── tab-pane.js              # 把 Page 适配为 Component（embedded 时驱动 __paneShow/__paneHide）
 │   │   ├── weather.js               # 实时天气（定位 → Open-Meteo + BigDataCloud 逆地理）
 │   │   └── safe-area.js             # 状态栏/底部安全区高度（真机 Skyline env() 不可靠的 JS 替代）
-│   ├── app.json                     # 全局配置（Skyline 渲染、viewportFit cover、页面注册、tabBar）
-│   └── app.wxss                     # 全局样式
+│   ├── app.json                     # 全局配置（Skyline 渲染、viewportFit cover、页面注册）
+│   └── app.wxss                     # 全局样式（主题变量：--color-bg #F6F7F8 等）
 ├── upload/                          # 运行时上传文件（avatar/service 按内容分 yyyy/MM 目录，git 忽略）
 ├── design-docs/                     # 设计文档（数据库设计、建表脚本、微服务架构说明）
 ├── design-pc-prototype/             # PC 端原型稿
@@ -171,7 +198,7 @@
 - **亲属绑定**：老人绑定家属（姓名/身份证/关系/验证码/密码），家属账号可查看绑定老人的档案与订单并代为预约
 - **我的地址**（老人端）：选择/添加社区并填写详细门牌（保存到 `care_user.address`）；预约服务时自动带出「小区 + 门牌」并写入工单，下单成功后回写档案
 - **紧急联系人**（仅老人端）：输入手机号即可绑定（无需对方注册），支持修改/删除/一键拨号
-- **SOS 一键求助**（仅老人端显示）：进入页面即自动上报紧急事件（带定位），提供「呼叫 120」「呼叫社区」两个大按钮、呼叫家属与取消；「呼叫社区」直接拨打数据库中的社区服务商电话，页面下方列出紧急联系人可直接拨号，未添加时一键跳去添加
+- **紧急求助（SOS，仅老人端显示）**：底栏中间「呼叫」入口，在容器页内以覆盖层形式从下方滑入（不跳页，底栏不重建）；进入即自动上报紧急事件（带定位），主操作为绿色「呼叫社区」按钮（直接拨打数据库中的社区服务商电话），下方列出已绑定紧急联系人、点整行即可拨号，未添加时一键跳去添加；页面出口统一为底部常驻底栏
 - **发布需求**：提交个性化服务需求，供平台与社区参考
 - **社区公告**：列表页展示全部已发布公告，支持类型标签（通知/活动/提醒）、下拉刷新与详情页
 - **我的**：头像上传（拍照/相册）、我的地址/家人地址、服务器地址设置；家属端自动隐藏 SOS 与紧急联系人入口，顶部显示「正在查看 XX 的档案与订单」横幅
@@ -393,6 +420,10 @@ npm run dev
   - **竖向/横向滚动的 scroll-view 必须显式设置高度**，高度算成 0 时整块内容不渲染（连"暂无数据"都看不到）
   - **真机上 `env(safe-area-inset-*)` 不可靠**（常返回 0）、导航栏行内样式里 `calc(var())` 组合可能整条解析失败 → 状态栏/安全区一律用 `utils/safe-area.js` 取值写**纯像素行内样式**，勿在 WXSS 里用 env() 计算关键高度
   - WXSS 的 background-image 不能引本地图片，用 `<image>` 组件
+  - **不要给 swiper 加瞬间切换的 `hidden`**：`display:none` 恢复后 swiper 会丢掉对 `current` 变化的响应（表现为切页卡住）
+- 小程序容器页架构：`pages/main/index` 用 swiper 承载 4 个 pane（首页/订单/健康/我的），紧急求助是**覆盖层**而非 pane。`pages/*` 是唯一真源，改完必须 `node scripts/gen-tab-panes.cjs` 重新生成 `components/tab-pages/*`（`--check` 可校验漂移）；**SOS 的 `pane` 必须保持 false**，误改为 true 会让 PANES 变 5 个而与 4 页 swiper 错位
+- 小程序换主题色要同时扫 `*.wxss`、`*.wxml`（`navigation-bar` 的行内 `background`）、`scripts/gen-tab-panes.cjs` 的 `rootExtra`，只改一类会留下「顶栏与页面底色不一致」的色差
+- 回归脚本：`node scripts/harness-tabs-sos.cjs`（底栏配置与切页分派）、`node scripts/harness-sos-toggle.cjs`（呼叫覆盖层状态机与连点）、`node scripts/gen-tab-panes.cjs --check`（pane 副本漂移）
 - 小程序 `utils/api.js` 的 request 返回统一响应体 `{code, data}`，取列表数据需 `res.data.data`
 - 小程序页面跳转统一使用 `utils/nav.js` 的 `nav.open()`，并在页面 `onShow` 首行调用 `nav.reset()`，否则**从二级页返回后立刻点击另一张卡片会失效**（返回转场吞掉点击 + onShow 重建节点）
 - PC 表格列宽之和需控制在内容区可用宽度内（1366 屏幕约 1020px）：超出时 Element Plus 不会出现滚动条，而是**右侧列被裁切**；长文本列配 `show-overflow-tooltip`

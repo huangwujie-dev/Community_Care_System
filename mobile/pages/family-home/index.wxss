@@ -1,6 +1,6 @@
 /* 家属首页样式 */
 page {
-  background-color: #F9F7F4;
+  background-color: #F6F7F8;
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
 }
 
@@ -50,7 +50,6 @@ page {
   margin: 32rpx 32rpx;
   padding: 28rpx 32rpx;
   border-radius: 20rpx;
-  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
 }
 
 .elderly-avatar {
@@ -106,7 +105,6 @@ page {
   margin: 0 32rpx 24rpx;
   padding: 28rpx 32rpx;
   border-radius: 20rpx;
-  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
 }
 
 .summary-row {
@@ -159,7 +157,6 @@ page {
   display: flex;
   flex-direction: column;
   align-items: center;
-  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
 }
 
 .shortcut-hover {
@@ -229,7 +226,6 @@ page {
   background: #ffffff;
   border-radius: 20rpx;
   padding: 24rpx;
-  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.03);
 }
 
 .record-dot {

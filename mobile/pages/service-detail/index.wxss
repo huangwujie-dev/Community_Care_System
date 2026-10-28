@@ -4,7 +4,7 @@
   display: flex;
   flex-direction: column;
   height: 100vh;
-  background-color: #F9F7F4;
+  background-color: #F6F7F8;
 }
 
 /* 详情内容

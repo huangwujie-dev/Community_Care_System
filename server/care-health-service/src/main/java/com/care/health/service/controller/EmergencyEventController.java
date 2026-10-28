@@ -54,7 +54,7 @@ public class EmergencyEventController {
      */
     @PutMapping("/update")
     public R<Boolean> update(@RequestBody EmergencyEvent record) {
-        return R.ok(emergencyEventService.saveOrUpdateRecord(record));
+        return R.ok(emergencyEventService.saveOrUpdate(record));
     }
 
     /**
@@ -62,6 +62,6 @@ public class EmergencyEventController {
      */
     @DeleteMapping("/{id}")
     public R<Boolean> delete(@PathVariable Long id) {
-        return R.ok(emergencyEventService.removeRecordById(id));
+        return R.ok(emergencyEventService.removeById(id));
     }
 }

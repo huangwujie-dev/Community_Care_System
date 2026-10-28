@@ -1,7 +1,7 @@
 <!-- 服务预约页：底栏「服务」已改为 SOS 入口，本页作为二级页打开（左上角返回） -->
 <view class="page">
   <!-- 自定义导航栏 -->
-  <navigation-bar title="服务预约" background="#F9F7F4" color="#1c1917" back="{{true}}" />
+  <navigation-bar title="服务预约" background="#F6F7F8" color="#1c1917" back="{{true}}" />
 
   <!-- 搜索框 -->
   <view class="search-bar">

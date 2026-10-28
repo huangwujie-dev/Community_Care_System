@@ -8,7 +8,7 @@
   data-tab="health"
 >
   <!-- 自定义导航栏 -->
-  <navigation-bar title="健康档案" background="#F9F7F4" color="#1c1917" back="{{false}}" />
+  <navigation-bar title="健康档案" background="#F6F7F8" color="#1c1917" back="{{false}}" />
 
   <!-- Skyline 铁律：页面级滚动不可靠，内容区必须用显式高度的 scroll-view 承载 -->
   <scroll-view
