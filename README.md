@@ -6,6 +6,27 @@
 
 本项目是一个面向社区养老场景的综合性服务平台，旨在通过信息化手段提升社区养老服务的效率和质量。平台涵盖服务预约、工单全流程管理（平台派单）、健康档案、服务商管理、服务上下架与审核、服务照片展示、评价体系、亲属绑定、社区管理与服务覆盖、实时天气、社区公告、紧急联系人与 SOS 紧急求助等核心业务模块。
 
+## 最近更新（2026-10-28）
+
+### MyBatis-Plus 升级到 3.5.9，移除 JDK 兼容补丁
+
+- 依赖由 `mybatis-plus-boot-starter` 换成 **`mybatis-plus-spring-boot3-starter`**（版本统一由父 pom `mybatis-plus.version` = **3.5.9** 管理），它自带 **mybatis-spring 3.0.4**，满足 Spring Framework 6.1 对 `factoryBeanObjectType` 必须是 `Class` 的严格校验
+- **删除**两个历史兼容类：`care-common` 下的 `Jdk22CompatibilityFixer.java`、`Jdk22FixerInitializer.java`，7 个 `*Application.java` 中的 `app.addInitializers(new Jdk22FixerInitializer())` 一并移除，启动流程回归标准写法
+- 显式引入 **`mybatis-plus-jsqlparser`**（3.5.9 起 jsqlparser 从 extension 拆出，缺少它 `PaginationInnerInterceptor` 分页会失效），父 pom 同时显式钉住 `org.mybatis:mybatis-spring:3.0.4`
+- 已在 7 个服务上验证（临时端口 + `register-enabled=false`）：全部正常启动、无 `factoryBeanObjectType` 报错；`/user/list?pageNum=1&pageSize=2` 返回 `records/total` 分页正常
+
+> ⚠️ 两个坑别再踩：
+>
+> 1. **只把版本号改成 3.5.9 而 starter 不变是不能删 fixer 的**——`mybatis-plus-boot-starter` 内部仍是 mybatis-spring 2.1.2，启动会报 `Invalid bean definition ... factoryBeanObjectType: java.lang.String`。
+> 2. **父 pom 里不要用 `<exclusions>` 排除 `mybatis-spring`**——exclusion 按 groupId:artifactId 生效，会把正确的 3.0.4 一起排掉，导致 `org.mybatis.spring.annotation` 包不存在编译失败。用 dependencyManagement 显式钉版本即可。
+
+### 其它近期修复
+
+- **服务商工作台「我的评价」看不到评论**：旧实现调管理端 `/evaluation/list`（策略仅 role 9），服务商拿到 `{code:403}` 被前端 catch 吞掉表现为全空 → 新增 `GET /evaluation/mine`（PROVIDER_ADMIN），`providerId` 由服务端用 `X-User-Id` 反查 `care_user.provider_id`，不接受前端传参
+- **小程序详细地址**：新增「我的地址」保存详细门牌（`PUT /user/address`，JSON body），预约弹窗默认带出并写入工单 `care_work_order.address`，下单成功后回写用户档案；PC 端用户管理新增「详细地址」列
+- **看板图表化**：抽取公共组件 `pc/src/components/ChartBox.vue`（ECharts 6 按需注册 + ResizeObserver），平台运营看板与服务商首页新增趋势双轴、状态环、TOP5、评分分布等图表；`vite.config.js` 已 manualChunks 拆分 echarts / element-plus
+- **服务商「服务管理」卡片**：卡片右下角显示服务封面图（取 `images` 首张），收紧间距并让占位卡与真实卡等高
+
 ## 最近更新（2026-10-22）
 
 ### 运行方式：改为 IDEA 直接运行（推荐）
@@ -74,7 +95,7 @@
 | Spring Cloud         | 2023.0.3   | 微服务框架               |
 | Spring Cloud Alibaba | 2023.0.1.2 | 微服务组件               |
 | Nacos                | 2.3.2      | 服务注册与发现             |
-| MyBatis-Plus         | 3.5.7      | ORM 框架              |
+| MyBatis-Plus         | 3.5.9      | ORM 框架（spring-boot3-starter） |
 | MySQL                | 8.0        | 关系型数据库（端口 **3307**） |
 | Redis                | 3.2        | 缓存与 Token 存储        |
 
@@ -85,7 +106,7 @@
 | Vue                          | 3.4 | PC 端框架 |
 | Vite                         | 5.0 | 构建工具   |
 | Element Plus                 | 2.5 | UI 组件库 |
-| 微信小程序（Skyline + glass-easel） | -   | 移动端框架  |
+| ECharts                        | 6.1  | 看板图表      |
 
 ## 项目结构
 
@@ -111,7 +132,7 @@
 │       │                            #   社区管理、可服务社区、服务管理（多图上传）、我的工单、
 │       │                            #   评价、公告、排班、设置等
 │       ├── layouts/                 # 布局（AdminLayout / ProviderLayout，用户区在顶栏右上角）
-│       ├── components/              # 公共组件（UserAvatar 头像上传等）
+│       ├── components/              # 公共组件（ChartBox 图表容器、UserAvatar 头像上传）
 │       ├── router/                  # 路由配置（按角色分为 /admin/* 与 /provider/*）
 │       ├── api.js                   # 接口封装（统一带 token、错误提示、图片上传）
 │       └── auth.js                  # 登录态读写
@@ -148,7 +169,7 @@
 - **服务评价**：星级 + 快捷标签 + 文字评价，写入数据库并把工单推进到已完成；订单详情展示本单「我的评价」
 - **健康档案**：记录血压/血糖/心率/体温等指标，年龄性别可由身份证号自动推算；家属可代看绑定老人的档案
 - **亲属绑定**：老人绑定家属（姓名/身份证/关系/验证码/密码），家属账号可查看绑定老人的档案与订单并代为预约
-- **我的地址**（老人端）：选择平台维护的服务社区；列表没有时可自助添加小区；家属端为**家人地址**，展示并管理绑定老人所在社区
+- **我的地址**（老人端）：选择/添加社区并填写详细门牌（保存到 `care_user.address`）；预约服务时自动带出「小区 + 门牌」并写入工单，下单成功后回写档案
 - **紧急联系人**（仅老人端）：输入手机号即可绑定（无需对方注册），支持修改/删除/一键拨号
 - **SOS 一键求助**（仅老人端显示）：进入页面即自动上报紧急事件（带定位），提供「呼叫 120」「呼叫社区」两个大按钮、呼叫家属与取消；「呼叫社区」直接拨打数据库中的社区服务商电话，页面下方列出紧急联系人可直接拨号，未添加时一键跳去添加
 - **发布需求**：提交个性化服务需求，供平台与社区参考
@@ -157,8 +178,9 @@
 
 ### PC 平台运营端
 
-- **运营看板**：注册老人数、今日工单、待审核服务商、平均评分等真实数据；待办可点击跳转（待分配工单 / 待审核服务商 / 待上架服务 / 待审核公告 / 差评跟进）
-- **用户管理**：用户列表与角色、社区归属维护
+- **运营看板**：注册老人数、今日工单、待审核服务商、平均评分等真实数据；ECharts 图表（订单趋势双轴、工单状态环、服务商 TOP5、评分分布，支持近 7 天 / 近 6 个月切换）；待办可点击跳转（待分配工单 / 待审核服务商 / 待上架服务 / 待审核公告 / 差评跟进）
+- **用户管理**：用户列表与角色、社区归属与详细地址维护（取消角色下拉筛选，仅保留搜索 + 底部分页）
+- **服务商管理**（服务管理菜单下）：账号信息（`/user/list?role=3`）与机构信息（`/provider/list`）按 `providerId` 合并展示（统一取消下拉筛选，仅保留翻页）
 - **服务商审核**：入驻资质审核（通过 / 拒绝 / 要求补充材料）
 - **社区管理**：维护服务小区（搜索/新增/编辑/删除，显示归属用户数）
 - **服务上架审核**：审核服务商提交或调价后的服务（通过后方对小程序用户可见，并同步更新定价）；可查看服务照片（缩略图 + 点击大图轮播）
@@ -169,12 +191,12 @@
 
 ### PC 服务商工作台
 
-- **工作台首页**：今日/明日任务、收入统计、待处理工单，可从详情直接跳转工单处理
+- **工作台首页**：ECharts 图表（工单趋势、状态分布、服务 TOP5、评分趋势）+ KPI 卡，今日/明日任务、收入统计、待处理工单，可从详情直接跳转工单处理
 - **我的工单**：只显示平台**已派单**给本机构的工单；支持给工单指派服务人员（派单）与标记完成；列表含下单时间、派单时间
 - **服务管理**：维护本机构服务（新增/编辑/删除，支持上传多张服务照片并标记封面，≤6 张），新增或调价后自动进入平台待审核；已上架服务可**自主下架/重新上架**，待审核与审核拒绝的服务不可上架
 - **可服务社区**：勾选本机构覆盖的小区，被勾选的服务在该小区用户的服务预约页优先展示
 - **服务人员管理 / 排班**：服务人员信息、岗位与排班
-- **我的评价**：本机构服务评价与平均分
+- **我的评价**：本机构服务评价与平均分（走专用接口 `GET /evaluation/mine`，服务端按登录账号反查机构，避免越权也无需前端传 providerId），支持查看详情
 - **公告发布**：提交公告后需平台运营审核通过才会在小程序展示
 - 布局：用户头像/姓名/退出登录位于顶栏右上角（消息图标左侧）
 
@@ -330,13 +352,13 @@ npm run dev
 
 | 模块   | 路径前缀                  | 说明                                                                                                                                                                                                                                                                                       |
 | ---- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 用户   | `/api/user`           | 登录（回带 communityId/Name）、注册、验证码、重置密码、亲属绑定、用户管理                                                                                                                                                                                                                                            |
+| 用户   | `/api/user`           | 登录（回带 communityId/Name）、注册、验证码、重置密码、亲属绑定、用户管理、`PUT /user/address`（保存详细地址，JSON body）                                                                                                                                                                                                                                            |
 | 社区   | `/api/user/community` | `GET /list`、`POST /save`、`PUT /update`、`DELETE /delete/{id}`（role 9，被引用拒删）、`POST /userAdd`（用户自助添加，同名幂等）、`POST /updateCommunity`（更新用户所在社区）                                                                                                                                                |
 | 服务商  | `/api/provider`       | 入驻与审核、服务人员管理；`GET/PUT /serviceArea`（可服务社区读写）；`GET /communityContact?userId=` 取该用户所在社区的服务商联系电话（SOS「呼叫社区」用）                                                                                                                                                                                |
 | 服务产品 | `/api/service`        | 服务分类、服务项；`GET /providerService/list`（小程序可见的上架服务，含销量、照片、nearby）、`PUT /providerService/toggleStatus/{id}?status=0\|1`（自主上下架）、`PUT /providerService/audit/{id}`（平台审核）                                                                                                                       |
 | 订单   | `/api/order`          | `POST /workOrder/createOrder` 下单、`GET /workOrder/list`（平台全部）、`GET /workOrder/listByProvider/{providerId}`（仅已派单）、`POST /workOrder/assignProvider/{orderId}`（平台派单）、`POST /workOrder/dispatch/{orderId}`（服务商指派服务人员）、`POST /workOrder/complete/{orderId}`、`POST /workOrder/cancel/{orderId}` |
 | 健康   | `/api/health`         | 健康档案、紧急事件上报；`/emergencyContact/list`、`/save`、`/update`、`/delete` 紧急联系人                                                                                                                                                                                                                   |
-| 评价   | `/api/evaluation`     | `GET /listByOrder?orderId=`、`GET /listByProvider?providerId=[&itemId=]`（服务详情必须传 `itemId` 以只显示该服务项评价），联表返回评价人姓名与头像、服务商名、服务名                                                                                                                                                               |
+| 评价   | `/api/evaluation`     | `GET /listByOrder?orderId=`、`GET /listByProvider?providerId=[&itemId=]`（服务详情必须传 `itemId` 以只显示该服务项评价），联表返回评价人姓名与头像、服务商名、服务名；`GET /mine`（role 3 看本机构评价，服务端按 `X-User-Id` 反查 providerId；`/list` 仅 role 9）                                                                                                                                                               |
 | 通知   | `/api/notice`         | 社区公告：`GET /announcement/listPublished`（小程序）、`GET /announcement/listMine`（服务商自己）、`POST /announcement/save`、`PUT /announcement/audit/{id}`                                                                                                                                                 |
 | 文件   | `/api/upload`         | 头像与服务照片上传（见上「文件上传」）；`/api/upload/**` 图片直读免 token                                                                                                                                                                                                                                         |
 
@@ -374,7 +396,8 @@ npm run dev
 - 小程序 `utils/api.js` 的 request 返回统一响应体 `{code, data}`，取列表数据需 `res.data.data`
 - 小程序页面跳转统一使用 `utils/nav.js` 的 `nav.open()`，并在页面 `onShow` 首行调用 `nav.reset()`，否则**从二级页返回后立刻点击另一张卡片会失效**（返回转场吞掉点击 + onShow 重建节点）
 - PC 表格列宽之和需控制在内容区可用宽度内（1366 屏幕约 1020px）：超出时 Element Plus 不会出现滚动条，而是**右侧列被裁切**；长文本列配 `show-overflow-tooltip`
-- 重新打包后端服务前必须先停掉对应进程（jar 被占用会报 rename 失败）；Maven 打包需带 `-am` 以联动重新编译 care-common
+- MyBatis-Plus 依赖统一用 **`mybatis-plus-spring-boot3-starter`**（自带 mybatis-spring 3.0.4），并显式引入 **`mybatis-plus-jsqlparser`**（3.5.9 起分页必需）；父 pom 只做版本管理，**不要加 exclusion 排除 mybatis-spring**（会把正确版本一起排掉导致编译失败）
+- 修改 `care-common` 后必须 `mvn -pl care-common install -DskipTests`（再必要时 `mvn -N install`），否则子模块从本地仓库解析到旧 jar，会表现为莫名其妙的依赖缺失或运行时 403
 - 后台服务进程会随终端会话回收，日常开发用 IDEA 的 Services 面板（或 `All Backend (IDEA)` 复合配置）常驻；命令行方式用 `server/start-middleware.bat` 起中间件 + IDEA 起后端，**不要两套同时开**（会同时注册到 Nacos 导致网关轮询，且两边连的可能不是同一个库）
 
 ## 许可证

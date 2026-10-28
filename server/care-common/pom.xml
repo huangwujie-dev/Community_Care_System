@@ -19,7 +19,13 @@
         <!-- MyBatis-Plus 注解依赖 -->
         <dependency>
             <groupId>com.baomidou</groupId>
-            <artifactId>mybatis-plus-boot-starter</artifactId>
+            <artifactId>mybatis-plus-spring-boot3-starter</artifactId>
+        </dependency>
+
+        <!-- 分页插件 PaginationInnerInterceptor 需要的 SQL 解析器（3.5.9 起从 extension 拆为独立模块） -->
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-jsqlparser</artifactId>
         </dependency>
 
         <!-- Spring Web 基础（提供 HttpStatus 等） -->
