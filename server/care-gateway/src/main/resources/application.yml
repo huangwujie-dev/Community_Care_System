@@ -83,6 +83,16 @@ spring:
             - Path=/api/notice/**
           filters:
             - StripPrefix=1
+
+        # 智能助手（Python Agent，独立进程 9010，不注册 Nacos：直连本机端口）
+        # 只做「理解 + 调用既有业务接口」，自身不持有数据库写权限；
+        # 用户身份仍由本网关校验 token 后注入，Agent 只是转发同一个 token。
+        - id: care-agent
+          uri: http://127.0.0.1:9010
+          predicates:
+            - Path=/api/agent/**
+          filters:
+            - StripPrefix=1
   redis:
     host: localhost
     port: 6379

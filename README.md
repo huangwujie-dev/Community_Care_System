@@ -6,6 +6,46 @@
 
 本项目是一个面向社区养老场景的综合性服务平台，旨在通过信息化手段提升社区养老服务的效率和质量。平台涵盖服务预约、工单全流程管理（平台派单）、健康档案、服务商管理、服务上下架与审核、服务照片展示、评价体系、亲属绑定、社区管理与服务覆盖、实时天气、社区公告、紧急联系人与 SOS 紧急求助等核心业务模块。
 
+## 最近更新（2026-11-05）
+
+### 新增智能助手服务（Python Agent，9010）
+
+- 新增 `elder_agent/`：**FastAPI 服务（9010）**，网关按 `/api/agent/**` → `127.0.0.1:9010` 转发（StripPrefix=1），与前 8 个 Java 服务并列
+- **LangGraph Supervisor 多 Agent**：`advisor`（档案/服务/订单查询）+ `order_agent`（下单与取消）+ `supervisor`（意图分派与汇总）；所有工具都走**网关既有业务接口**，Agent 不连数据库、不持写权限
+- **写操作二次确认**：`create_service_order` / `cancel_service_order` 用 `interrupt()` 产出待确认草稿，小程序点「确认下单」后调 `/agent/approve` 才真正提交，`interrupt` 前不产生任何业务数据
+- **身份透传**：小程序把登录 token 原样带给 Agent，Agent 再原样转发给网关，由网关注入 `X-User-Id` / `X-User-Role` 做归属校验；请求体里的 `userId` 只用于拼会话 ID
+- 会话存档：langgraph `SqliteSaver` → `elder_agent/data/checkpoints.sqlite`（不进仓库）
+- 模型配置在 `elder_agent/.model_config.json`（**不进仓库**，模板见 `.model_config.example.json`）；语音识别另走 `ASR_API_KEY` / `ASR_BASE_URL` / `ASR_MODEL` 环境变量
+- 无模型回归脚本：`python harness_order_table.py`（28 项）、`harness_service_table.py`（33 项）、`harness_final_text.py`（19 项）
+
+### 小程序智能助手界面与交互
+
+- **悬浮入口**：玻璃质感圆球，可自由拖动（行内 `left/top` 定位 + 6px 位移阈值区分点击与拖动 + 边界钳制，落点存 `storage.agent_fab_pos_v1`）
+- **导航栏**：标题居中保持，「···」（清屏 / 新建会话）绝对定位贴在标题左侧；导航栏底色随页面改为白色
+- **输入区**：整条白色工具栏 + 白色胶囊 + 浅灰描边。⚠️ Skyline 下 textarea 的 `background: transparent` 等同未设置，必须显式写 `#ffffff`
+- **键盘**：`adjust-position={{false}}` + `bindkeyboardheightchange` 自算 `bodyHeight`，键盘弹起时导航栏与消息位置完全不动
+- **语音**：按住说话、上滑取消浮动提示条、松手识别后直接发送；失败弹「先用打字」并自动切回文字模式（识别服务未配置时返回 501）
+- **卡片圆角/无阴影**：与全站 `20rpx + 纯白无阴影` 一致，仅 SOS 保留红色阴影
+
+### 表格渲染（Markdown → 原生视图）
+
+- 答复中的 Markdown 表格解析为**普通 `view` 而非 `scroll-view`**：Skyline 下横向 scroll-view 在「按内容收缩」的容器里拿不到确定宽度会整块塌成 0 宽（表现为「有文字、没表格」）；带表格的气泡改用 `.msg__bubble--wide` 吃满剩余宽度
+- 列宽按**表型**分配而非列序号：服务表（编号/服务名称/价格/服务商）与订单表（服务/服务日期/状态/金额）都是 4 列但语义完全不同
+- 订单表「服务」列固定 **3 个汉字宽**（长名按 3 字一行折行），换来「2026-11-05 09:00」这种带时段的日期单行
+
+### 本轮修复
+
+- **下单时把上一轮回答又贴了一遍**：`care_agent.final_text` 原来在**全量**历史里倒找「最后一条无 `tool_calls` 的 AI 消息」，而下单要等用户确认、图在 `interrupt` 处挂起，本轮根本没有汇总消息，于是回退到**上一轮**那句，再被拼上「--- 下面是预约单」。改为只看本轮（`agent_service._run` 按调用前 `get_state` 的消息条数切片），本轮为空则走「我整理好了预约信息，请确认：」固定话术
+- **「这个月」查不到订单**：`query_orders` 原先只认 `today/yesterday/tomorrow/YYYY-MM-DD`，问「这个月我下过哪些单」直接报无法识别日期 → 新增 `这个月/本月/当月/上个月/下个月`（返回 `YYYY-MM` 前缀做 `startswith` 匹配，带时间的 datetime 字符串同样成立）
+- **服务名整句匹配不上**：`_match_service` 的噪声词清洗补上时间词，「明天早上帮我预约外出陪同服务」现在能命中「外出陪同出行」
+- 清理演示版遗留：删除 `advanced_agent.py`、`web_app.py`（后者依赖的 `static/index.html` 早已不存在），只保留 `agent_service.py → care_agent.py → backend.py` 主链路
+
+> ⚠️ 智能助手三个坑：
+>
+> 1. **改完 `elder_agent/*.py` 必须重启 9010**——uvicorn 未开 reload，进程不会热加载，改了像没改
+> 2. **凡是「从 messages 里倒找答复 / 表格」的逻辑都必须限定本轮**，`interrupt` 场景会把上一轮内容带出来
+> 3. **语音识别不能指望 DeepSeek**（无 audio 接口），要单独接一个 ASR 服务并配 `ASR_API_KEY`，否则 `/agent/voice` 恒返回 501
+
 ## 最近更新（2026-10-28）
 
 ### MyBatis-Plus 升级到 3.5.9，移除 JDK 兼容补丁
@@ -131,6 +171,18 @@
 | Element Plus                 | 2.5 | UI 组件库 |
 | ECharts                        | 6.1  | 看板图表      |
 
+### 智能助手（Python）
+
+| 技术                          | 版本    | 说明                                  |
+| --------------------------- | ----- | ----------------------------------- |
+| Python                      | 3.11+ | 运行环境                                |
+| FastAPI                     | 0.162 | HTTP 服务（9010），`/agent/**`           |
+| Uvicorn                     | 0.54  | ASGI 服务器                            |
+| LangGraph                   | 1.2   | 状态图 / `interrupt` 人工确认              |
+| langgraph-supervisor        | 0.0.31 | Supervisor 多 Agent 编排               |
+| langchain-core              | 1.7   | 工具定义与消息模型                           |
+| langgraph-checkpoint-sqlite | 2.x   | 会话存档（`data/checkpoints.sqlite`）      |
+
 ## 项目结构
 
 ```
@@ -149,6 +201,17 @@
 │   ├── stop-middleware.bat          # 停止 Redis + Nacos
 │   ├── start-all.bat / stop-all.bat # 命令行一键启停全部（与 IDEA 同时开会抢端口，二选一）
 │   └── update-ip.cjs                # 电脑换网络后同步小程序默认服务器 IP
+├── elder_agent/                     # 智能助手（Python + LangGraph，9010，独立于 Java 微服务）
+│   ├── agent_service.py             # FastAPI 入口：/agent/chat · approve · voice · history · reset
+│   ├── care_agent.py                # Supervisor 多 Agent、工具定义、表格格式化与兜底
+│   ├── backend.py                   # 网关业务接口客户端（原样转发 token，不直连数据库）
+│   ├── harness_order_table.py       # 回归：订单表格与取消定位（28 项，不需要模型）
+│   ├── harness_service_table.py     # 回归：服务表格完整性（33 项）
+│   ├── harness_final_text.py        # 回归：本轮答复不串轮（19 项）
+│   ├── data/                        # 会话存档 checkpoints.sqlite（git 忽略）
+│   ├── .model_config.example.json   # 模型配置模板（复制为 .model_config.json 填 api_key）
+│   ├── requirements.txt             # Python 依赖
+│   └── start-agent.bat              # 启动脚本（9010）
 ├── pc/                              # PC 管理后台（Vue3 + Vite + Element Plus）
 │   └── src/
 │       ├── views/                   # 页面：运营看板、用户/服务商/服务审核（含照片查看）、工单管理、
@@ -201,6 +264,7 @@
 - **紧急求助（SOS，仅老人端显示）**：底栏中间「呼叫」入口，在容器页内以覆盖层形式从下方滑入（不跳页，底栏不重建）；进入即自动上报紧急事件（带定位），主操作为绿色「呼叫社区」按钮（直接拨打数据库中的社区服务商电话），下方列出已绑定紧急联系人、点整行即可拨号，未添加时一键跳去添加；页面出口统一为底部常驻底栏
 - **发布需求**：提交个性化服务需求，供平台与社区参考
 - **社区公告**：列表页展示全部已发布公告，支持类型标签（通知/活动/提醒）、下拉刷新与详情页
+- **智能助手**（首页右下角悬浮球进入）：一句话查可预约服务、查订单、查档案地址；预约与取消会先弹**待确认卡片**（先不下单 / 改时间 / 确认下单），确认前不落库、不产生费用；答复中的服务与订单清单渲染成表格；支持按住说话（上滑取消）与「···」清屏重开会话
 - **我的**：头像上传（拍照/相册）、我的地址/家人地址、服务器地址设置；家属端自动隐藏 SOS 与紧急联系人入口，顶部显示「正在查看 XX 的档案与订单」横幅
 
 ### PC 平台运营端
@@ -237,6 +301,7 @@
 - Redis 3.2（端口 6379）
 - Nacos 2.3.2（端口 8848，单机模式）
 - Node.js 16+（PC 前端）
+- Python 3.11+（智能助手 `elder_agent/`，可选）
 - IntelliJ IDEA（推荐，用于一键启动 8 个后端服务）
 - 微信开发者工具（移动端）
 
@@ -312,6 +377,30 @@ npm run dev
 >
 > 正式发布前需在小程序后台把 `open-meteo.com`、`api.bigdatacloud.net`（天气与逆地理）加入 request 合法域名。
 
+### 6. 启动智能助手（可选，Python）
+
+依赖网关 8080 已就绪 —— Agent 的所有业务读写都经网关转发，网关没起时会答「业务服务暂时不可用」。
+
+```bat
+cd elder_agent
+pip install -r requirements.txt
+copy .model_config.example.json .model_config.json
+:: 编辑 .model_config.json，填 api_key / base_url / model
+start-agent.bat
+```
+
+或直接跑：
+
+```bash
+cd elder_agent
+python agent_service.py        # 监听 127.0.0.1:9010
+```
+
+- 未配 `.model_config.json` 时服务仍能启动，但对话回复会提示「智能助手还没配置好模型密钥」
+- **语音识别另需 `ASR_API_KEY`**（可选 `ASR_BASE_URL` / `ASR_MODEL`，默认按 OpenAI 兼容的 `/audio/transcriptions` 调用）；不配则 `/agent/voice` 返回 501，前端提示「先用打字」
+- 改完任何 `.py` 都要**重启进程**（uvicorn 未开 reload）
+- 启动后自检：`curl http://127.0.0.1:9010/agent/health`
+
 ## 服务端口
 
 | 服务                           | 端口                                       |
@@ -324,6 +413,7 @@ npm run dev
 | care-health-service          | 9005                                     |
 | care-evaluation-service      | 9006                                     |
 | care-notice-service          | 9007                                     |
+| elder_agent（智能助手，Python）    | 9010                                     |
 | Nacos                        | 8848                                     |
 | Redis                        | 6379                                     |
 | MySQL                        | 3307                                     |
@@ -388,6 +478,7 @@ npm run dev
 | 评价   | `/api/evaluation`     | `GET /listByOrder?orderId=`、`GET /listByProvider?providerId=[&itemId=]`（服务详情必须传 `itemId` 以只显示该服务项评价），联表返回评价人姓名与头像、服务商名、服务名；`GET /mine`（role 3 看本机构评价，服务端按 `X-User-Id` 反查 providerId；`/list` 仅 role 9）                                                                                                                                                               |
 | 通知   | `/api/notice`         | 社区公告：`GET /announcement/listPublished`（小程序）、`GET /announcement/listMine`（服务商自己）、`POST /announcement/save`、`PUT /announcement/audit/{id}`                                                                                                                                                 |
 | 文件   | `/api/upload`         | 头像与服务照片上传（见上「文件上传」）；`/api/upload/**` 图片直读免 token                                                                                                                                                                                                                                         |
+| 智能助手 | `/api/agent`          | `POST /chat`（发一句话，返回 `reply` + 待确认 `draft`）、`POST /approve`（确认/取消草稿并继续执行）、`POST /voice`（录音转文字，需 `ASR_API_KEY`）、`GET /history`（会话历史回显）、`POST /reset`（清屏/新建会话，只删聊天记录不动业务数据）；仅对老人账号（role 1）开放 |
 
 ## 测试账号
 
@@ -430,6 +521,13 @@ npm run dev
 - MyBatis-Plus 依赖统一用 **`mybatis-plus-spring-boot3-starter`**（自带 mybatis-spring 3.0.4），并显式引入 **`mybatis-plus-jsqlparser`**（3.5.9 起分页必需）；父 pom 只做版本管理，**不要加 exclusion 排除 mybatis-spring**（会把正确版本一起排掉导致编译失败）
 - 修改 `care-common` 后必须 `mvn -pl care-common install -DskipTests`（再必要时 `mvn -N install`），否则子模块从本地仓库解析到旧 jar，会表现为莫名其妙的依赖缺失或运行时 403
 - 后台服务进程会随终端会话回收，日常开发用 IDEA 的 Services 面板（或 `All Backend (IDEA)` 复合配置）常驻；命令行方式用 `server/start-middleware.bat` 起中间件 + IDEA 起后端，**不要两套同时开**（会同时注册到 Nacos 导致网关轮询，且两边连的可能不是同一个库）
+- 智能助手（`elder_agent/`）另有几条硬约定：
+  - **改完任何 `.py` 必须重启 9010** —— uvicorn 没开 reload，进程不热加载，很容易「改了像没改」
+  - 业务读写一律走 `backend.py` → 网关 8080，Agent **不连数据库、不持写权限**；新增工具不要绕过网关直查库
+  - **凡是「从 messages 里倒找答复 / 表格」都必须限定本轮**（`_round_messages` / `_run` 返回的 `fresh`）：下单确认走 `interrupt`，本轮没有汇总消息，倒找全量就会把上一轮回答带出来
+  - 表格口径：服务表 4 列（编号/服务名称/价格/服务商）、订单表 4 列（服务/服务日期/状态/金额），**订单表不放订单号**；取消订单靠「服务名 + 服务日期」定位，不要向老人索要订单号
+  - `.model_config.json` 存真实 `api_key`，`.gitignore` 已按文件名全库忽略；只提交 `.model_config.example.json`
+  - 语音识别依赖 `ASR_API_KEY`（DeepSeek 无 audio 接口，不能代用）；未配置时 `/agent/voice` 返回 501，前端会自动切回打字
 
 ## 许可证
 

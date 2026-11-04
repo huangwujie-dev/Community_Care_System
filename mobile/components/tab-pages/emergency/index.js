@@ -173,7 +173,7 @@ Component(toComponent({
     const data = {
       userId: userId,
       location: location || '',
-      description: '用户触发一键 SOS 紧急求助'
+      description: '用户触发一键紧急求助'
     }
     api.createEmergency(data).then(res => {
       if (res.code === 200 || res.code === 0 || res.success) {

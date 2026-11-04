@@ -98,6 +98,13 @@ Page({
     const { id, elderlyUserId } = options
     this.serviceId = id || ''
     this.elderlyUserId = elderlyUserId || ''
+    // 智能助手草稿跳转过来时带预填参数：直接展开预约弹层，用户只需核对/微调
+    this.prefill = {
+      date: options.prefillDate || '',
+      time: options.prefillTime || '',
+      remark: options.prefillRemark || '',
+      auto: options.autoBook === '1'
+    }
     this.setData({ today: formatNow().date })
     this.loadServiceDetail(id)
   },
@@ -173,6 +180,12 @@ Page({
       })
       // 顺带加载评价：按「服务商 + 服务项」查询，只展示当前这项服务的评价
       this.loadReviews(item.providerId, item.itemId)
+      // 来自智能助手的预约草稿：详情拿到后自动弹出预约表单（时间/备注已填好）
+      const prefill = this.prefill
+      if (prefill && prefill.auto) {
+        this.prefill = null
+        this.openBooking(prefill)
+      }
     }).catch(() => {
       wx.showToast({ title: '加载详情失败', icon: 'none' })
     })
@@ -216,29 +229,36 @@ Page({
     wx.navigateBack()
   },
 
-  /* 打开预约表单：从底部上滑弹出 */
-  openBooking() {
+  /* 打开预约表单：从底部上滑弹出
+     prefill（可选）：{date, time, remark} —— 智能助手草稿跳过来时预填，用户仍可改 */
+  openBooking(prefill) {
+    // 直接 bindtap 调用时第一个参数是事件对象，这里丢掉，避免误当预填参数
+    if (prefill && prefill.type === 'tap') prefill = null
     const userInfo = wx.getStorageSync('userInfo') || {}
     const community = userInfo.communityName || ''
     // 详细地址默认带出「我的地址」里保存的值（本地缓存 → 拼成「小区 + 楼栋门牌」）
     const saved = this.savedDetailAddress()
     const address = [community, saved].filter(Boolean).join(' ')
     // 预约日期/时间默认取"打开弹窗这一刻"的真实日期与时间（防止页面久置跨天后仍是旧值）
-    const { date, time } = formatNow()
+    const now = formatNow()
+    const date = (prefill && prefill.date && prefill.date >= now.date) ? prefill.date : now.date
+    const time = (prefill && prefill.time) || now.time
     this._clearBookingTimer()
     this._bookingTouch = null
     // 先挂在屏幕外，下一拍再位移到 0：进场才是「从下往上滑出」而不是瞬现
-    this.setData({
+    const patch = {
       showBooking: true,
       bookingMounted: true,
       bookingShow: false,
       bookingDragging: false,
       bookingOffset: screenHeight() + BOOK_OFFSCREEN_GAP,
-      today: date,
+      today: now.date,
       'bookingForm.appointmentDate': date,
       'bookingForm.appointmentTime': time,
       'bookingForm.address': address
-    })
+    }
+    if (prefill && prefill.remark) patch['bookingForm.remark'] = prefill.remark
+    this.setData(patch)
     // 缓存里没有详细地址（老账号首次进入）：异步再补一次，不覆盖用户已手输的内容
     if (!saved) this.loadSavedAddress()
     this._bookingTimer = setTimeout(() => {

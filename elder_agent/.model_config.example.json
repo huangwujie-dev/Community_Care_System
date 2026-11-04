@@ -1,0 +1,12 @@
+{
+  "active_id": "deepseek",
+  "profiles": [
+    {
+      "id": "deepseek",
+      "name": "DeepSeek",
+      "api_key": "sk-在这里填你自己的密钥",
+      "base_url": "https://api.deepseek.com",
+      "model": "deepseek-chat"
+    }
+  ]
+}

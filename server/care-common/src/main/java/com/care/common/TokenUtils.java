@@ -14,7 +14,7 @@ public class TokenUtils {
     private static final String TOKEN_PREFIX = "auth:token:";
 
     /** token 有效期：2 小时 */
-    private static final long TOKEN_EXPIRE_HOURS = 2;
+    private static final long TOKEN_EXPIRE_HOURS = 168;
 
     /**
      * 生成 token 并存入 Redis

@@ -291,6 +291,7 @@ Page({
 
   // 快捷导航点击：预约服务 → 服务预约页（独立页）；其余走各自的独立页
   // 说明：「服务」已不再是底部 tab（底栏中间改成 SOS 入口），这里统一走二级页跳转
+  //       智能助手不再是这里的卡片，改成容器页右下角的悬浮球（见 pages/main/index）
   onQuickService(e) {
     const routes = {
       services: '/pages/services/index',

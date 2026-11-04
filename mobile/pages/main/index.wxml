@@ -46,6 +46,32 @@
   <view class="sos-layer {{sosOpen ? 'sos-layer--open' : ''}}" hidden="{{!sosVisible}}">
     <tab-pane-emergency wx:if="{{sosMounted}}" id="pane-sos" embedded="{{true}}" />
   </view>
+
+  <!-- 智能助手悬浮球：只在老人端显示（家属不开放智能助手）。
+       挂在容器页而不是首页 pane 里 —— 四个 tab 都常驻可见，且不受 pane 内部
+       scroll-view 滚动影响（放 pane 里会跟着列表滚走）。
+       位置由 JS 算成像素写在行内（left/top）：默认右下角，但可以按住拖到任意位置，
+       松手后记住摆法（storage），换 tab / 重进小程序都还在原地。
+       之所以不用 bottom/right：拖动要同时改两个方向，left/top 一套坐标最直观，
+       而 navigationStyle:custom 下页面左上角就是屏幕左上角，与触摸坐标天然一致。
+       Skyline 真机上 env(safe-area-inset-bottom) 常返 0，所以底部安全区只能用纯像素算。
+       SOS 覆盖层展开时整颗隐藏 —— 那页每颗按钮都关乎紧急操作，不能让球压在上面。 -->
+  <view
+    wx:if="{{isElderly && !sosOpen}}"
+    class="agent-fab"
+    style="left: {{fabLeft}}px; top: {{fabTop}}px"
+    hover-class="{{fabDragging ? 'none' : 'agent-fab--hover'}}"
+    hover-stay-time="80"
+    bindtouchstart="onFabTouchStart"
+    bindtouchmove="onFabTouchMove"
+    bindtouchend="onFabTouchEnd"
+    bindtouchcancel="onFabTouchEnd"
+    bindtap="onAgentFab"
+  >
+    <!-- 圆圈里放助手形象（agent1.png 是透明底 PNG，所以玻璃底能透出来，
+         机器人像嵌在一块磨砂玻璃里；aspectFit 保证不裁头不裁肩） -->
+    <image class="agent-fab__img" src="/images/agent1.png" mode="aspectFit" />
+  </view>
 </view>
 
 <!-- 底部自定义 tabBar：与 .tabs-root 平级（不在 swiper 子树里），

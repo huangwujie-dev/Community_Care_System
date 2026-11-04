@@ -1,0 +1,615 @@
+page {
+  background: #F6F7F8;
+}
+
+/* ===== 顶部导航（标题居中，「···」贴在标题左边：清屏 / 新建会话） =====
+   为什么不用组件的 title 属性：那样标题文字归组件渲染，页面里再插不下按钮。
+   改用 center 槽后标题由页面渲染，样式隔离（组件默认 isolated）不继承组件的字号/字重，
+   所以这里要把 17px / bold 显式写一遍。 */
+.nav-center {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+.nav-center__title {
+  font-size: 34rpx;
+  font-weight: bold;
+  line-height: 1;
+  color: #1c1917;
+}
+
+/* 「···」贴在标题左侧：绝对定位（脱离文档流）→ 标题不会被挤动，仍在正中。
+   位移只用 transform 的百分比（-100% = 自身宽度），不用 right:100% / top:50% 这类
+   百分比定位 —— Skyline 下只有 transform 里的百分比是稳妥的。 */
+.nav-more {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  transform: translate(-100%, 0) translateX(-16rpx);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* 老人手指粗：点击区给足（整条导航高都算，别只有三个点那么大） */
+  min-width: 72rpx;
+  padding: 0 4rpx;
+}
+
+.nav-more--hover {
+  opacity: 0.5;
+}
+
+.nav-more__text {
+  font-size: 44rpx;
+  line-height: 1;
+  color: #1c1917;
+  letter-spacing: 2rpx;
+}
+
+/* ===== 消息滚动区 ===== */
+.chat-body {
+  box-sizing: border-box;
+  padding: 8rpx 24rpx 0;
+  /* 高度由 JS 写死（键盘弹起时按键盘高度做减法）。不加 flex-shrink:0 的话，
+     一旦估算值比可用高度大 1~2px（各机型取整不同），Skyline 会把它压扁，
+     消息就被挤出可视区 —— 表现为「刚才的记录不见了」 */
+  flex-shrink: 0;
+}
+
+.chat-tail {
+  height: 12rpx;
+}
+
+/* ===== 空态引导（首次点开的默认背景：助手形象 + 引导卡片） =====
+   图 + 卡片拼成一整块白色面板：上圆角给图，下圆角给卡片，中间不留缝。
+   图片本身是白底 JPEG，背景色也设成白色，aspectFit 的留白与卡片同色，看不出边界。 */
+.intro {
+  padding: 24rpx 0 8rpx;
+}
+
+.intro__hero {
+  display: block;
+  width: 100%;
+  height: 380rpx;
+  background-color: #ffffff;
+  border-radius: 20rpx 20rpx 0 0;
+}
+
+.intro__card {
+  background: #ffffff;
+  border-radius: 0 0 20rpx 20rpx;
+  /* 顶部留一点白：图里的脚就在图片下沿，直接接文字太挤（同为白底，留白看不出来） */
+  padding: 20rpx 28rpx 32rpx;
+}
+
+.intro__title {
+  display: block;
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #1c1917;
+}
+
+.intro__desc {
+  display: block;
+  font-size: 26rpx;
+  color: #78716c;
+  line-height: 1.6;
+  margin-top: 12rpx;
+}
+
+.intro__example {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 20rpx;
+  padding: 22rpx 24rpx;
+  background: #F6F7F8;
+  border-radius: 16rpx;
+}
+
+.intro__example:active {
+  background: #EDEFF1;
+}
+
+.intro__example-text {
+  font-size: 26rpx;
+  color: #1c1917;
+  flex: 1;
+}
+
+.intro__example-arrow {
+  font-size: 30rpx;
+  color: #a8a29e;
+  margin-left: 12rpx;
+}
+
+/* ===== 消息气泡 ===== */
+.msg {
+  display: flex;
+  align-items: flex-start;
+  margin-top: 20rpx;
+}
+
+.msg--user {
+  flex-direction: row-reverse;
+}
+
+/* 头像统一尺寸：60rpx 圆（助手是渐变圆 + 机器人图，用户是自己的头像图片） */
+.msg__avatar {
+  width: 60rpx;
+  height: 60rpx;
+  border-radius: 30rpx;
+  background-color: #EAF6F1;
+  margin-right: 14rpx;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+/* 助手头像：agent1.png（透明底白色机器人）+ 薄荷渐变底，和右下角悬浮球同一套形象与配色。
+   底色不能白 —— 气泡本身是白卡，白圆 + 白机器人会糊成一片，看不出这里是头像。 */
+.msg__avatar--bot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background-color: #8FD3B9;
+  background-image: linear-gradient(150deg, #BFEDD9 0%, #7FCBAF 55%, #4CAE8C 100%);
+}
+
+/* 图四周有透明留白，收 8% 让头肩占满圆；60rpx 的小圆里再多裁就会切到脸 */
+.msg__avatar-bot {
+  width: 100%;
+  height: 100%;
+  display: block;
+  transform: scale(0.92);
+}
+
+/* 用户头像是一张图片：靠右显示，和左侧助手头像镜像对称 */
+.msg__avatar--img {
+  display: block;
+  background: #ECEEF0;
+}
+
+.msg--user .msg__avatar--img {
+  margin-right: 0;
+  margin-left: 14rpx;
+}
+
+.msg__bubble {
+  max-width: 82%;
+  background: #ffffff;
+  border-radius: 20rpx;
+  padding: 20rpx 24rpx;
+  box-sizing: border-box;
+}
+
+/* 用户气泡四角统一圆角：之前右下角只有 6rpx 的小切角，看起来像被削平了 */
+.msg--user .msg__bubble {
+  background: #48A888;
+  border-radius: 20rpx;
+}
+
+.msg__text {
+  display: block;
+  font-size: 28rpx;
+  line-height: 1.65;
+  color: #1c1917;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.msg--user .msg__text {
+  color: #ffffff;
+}
+
+/* ===== Markdown 表格 =====
+   宽度必须由外层给死：气泡默认是「按内容收缩」的（max-width:82%），
+   表格写 width:100% 时百分比没有解析基准，Skyline 下会算成 0 宽 —— 表现就是
+   「气泡里空一块，表格不见了」。所以带表格的气泡加 .msg__bubble--wide 撑满剩余宽度，
+   表格再吃 100%。四列宽度靠行内 flex 权重分配，单元格自动换行，不做横向滚动。 */
+.md-table {
+  width: 100%;
+  margin-top: 12rpx;
+  border-width: 1rpx;
+  border-style: solid;
+  border-color: #ECEEF0;
+  border-radius: 12rpx;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.md-table__row {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1rpx solid #F1F3F4;
+}
+
+.md-table__row:last-child {
+  border-bottom: none;
+}
+
+.md-table__row--head {
+  background-color: #F6F7F8;
+}
+
+.md-table__cell {
+  padding: 10rpx 8rpx;
+  font-size: 24rpx;
+  line-height: 1.4;
+  color: #44403c;
+  text-align: center;
+  /* 服务商名字长（「乐享养老服务有限公司」），必须允许在任意字符处换行，
+     否则会把整行撑出气泡 */
+  word-break: break-all;
+  box-sizing: border-box;
+}
+
+.md-table__row--head .md-table__cell {
+  font-weight: 600;
+  color: #292524;
+}
+
+/* 带表格的气泡：不吃「收缩到内容宽」，直接铺满头像右侧的剩余宽度 */
+/* 带表格的气泡：左右内边距收窄到 12rpx（原 24rpx），把省下的 24rpx 全部让给表格。
+   订单表的列宽策略见 index.js 的 TABLE_FLEX：服务列固定 3 个字宽（长名按 3 字一行折），
+   省下的宽度全给「服务日期」，让「2026-11-05 09:00」这种带时段的日期单行显示。
+   说明文字用 .msg__text 自己的 padding 补回来，观感与普通气泡一致。 */
+.msg__bubble--wide {
+  flex: 1;
+  min-width: 0;
+  padding-left: 12rpx;
+  padding-right: 12rpx;
+}
+
+.msg__bubble--wide .msg__text {
+  padding-left: 12rpx;
+  padding-right: 12rpx;
+}
+
+/* ===== 待确认草稿卡片 ===== */
+.draft {
+  background: #ffffff;
+  border-radius: 20rpx;
+  padding: 26rpx 24rpx;
+  margin-top: 8rpx;
+}
+
+.draft__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8rpx;
+}
+
+.draft__title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #1c1917;
+}
+
+.draft__tag {
+  font-size: 20rpx;
+  color: #3B8C71;
+  background: #EAF6F1;
+  border-radius: 8rpx;
+  padding: 4rpx 12rpx;
+}
+
+.draft__row {
+  display: flex;
+  align-items: flex-start;
+  margin-top: 14rpx;
+}
+
+.draft__label {
+  width: 140rpx;
+  flex-shrink: 0;
+  font-size: 26rpx;
+  color: #a8a29e;
+}
+
+.draft__value {
+  flex: 1;
+  font-size: 26rpx;
+  color: #1c1917;
+  line-height: 1.5;
+  word-break: break-all;
+}
+
+.draft__value--strong {
+  font-weight: 600;
+}
+
+.draft__value--price {
+  color: #D97706;
+  font-weight: 700;
+}
+
+.draft__tip {
+  margin-top: 18rpx;
+  font-size: 22rpx;
+  color: #a8a29e;
+  line-height: 1.5;
+}
+
+.draft__actions {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 22rpx;
+}
+
+.draft__btn {
+  flex: 1;
+  height: 76rpx;
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.draft__btn--ghost {
+  background: #F6F7F8;
+}
+
+.draft__btn--primary {
+  background: #48A888;
+}
+
+.draft__btn-text {
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.draft__btn-text--ghost {
+  color: #57534e;
+}
+
+.draft__btn-text--primary {
+  color: #ffffff;
+}
+
+/* ===== 订单入口 ===== */
+.orders-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #ffffff;
+  border-radius: 20rpx;
+  padding: 26rpx 24rpx;
+  margin-top: 16rpx;
+}
+
+.orders-link:active {
+  background: #F6F7F8;
+}
+
+.orders-link__text {
+  font-size: 28rpx;
+  color: #3B8C71;
+  font-weight: 600;
+}
+
+.orders-link__arrow {
+  font-size: 30rpx;
+  color: #a8a29e;
+}
+
+/* ===== 底部输入区（对照微信输入条：白底栏 + 白胶囊 + 纯图标按钮） ===== */
+.composer {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  padding: 14px 16px;
+  /* 底栏改白：页面是冷灰 #F6F7F8，白底栏自然成一条独立的功能带，
+     和白卡内容同色，视觉上像「页面底部多了一整块操作区」。
+     因为底栏也白了，中间胶囊不能再靠「白 vs 灰」区分，改由 1rpx 浅边勾轮廓（见 .composer__field）。 */
+  background-color: #ffffff;
+  box-sizing: border-box;
+  /* 同上：键盘弹起时靠 margin-bottom 抬高，本身不能被 flex 压缩 */
+  flex-shrink: 0;
+}
+
+/* 左：语音/键盘切换。68rpx 见方，老人手指也点得中 */
+.composer__mode {
+  width: 68rpx;
+  height: 68rpx;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.composer__mode--tap {
+  background-color: #E9EBED;
+}
+
+/* 话筒图标：纯 CSS 画（Skyline 下 wxss 不能引本地图，用 <image> 又要多带两张 png） */
+.ico-mic {
+  width: 46rpx;
+  height: 48rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ico-mic__capsule {
+  width: 18rpx;
+  height: 28rpx;
+  border: 4rpx solid #1c1917;
+  border-radius: 11rpx;
+  box-sizing: border-box;
+}
+
+.ico-mic__arc {
+  width: 34rpx;
+  height: 16rpx;
+  border: 4rpx solid #1c1917;
+  border-top: 0;
+  border-radius: 0 0 18rpx 18rpx;
+  box-sizing: border-box;
+  margin-top: -6rpx;
+}
+
+.ico-mic__stem {
+  width: 4rpx;
+  height: 8rpx;
+  background-color: #1c1917;
+}
+
+/* 键盘图标：圆角外框 + 两排键位 + 空格条 */
+.ico-kb {
+  width: 54rpx;
+  height: 40rpx;
+  border: 4rpx solid #1c1917;
+  border-radius: 10rpx;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4rpx;
+}
+
+.ico-kb__row {
+  display: flex;
+  gap: 5rpx;
+}
+
+.ico-kb__dot {
+  width: 7rpx;
+  height: 7rpx;
+  border-radius: 2rpx;
+  background-color: #1c1917;
+}
+
+.ico-kb__bar {
+  width: 22rpx;
+  height: 6rpx;
+  border-radius: 2rpx;
+  background-color: #1c1917;
+}
+
+/* 中：白色胶囊容器（打字与按住说话共用，切换时外形不跳） */
+.composer__field {
+  flex: 1;
+  /* min-width:0 必加：textarea 有默认宽度，不加会把胶囊撑出屏幕、把发送按钮挤掉 */
+  min-width: 0;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  background-color: #ffffff;
+  border-radius: 999rpx;
+  /* 底栏也是白的，胶囊靠这圈 1rpx 浅灰边勾出轮廓 —— 不加就完全看不出输入框在哪。
+     Skyline 下元素默认 border-width 是 3px，必须把宽度/样式/颜色拆开显式写，
+     只用 border 简写会得到一圈粗边；border-radius 非 0 时四边颜色还必须一致。 */
+  border-width: 1rpx;
+  border-style: solid;
+  border-color: #E1E5E8;
+  padding: 0 24rpx;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+/* textarea 是原生组件：Skyline 下 background 简写不生效，胶囊底色放在父容器上 */
+.composer__input {
+  flex: 1;
+  height: 40px;
+  line-height: 40px;
+  /* textarea 是原生组件，Skyline 下必须显式给 background-color：
+     写 transparent 时原生层会按自己的默认色铺一块不透明底，胶囊白底只能从
+     左右 24rpx 的内边距透出两条白边，看着就像「输入框是灰的」。
+     别用 background 简写（Skyline 对 textarea 不生效），只认 background-color。 */
+  background-color: #ffffff;
+  font-size: 28rpx;
+  color: #1c1917;
+  padding: 0;
+}
+
+.composer__placeholder {
+  color: #b3aeaa;
+  font-size: 26rpx;
+}
+
+/* 语音态：整块胶囊就是「按住说话」的按压区 */
+.composer__hold {
+  flex: 1;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.composer__hold-text {
+  font-size: 30rpx;
+  color: #1c1917;
+  font-weight: 600;
+  letter-spacing: 2rpx;
+}
+
+.composer__hold--on .composer__hold-text {
+  color: #48A888;
+}
+
+.composer__hold--cancel .composer__hold-text {
+  color: #F76060;
+}
+
+/* 右：发送 */
+.composer__send {
+  width: 112rpx;
+  height: 64rpx;
+  border-radius: 999rpx;
+  background-color: #E3E7EA;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.composer__send--on {
+  background-color: #48A888;
+}
+
+.composer__send-text {
+  font-size: 26rpx;
+  color: #8d8783;
+  font-weight: 600;
+}
+
+.composer__send--on .composer__send-text {
+  color: #ffffff;
+}
+
+/* ===== 录音提示条（按住即出现：↑ 向上滑取消） ===== */
+.rec-hint {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  padding: 14rpx 30rpx;
+  border-radius: 999rpx;
+  background-color: rgba(28, 25, 23, 0.82);
+}
+
+/* 录音中用红点（跟 SOS 同一个红），滑进取消区转灰点 —— 颜色变化本身就是「已进入取消」的反馈 */
+.rec-hint__dot {
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+  background-color: #F76060;
+}
+
+.rec-hint__dot--cancel {
+  background-color: #d7d3d0;
+}
+
+.rec-hint__text {
+  font-size: 26rpx;
+  color: #ffffff;
+}

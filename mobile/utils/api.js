@@ -239,6 +239,19 @@ module.exports = {
   },
   getServiceDetail: (id) => request({ url: `/service/providerService/${id}` }),
 
+  // 智能助手（独立 Python 服务 9010，由网关 /api/agent/** 转发）
+  // 后端会话按 userId 绑定，所以每次都要带上；community 用于「你所在小区」的地址拼装
+  agentChat: (payload) => request({ url: '/agent/chat', method: 'POST', data: payload }),
+  agentApprove: (payload) => request({ url: '/agent/approve', method: 'POST', data: payload }),
+  agentHistory: (userId, community, threadId) => request({
+    url: `/agent/history?userId=${userId}&role=1&community=${encodeURIComponent(community || '')}`
+      + (threadId ? `&threadId=${encodeURIComponent(threadId)}` : '')
+  }),
+  // 清屏 / 新建会话：清空指定会话的聊天记录（不动订单等业务数据）
+  agentReset: (payload) => request({ url: '/agent/reset', method: 'POST', data: payload }),
+  // 按住说话：把录音（base64）交给服务端转文字，识别服务在 9010 里配置
+  agentVoice: (payload) => request({ url: '/agent/voice', method: 'POST', data: payload }),
+
   // 健康档案
   getHealthRecords: (userId) => request({ url: `/health/healthRecord/list?userId=${userId}` }),
   getHealthRecordDetail: (id) => request({ url: `/health/healthRecord/${id}` }),

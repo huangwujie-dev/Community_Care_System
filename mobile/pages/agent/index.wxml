@@ -1,0 +1,206 @@
+<!-- 顶部导航底色跟底部输入条一起改白：上下两块白、中间聊天区冷灰，
+     形成「白顶 — 灰内容 — 白底」的夹心结构，视线自然落在中间的对话上。
+     background 是组件的属性，会写到 inner 的行内样式上，状态栏那截也一起变白；
+     color 保持深色（#1c1917），白底上才读得清。 -->
+<navigation-bar background="#ffffff" color="#1c1917" back="{{true}}">
+  <!-- 标题与「···」都放在 center 槽里：「···」用绝对定位贴在标题左侧，不占布局宽度，
+       所以标题仍精确居中在屏幕中线上（放 right 槽会贴着微信胶囊，且标题会偏左）。
+       注意：用了 center 槽就不能再传 title 属性（组件里 title 有值时 center 槽不渲染）。 -->
+  <view slot="center" class="nav-center">
+    <text class="nav-center__title">智能助手</text>
+    <view class="nav-more"
+          bindtap="onMore"
+          hover-class="nav-more--hover"
+          hover-stay-time="80"
+          aria-role="button"
+          aria-label="更多">
+      <text class="nav-more__text">···</text>
+    </view>
+  </view>
+</navigation-bar>
+
+<!-- Skyline 铁律：页面根节点不滚动，内容由内部 scroll-view 承载 -->
+<scroll-view class="chat-body"
+             style="height: {{bodyHeight}}px"
+             scroll-y
+             show-scrollbar="{{false}}"
+             scroll-into-view="{{scrollInto}}"
+             scroll-with-animation>
+
+  <!-- 空态：老人不知道能问什么，给三条现成例子。
+       首次点开（以及清屏 / 新建会话后没有消息时）默认铺一张助手形象作首屏主视觉。
+       为什么让图和卡片连成一块白底：这张图是白底 JPEG，直接铺在 #F6F7F8 灰底上
+       会露出一块比背景更白的方形，看起来像贴了张贴纸；跟白卡拼成一个面板就看不出来了。
+       一有消息 .intro 整块消失，图片也就跟着撤掉。 -->
+  <view class="intro" wx:if="{{messages.length === 0}}">
+    <image class="intro__hero" src="/images/agent.jpeg" mode="aspectFit" />
+    <view class="intro__card">
+      <text class="intro__title">您好，我是社区养老助手</text>
+      <text class="intro__desc">可以直接跟我说要办的事，比如预约服务、查订单、改地址。</text>
+      <view class="intro__example"
+            wx:for="{{examples}}"
+            wx:key="*this"
+            data-text="{{item}}"
+            bindtap="onExampleTap">
+        <text class="intro__example-text">{{item}}</text>
+        <text class="intro__example-arrow">›</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 消息列表 -->
+  <view class="msg msg--{{item.role}}" wx:for="{{messages}}" wx:key="key" id="msg-{{item.key}}">
+    <!-- 用户消息：显示本人头像（没上传过就用默认头像）；助手头像固定不变 -->
+    <image class="msg__avatar msg__avatar--img"
+           wx:if="{{item.role === 'user'}}"
+           src="{{userAvatar}}"
+           mode="aspectFill" />
+    <view class="msg__avatar msg__avatar--bot" wx:else>
+      <image class="msg__avatar-bot" src="/images/agent1.png" mode="aspectFit" />
+    </view>
+    <view class="msg__bubble {{item.hasTable ? 'msg__bubble--wide' : ''}}">
+      <block wx:for="{{item.blocks}}" wx:for-item="blk" wx:key="index">
+        <!-- 表格用普通 view 而不是 scroll-view：Skyline 下横向 scroll-view 不给确定高度/宽度就整块塌掉，
+             表现就是「有空白、没表格」。四列靠 flex 权重分配宽度、单元格内自动换行，不需要横滑。
+             （注释写在 wx:if/wx:elif 之前，别插在两个条件分支中间，避免编译器把 elif 和 if 断成两个节点） -->
+        <text class="msg__text" wx:if="{{blk.type === 'text'}}" user-select>{{blk.text}}</text>
+        <view class="md-table" wx:elif="{{blk.type === 'table'}}">
+          <view class="md-table__row md-table__row--head">
+            <text class="md-table__cell" style="flex: {{cell.flex}}" wx:for="{{blk.head}}" wx:for-item="cell" wx:key="i">{{cell.text}}</text>
+          </view>
+          <view class="md-table__row" wx:for="{{blk.rows}}" wx:for-item="row" wx:key="index">
+            <text class="md-table__cell" style="flex: {{cell.flex}}" wx:for="{{row}}" wx:for-item="cell" wx:key="i">{{cell.text}}</text>
+          </view>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <!-- 待确认草稿卡片 -->
+  <view class="draft" wx:if="{{draft}}">
+    <view class="draft__head">
+      <text class="draft__title">{{draft.title}}</text>
+      <text class="draft__tag" wx:if="{{draft.isCreate && draft.timeGuessed}}">时间可修改</text>
+    </view>
+
+    <view class="draft__row">
+      <text class="draft__label">服务</text>
+      <text class="draft__value">{{draft.serviceName}}</text>
+    </view>
+    <view class="draft__row" wx:if="{{draft.providerName}}">
+      <text class="draft__label">服务商</text>
+      <text class="draft__value">{{draft.providerName}}</text>
+    </view>
+    <view class="draft__row" wx:if="{{!draft.isCreate}}">
+      <text class="draft__label">订单号</text>
+      <text class="draft__value">{{draft.orderNo}}</text>
+    </view>
+    <view class="draft__row" wx:if="{{draft.when}}">
+      <text class="draft__label">{{draft.isCreate ? '上门时间' : '服务时间'}}</text>
+      <text class="draft__value draft__value--strong">{{draft.when}}</text>
+    </view>
+    <view class="draft__row" wx:if="{{draft.address}}">
+      <text class="draft__label">服务地址</text>
+      <text class="draft__value">{{draft.address}}</text>
+    </view>
+    <view class="draft__row" wx:if="{{draft.price}}">
+      <text class="draft__label">费用</text>
+      <text class="draft__value draft__value--price">{{draft.price}}</text>
+    </view>
+    <view class="draft__row" wx:if="{{draft.note}}">
+      <text class="draft__label">备注</text>
+      <text class="draft__value">{{draft.note}}</text>
+    </view>
+
+    <view class="draft__tip" wx:if="{{draft.isCreate}}">确认后才会真正提交订单，提交前不会产生费用。</view>
+
+    <view class="draft__actions">
+      <view class="draft__btn draft__btn--ghost" bindtap="onCancelDraft">
+        <text class="draft__btn-text draft__btn-text--ghost">{{draft.isCreate ? '先不下单' : '不取消'}}</text>
+      </view>
+      <view class="draft__btn draft__btn--ghost" wx:if="{{draft.isCreate}}" bindtap="onEditDraft">
+        <text class="draft__btn-text draft__btn-text--ghost">改时间</text>
+      </view>
+      <view class="draft__btn draft__btn--primary" bindtap="onConfirmDraft">
+        <text class="draft__btn-text draft__btn-text--primary">{{draft.isCreate ? '确认下单' : '确认取消'}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 下单成功后的订单入口 -->
+  <view class="orders-link" wx:if="{{showOrdersLink}}" bindtap="onOpenOrders">
+    <text class="orders-link__text">查看我的订单</text>
+    <text class="orders-link__arrow">›</text>
+  </view>
+
+  <view class="chat-tail"></view>
+</scroll-view>
+
+<!-- 输入区固定在底部：左「语音/键盘」切换 · 中「打字 / 按住说话」 · 右发送
+     对照微信输入条：灰色底栏 + 白色胶囊 + 纯图标按钮。
+     键盘弹起时（kbHeight > 0）由 JS 给整条输入区加 margin-bottom 顶上去，
+     并同步把聊天区高度减掉键盘高度 —— 这样导航栏和消息位置完全不动。 -->
+<view class="composer"
+      style="padding-bottom: {{kbHeight > 0 ? composerPadKeyboard : composerPadBottom}}px; margin-bottom: {{kbHeight}}px">
+  <!-- 左：切换输入方式。文字态显示话筒（点了进语音），语音态显示键盘（点了回打字） -->
+  <view class="composer__mode" hover-class="composer__mode--tap" bindtap="onToggleMode">
+    <view class="ico-mic" wx:if="{{!voiceMode}}">
+      <view class="ico-mic__capsule"></view>
+      <view class="ico-mic__arc"></view>
+      <view class="ico-mic__stem"></view>
+    </view>
+    <view class="ico-kb" wx:else>
+      <view class="ico-kb__row">
+        <view class="ico-kb__dot"></view>
+        <view class="ico-kb__dot"></view>
+        <view class="ico-kb__dot"></view>
+      </view>
+      <view class="ico-kb__row">
+        <view class="ico-kb__dot"></view>
+        <view class="ico-kb__dot"></view>
+        <view class="ico-kb__dot"></view>
+      </view>
+      <view class="ico-kb__bar"></view>
+    </view>
+  </view>
+
+  <!-- 中：白色胶囊。两种状态共用同一外形，切换时不跳动 -->
+  <view class="composer__field">
+    <textarea wx:if="{{!voiceMode}}"
+              class="composer__input"
+              value="{{input}}"
+              focus="{{inputFocus}}"
+              placeholder="说说您要办的事，比如：明天早上预约助行"
+              placeholder-class="composer__placeholder"
+              maxlength="200"
+              auto-height="{{false}}"
+              confirm-type="send"
+              disabled="{{sending}}"
+              adjust-position="{{false}}"
+              bindkeyboardheightchange="onKeyboardHeight"
+              bindinput="onInput"
+              bindconfirm="onSend"
+              bindblur="onInputBlur" />
+    <view wx:else
+          class="composer__hold {{holding ? (voiceCancel ? 'composer__hold--cancel' : 'composer__hold--on') : ''}}"
+          bindtouchstart="onVoiceStart"
+          catchtouchmove="onVoiceMove"
+          bindtouchend="onVoiceEnd"
+          bindtouchcancel="onVoiceEnd">
+      <text class="composer__hold-text">{{holding ? (voiceCancel ? '松开手指 取消' : '松开手指 发送') : '按住 说话'}}</text>
+    </view>
+  </view>
+
+  <!-- 右：发送 -->
+  <view class="composer__send {{canSend ? 'composer__send--on' : ''}}" bindtap="onSend">
+    <text class="composer__send-text">发送</text>
+  </view>
+</view>
+
+<!-- 录音提示：按住时就浮在输入区上方，告诉老人「向上滑取消」；
+     滑进取消区后文案跟着变成「松开手指取消」。
+     不显示秒数 —— 老人不关心录了几秒，只关心怎么取消。 -->
+<view class="rec-hint" wx:if="{{holding}}" style="bottom: {{recHintBottom}}px">
+  <view class="rec-hint__dot {{voiceCancel ? 'rec-hint__dot--cancel' : ''}}"></view>
+  <text class="rec-hint__text">{{voiceCancel ? '松开手指取消' : '向上滑取消'}}</text>
+</view>

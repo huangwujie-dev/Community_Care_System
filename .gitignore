@@ -83,3 +83,19 @@ docker-compose.*.yml
 docker-up.bat
 docker-down.bat
 docker/
+
+# ===== 智能助手（Python Agent）=====
+# 本地会话存档与编译缓存
+elder_agent/data/
+elder_agent/__pycache__/
+__pycache__/
+*.pyc
+
+# ===== 密钥配置（任何层级都不进仓库，只提交 .example 模板）=====
+# .model_config.json 里存的是真实 api_key，一旦推上去必须立刻去平台吊销重发。
+# 这里不带目录前缀 —— 换位置、改目录名、复制一份到别处都会被忽略。
+.model_config.json
+!.model_config.example.json
+
+# ===== 设计素材原图（压缩前的备份，体积大且不参与构建）=====
+design-assets/

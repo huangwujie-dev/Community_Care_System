@@ -13,6 +13,7 @@
 
 const { TABS, PANES, paneIndexOfKey } = require('../../utils/tabs.js')
 const nav = require('../../utils/nav.js')
+const { getSafeArea } = require('../../utils/safe-area.js')
 
 // swiper 相邻页切换/松手回弹的动画时长(ms)
 const DURATION = 260
@@ -39,6 +40,61 @@ const SOS_ID = 'pane-sos'
 const SOS_ANIM_MS = 280
 // 「先让它可见、下一帧再切 class」的间隔(ms)：足够跨一帧，又不至于被感知为延迟
 const SOS_NEXT_TICK = 30
+
+// 智能助手悬浮球距屏幕底部（rpx，不含手机底部安全区）：
+//   默认 = 底栏内容高 100rpx + 间距 32rpx
+//   健康 tab = 该页底部有通栏「添加记录」按钮（bottom 120rpx + 自身高 20+88+20=128rpx），
+//              球必须抬到按钮上沿再留 32rpx，否则会压在按钮右端、把那块的点击吃掉
+const FAB_BOTTOM_RPX = 132
+const FAB_BOTTOM_HEALTH_RPX = 280
+// 球的直径 / 距右边缘留白(rpx)、距屏幕四边的最小留白(px)
+const FAB_SIZE_RPX = 112
+const FAB_MARGIN_RPX = 32
+const FAB_PAD = 8
+// 手指位移超过这个值(px)才算「拖动」：老人手指会抖，纯点击不该被当成拖拽
+const FAB_DRAG_START_PX = 6
+// 用户拖到的位置（跨启动保留）。存 px，读回时按当前屏幕做一次夹取，
+// 换机型/横竖屏导致越界也不会把球甩到屏幕外。
+const FAB_POS_KEY = 'agent_fab_pos_v1'
+
+/** 数值夹取 */
+function clamp(n, min, max) {
+  if (max < min) return min
+  return Math.min(Math.max(n, min), max)
+}
+
+/**
+ * 取触摸点坐标：优先 clientX/clientY，个别基础库只给 pageX/pageY。
+ * 拖动只用「位移增量」，所以两者混用也无所谓，只要同一次手势里取法一致。
+ */
+function touchPoint(e) {
+  const t = (e && e.touches && e.touches[0]) || {}
+  return {
+    x: t.clientX != null ? t.clientX : (t.pageX || 0),
+    y: t.clientY != null ? t.clientY : (t.pageY || 0)
+  }
+}
+
+/** 读取上次拖到的位置；没拖过 / 数据坏了都返回 null（走默认右下角） */
+function readFabPos() {
+  try {
+    const p = wx.getStorageSync(FAB_POS_KEY)
+    if (p && typeof p.left === 'number' && typeof p.top === 'number') {
+      return { left: p.left, top: p.top }
+    }
+  } catch (e) { /* 读不到就当没拖过 */ }
+  return null
+}
+
+/** rpx → px：悬浮球的 bottom 必须是像素值（要让开手机底部安全区，不能用 rpx 近似） */
+function rpxToPx(n) {
+  try {
+    const win = (typeof wx.getWindowInfo === 'function' && wx.getWindowInfo()) || wx.getSystemInfoSync()
+    return Math.round((n * win.windowWidth) / 750)
+  } catch (e) {
+    return Math.round(n / 2)   // 兜底：按 375px 宽的机型换算
+  }
+}
 
 /** 当前页 + 左右相邻页标记为已挂载：拖动时相邻页已经有内容，不会滑出一片空白 */
 function markMounted(prev, i) {
@@ -70,11 +126,20 @@ Page({
     // 覆盖层「稳定展开」后才隐藏 swiper；快速来回切换时不隐藏（见 scheduleSwiperHide）
     swiperHidden: false,
     // 惰性挂载：只挂当前页与相邻页（最多 3 个），避免一次渲染全部 tab 的内容
-    mounted: markMounted([], 0)
+    mounted: markMounted([], 0),
+    // 智能助手悬浮球：isElderly 控制显隐（家属端不开放智能助手），
+    // fabLeft / fabTop 是球左上角相对屏幕左上角的像素值（可拖到任意位置），
+    // fabDragging 只在拖动中为 true（用来临时关掉点击缩放反馈）
+    isElderly: false,
+    fabLeft: 0,
+    fabTop: 0,
+    fabDragging: false
   },
 
   onLoad(options) {
     const opts = options || {}
+    // 悬浮球定位先算：onLoad 后面有 SOS 深链的早退分支，放在前面才不会漏掉
+    this.setupAgentFab()
     // 深链 ?tab=sos：直接把紧急求助覆盖层展开（同样是容器内原地展开，底栏不重建）
     if (opts.tab === SOS_KEY) {
       // 深链直达：首帧就带 --open，不会播动画（直接就位）
@@ -94,6 +159,9 @@ Page({
       index,
       currentKey: PANES[index].key,
       mounted: markMounted([], index)
+    }, () => {
+      // 球的位置依赖当前 tab（健康页要抬高），落位后补算一次
+      this.applyFabPos(PANES[index].key)
     })
   },
 
@@ -123,6 +191,133 @@ Page({
     this.clearSosTimers()
   },
 
+  /* ---------------- 智能助手悬浮球 ---------------- */
+
+  /**
+   * 计算悬浮球位置与显隐。
+   * 底栏是 fixed + padding-bottom: env(safe-area-inset-bottom)，但 Skyline 真机上
+   * env() 经常返回 0（见 utils/safe-area.js 的说明），所以底部安全区统一用 JS 取纯像素。
+   *
+   * 定位方式：球用 left/top（像素）写在行内，坐标以屏幕左上角为原点 —— 因为
+   * navigationStyle:custom + .tabs-root 100vh，页面左上角就是屏幕左上角，
+   * 触摸事件的 clientX/clientY 与此同一套坐标（拖动只用位移增量，不受偏差影响）。
+   * 这样拖动时只需改 left/top，不必在 right/bottom 与 left/top 之间来回换算。
+   */
+  setupAgentFab() {
+    let role = 0
+    try {
+      const u = wx.getStorageSync('userInfo') || {}
+      role = Number(u.role)
+    } catch (e) {
+      role = 0
+    }
+    // 智能助手只对老人端开放（与 pages/agent/index 的 onLoad 判断保持一致）
+    const isElderly = role === 1
+    const { statusBarHeight, safeBottom } = getSafeArea()
+
+    let W = 375
+    let H = 667
+    try {
+      const win = (typeof wx.getWindowInfo === 'function' && wx.getWindowInfo()) || wx.getSystemInfoSync()
+      W = win.windowWidth || W
+      H = win.windowHeight || H
+    } catch (e) { /* 取不到就按 375×667 兜底，位置最多偏一点，不影响可拖 */ }
+
+    const size = rpxToPx(FAB_SIZE_RPX)
+    // 底栏总高（内容 100rpx + 底部安全区）：球最多压到它上沿，否则会盖住 tab 图标
+    const tabBarH = rpxToPx(100) + safeBottom
+
+    this._fab = { W, H, size, safeBottom }
+    // 可拖范围：不遮状态栏、不压底栏，左右各留 FAB_PAD
+    this._fabMinLeft = FAB_PAD
+    this._fabMaxLeft = Math.max(FAB_PAD, W - size - FAB_PAD)
+    this._fabMinTop = statusBarHeight + FAB_PAD
+    this._fabMaxTop = Math.max(this._fabMinTop, H - tabBarH - FAB_PAD - size)
+
+    // 上次拖到的位置：拖过就一直是用户的摆法（切 tab、重进小程序都不回默认角）
+    this._fabPos = readFabPos()
+
+    this.setData({ isElderly })
+    this.applyFabPos(this.data.currentKey)
+  },
+
+  /**
+   * 按当前 tab 落位。优先用用户拖到的位置；没拖过才用默认角。
+   * 默认角随 tab 变：健康页底部有通栏「添加记录」按钮，球贴底栏会压在按钮右端。
+   */
+  applyFabPos(key) {
+    const f = this._fab
+    if (!f) return
+    let left
+    let top
+    if (this._fabPos) {
+      left = this._fabPos.left
+      top = this._fabPos.top
+    } else {
+      left = f.W - rpxToPx(FAB_MARGIN_RPX) - f.size
+      const bottom = rpxToPx(key === 'health' ? FAB_BOTTOM_HEALTH_RPX : FAB_BOTTOM_RPX) + f.safeBottom
+      top = f.H - bottom - f.size
+    }
+    this.setData({
+      fabLeft: clamp(left, this._fabMinLeft, this._fabMaxLeft),
+      fabTop: clamp(top, this._fabMinTop, this._fabMaxTop)
+    })
+  },
+
+  /** 按住球：记下起点，用于算位移增量 */
+  onFabTouchStart(e) {
+    const p = touchPoint(e)
+    this._fabDrag = {
+      x: p.x,
+      y: p.y,
+      left: this.data.fabLeft,
+      top: this.data.fabTop,
+      moved: false
+    }
+  },
+
+  /** 拖动：改 left/top，并夹在可拖范围内（拖到边上就贴边停住，不会拖丢） */
+  onFabTouchMove(e) {
+    const d = this._fabDrag
+    if (!d) return
+    const p = touchPoint(e)
+    const dx = p.x - d.x
+    const dy = p.y - d.y
+    // 小抖动不算拖动：否则老人轻点一下，球会莫名其妙挪几像素
+    if (!d.moved && Math.abs(dx) < FAB_DRAG_START_PX && Math.abs(dy) < FAB_DRAG_START_PX) return
+    if (!d.moved) {
+      d.moved = true
+      // 关掉点击缩放反馈，拖动时球保持原大小、跟着手指走
+      this.setData({ fabDragging: true })
+    }
+    const left = clamp(d.left + dx, this._fabMinLeft, this._fabMaxLeft)
+    const top = clamp(d.top + dy, this._fabMinTop, this._fabMaxTop)
+    // 已经贴到边上、位置没变就别 setData，省掉无意义的渲染
+    if (left === this.data.fabLeft && top === this.data.fabTop) return
+    this.setData({ fabLeft: left, fabTop: top })
+  },
+
+  /** 松手：真拖动过就记住新位置（跨启动保留），并挡掉系统随后补发的 tap */
+  onFabTouchEnd() {
+    const d = this._fabDrag
+    this._fabDrag = null
+    if (!d || !d.moved) return   // 只是轻点：交给 bindtap 打开智能助手
+    this.setData({ fabDragging: false })
+    this._fabPos = { left: this.data.fabLeft, top: this.data.fabTop }
+    try {
+      wx.setStorageSync(FAB_POS_KEY, this._fabPos)
+    } catch (e) { /* 存不上也不影响本次使用，下次启动回默认角 */ }
+    // 拖动结束时系统可能仍补发一次 tap，这里打时间戳挡掉
+    this._fabDragEndAt = Date.now()
+  },
+
+  /** 点悬浮球：打开智能助手二级页；返回后仍停在当前 tab（容器不重建） */
+  onAgentFab() {
+    // 刚拖完手抬起时可能补发 tap：别让「拖一下」变成「打开助手」
+    if (Date.now() - (this._fabDragEndAt || 0) < 320) return
+    nav.open('/pages/agent/index')
+  },
+
   /* ---------------- 切换 ---------------- */
 
   /** tabBar 点击（tabs.go 在容器内会调用到这里）：原地切页 / 展开覆盖层，不重建页面 */
@@ -140,6 +335,7 @@ Page({
       // 但 currentKey 早被 openSos 改成了 sos —— 必须显式恢复，否则底栏高亮会卡在「呼叫」上，
       // 再点同一个 tab 也永远走这条早退分支（表现为「点了没反应、切不动」）。
       this.setData({ currentKey: PANES[i].key })
+      this.applyFabPos(PANES[i].key)
       this.notifyShow(i)
     }
   },
@@ -247,6 +443,8 @@ Page({
         mounted: markMounted(this.data.mounted, i)
       }, () => {
         this.notifyShow(i)
+        // 换 tab 后球要按新页规则落位（没拖过时健康页会抬高）
+        this.applyFabPos(PANES[i].key)
         this.restoreAnimation()
       })
     }
@@ -287,6 +485,7 @@ Page({
       mounted: markMounted(this.data.mounted, i)
     }, () => {
       this.notifyShow(i)
+      this.applyFabPos(PANES[i].key)
     })
   },
 
