@@ -6,6 +6,7 @@ REM ============================================
 set JAVA=D:\Java\jdk-22.0.2\bin\java.exe
 set BASE=D:\DICBSECSPBMA\server
 set LOGDIR=%BASE%\logs
+if not exist "%LOGDIR%" mkdir "%LOGDIR%"
 
 echo [1/4] Starting Redis (6379)...
 start "redis" /min cmd /c "cd /d D:\Redis\Redis-x64-3.2.100 && redis-server.exe"
@@ -30,8 +31,8 @@ start "gateway-8080"    /min cmd /c "cd /d %BASE%\care-gateway                &&
 echo Waiting 60s for services to register with Nacos...
 timeout /t 60 /nobreak >nul
 
-echo [4/4] Starting PC frontend (5173)...
-start "pc-web" cmd /c "cd /d D:\DICBSECSPBMA\pc && npm run dev"
+echo [4/4] Starting Web frontend (5173)...
+start "web-admin" cmd /c "cd /d D:\DICBSECSPBMA\web && npm run dev"
 
 echo.
 echo All done!

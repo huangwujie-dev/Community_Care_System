@@ -17,7 +17,7 @@ import java.nio.file.Paths;
  * 报 NoResourceFoundException。</p>
  *
  * <p>本工具在相对目录不存在时，逐级向上回溯同名的上传目录，兼容各种启动方式；
- * Docker（工作目录 /app，卷挂载到 /app/upload）与项目根启动都直接命中，不走回溯。</p>
+ * 从项目根目录启动时直接命中，不走回溯。</p>
  */
 public final class UploadPathUtil {
 

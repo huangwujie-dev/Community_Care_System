@@ -69,20 +69,12 @@ desktop.ini
 *.tar.gz
 *.rar
 
-# ===== 根目录临时文件（限制在根目录，避免误伤 pc/ mobile/ 的同名文件） =====
+# ===== 根目录临时文件（限制在根目录，避免误伤 web/ mobile/ 的同名文件） =====
 /package.json
 /package-lock.json
 
 # ===== 运行时上传文件（头像 / 服务照片，按 yyyy/MM 分目录） =====
 /upload/
-
-# ===== Docker 部署编排（仅本地部署用，不随仓库分发） =====
-.dockerignore
-docker-compose.yml
-docker-compose.*.yml
-docker-up.bat
-docker-down.bat
-docker/
 
 # ===== 智能助手（Python Agent）=====
 # 本地会话存档与编译缓存
@@ -99,3 +91,6 @@ __pycache__/
 
 # ===== 设计素材原图（压缩前的备份，体积大且不参与构建）=====
 design-assets/
+
+# ===== 论文/答辩材料（任务书、图纸、安装包，不属于代码）=====
+work/

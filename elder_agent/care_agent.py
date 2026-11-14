@@ -1,12 +1,5 @@
 """社区养老智能助手：基于 LangGraph Supervisor 的「真实数据」Agent。
 
-与 early 演示版的区别：
-- 不再内置 ELDER / SERVICES / ORDERS 演示字典，全部改调后端网关真实接口；
-- 服务目录取自服务商已上架定价（care_provider_service），订单取自 care_work_order，
-  档案取自 care_user；
-- 下单不是「直接落库」：工具先用 interrupt() 产出草稿让用户确认，用户点确认后
-  才以该用户自己的 token 调用 /order/workOrder/createOrder 真正下单。
-
 身份传递：
 - 网关校验 token 后注入 X-User-Id / X-User-Role，Agent 只是原样转发用户 token；
 - 每个 thread 的 token 存在 _IDENTITIES 里，工具通过 RunnableConfig 的 thread_id 取回。
@@ -609,9 +602,7 @@ def build_model():
 
     if not os.getenv("OPENAI_API_KEY"):
         raise RuntimeError(
-            "未配置模型密钥：请把 elder_agent/.model_config.example.json 复制为 "
-            ".model_config.json 并填入 api_key 与 model"
-        )
+            "智能助手服务器下线,请稍后尝试！")
     disable_thinking = os.getenv("OPENAI_DISABLE_THINKING", "1") != "0"
 
     class ReasoningChatOpenAI(ChatOpenAI):
@@ -655,7 +646,7 @@ def build_model():
         extra_body=extra_body,
     )
 
-
+##agent流程
 def build_app(checkpointer: Any) -> Any:
     model = build_model()
     now = datetime.now()
@@ -693,12 +684,12 @@ def build_app(checkpointer: Any) -> Any:
 # 5. 运行辅助
 # ---------------------------------------------------------------------------
 
-
+#获取当前挂起的中断（等待用户确认的草稿）
 def pending_interrupts(app: Any, config: dict) -> list[Any]:
     snapshot = app.get_state(config)
     return [item for task in snapshot.tasks for item in (task.interrupts or ())]
 
-
+#提取本轮最后一条 AI 回复的正文
 def final_text(messages: list[BaseMessage]) -> str:
     """取**本轮**最后一条有正文的 AI 消息作为答复。
 
@@ -719,7 +710,7 @@ def final_text(messages: list[BaseMessage]) -> str:
                 return str(content).strip()
     return ""
 
-
+#从消息中提取纯文本内容
 def _message_text(message: Any) -> str:
     """消息正文（兼容 content 为分段列表的多模态格式）。"""
     content = getattr(message, "content", "")
@@ -729,16 +720,19 @@ def _message_text(message: Any) -> str:
         )
     return str(content or "")
 
+#判断是否为表格行
 
 def _is_table_line(line: str) -> bool:
     text = str(line or "").strip()
     return len(text) > 2 and text.startswith("|") and text.endswith("|")
 
+#判断是否为分隔行
 
 def _is_divider(line: str) -> bool:
     cells = [cell.strip() for cell in str(line or "").strip().strip("|").split("|")]
     return bool(cells) and all(re.fullmatch(r":?-{1,}:?", cell or "") for cell in cells)
 
+#计算表格数据行数
 
 def _table_data_rows(text: str) -> int:
     """第一个连续表格块的数据行数（表头与分隔行不算）。"""
@@ -746,7 +740,9 @@ def _table_data_rows(text: str) -> int:
     total = 0
     for line in str(text or "").split("\n"):
         if _is_table_line(line):
+            # 记住「已经进到表格里」，否则后面的 break 和 -1 都不生效
             started = True
+            # 如果是分隔行则跳过
             if not _is_divider(line):
                 total += 1
             continue
@@ -755,6 +751,7 @@ def _table_data_rows(text: str) -> int:
     # total 含表头，减掉
     return max(0, total - 1) if started else 0
 
+#过滤本轮消息，只保留本轮内容
 
 def _round_messages(messages: list[BaseMessage]) -> list[BaseMessage]:
     """只取本轮（最后一条用户消息之后）的消息，避免把历史轮次的表格算进来。"""
@@ -764,10 +761,12 @@ def _round_messages(messages: list[BaseMessage]) -> list[BaseMessage]:
             return items[i:]
     return items
 
+#公开别名：agent_service 在「按条数切片失败」时也要用同一套兜底口径
 
 # 公开别名：agent_service 在「按条数切片失败」时也要用同一套兜底口径
 round_messages = _round_messages
 
+#从本轮消息中提取最新服务表格
 
 def latest_service_table(messages: list[BaseMessage]) -> str:
     """本轮 list_services 工具的真实返回表格 —— 服务列表最权威的一份。"""
@@ -782,6 +781,7 @@ def latest_service_table(messages: list[BaseMessage]) -> str:
             return "\n".join(lines)
     return ""
 
+#从文本中提取表格
 
 def _extract_table(text: str) -> str:
     """取文本里第一个连续的表格块（中间不断行）。"""
@@ -793,6 +793,7 @@ def _extract_table(text: str) -> str:
             break
     return "\n".join(block)
 
+#从本轮消息中提取最佳服务表格
 
 def best_service_table(messages: list[BaseMessage]) -> str:
     """本轮里能找到的最全的一份服务表。
@@ -816,8 +817,10 @@ def best_service_table(messages: list[BaseMessage]) -> str:
             best, best_rows = table, rows
     return best
 
+#同步表格行数中的数字
 
 _COUNT_AFTER = re.compile(r"((?:共|一共|现在有|有|能约|可以约)\s*)(\d+)(\s*项)")
+#同步表格行数中的数字
 _COUNT_SERVICE = re.compile(r"(\d+)(\s*项服务)")
 
 

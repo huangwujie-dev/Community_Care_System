@@ -15,8 +15,8 @@
 - **写操作二次确认**：`create_service_order` / `cancel_service_order` 用 `interrupt()` 产出待确认草稿，小程序点「确认下单」后调 `/agent/approve` 才真正提交，`interrupt` 前不产生任何业务数据
 - **身份透传**：小程序把登录 token 原样带给 Agent，Agent 再原样转发给网关，由网关注入 `X-User-Id` / `X-User-Role` 做归属校验；请求体里的 `userId` 只用于拼会话 ID
 - 会话存档：langgraph `SqliteSaver` → `elder_agent/data/checkpoints.sqlite`（不进仓库）
-- 模型配置在 `elder_agent/.model_config.json`（**不进仓库**，模板见 `.model_config.example.json`）；语音识别另走 `ASR_API_KEY` / `ASR_BASE_URL` / `ASR_MODEL` 环境变量
-- 无模型回归脚本：`python harness_order_table.py`（28 项）、`harness_service_table.py`（33 项）、`harness_final_text.py`（19 项）
+- 模型与语音配置都在 `elder_agent/.model_config.json`（**不进仓库**，模板见 `.model_config.example.json`）：`profiles` 是对话模型，`asr` 段是阿里云「一句话识别」（项目 AppKey + RAM 子账号 AccessKey）；也可退回 `ASR_API_KEY` / `ASR_BASE_URL` / `ASR_MODEL` 环境变量走 OpenAI 兼容接口
+- 无模型回归脚本：`python harness_order_table.py`（28 项）、`harness_service_table.py`（33 项）、`harness_final_text.py`（19 项）、`harness_voice_asr.py`（52 项，含签名/Token 缓存/重试/去尾标点的假网络测试）
 
 ### 小程序智能助手界面与交互
 
@@ -44,7 +44,7 @@
 >
 > 1. **改完 `elder_agent/*.py` 必须重启 9010**——uvicorn 未开 reload，进程不会热加载，改了像没改
 > 2. **凡是「从 messages 里倒找答复 / 表格」的逻辑都必须限定本轮**，`interrupt` 场景会把上一轮内容带出来
-> 3. **语音识别不能指望 DeepSeek**（无 audio 接口），要单独接一个 ASR 服务并配 `ASR_API_KEY`，否则 `/agent/voice` 恒返回 501
+> 3. **语音识别不能指望 DeepSeek**（无 audio 接口），要单独接一个 ASR 服务——当前用阿里云一句话识别（配 `.model_config.json` 的 `asr` 段），没配则 `/agent/voice` 恒返回 501
 
 ## 最近更新（2026-10-28）
 
@@ -87,7 +87,7 @@
 
 - **服务商工作台「我的评价」看不到评论**：旧实现调管理端 `/evaluation/list`（策略仅 role 9），服务商拿到 `{code:403}` 被前端 catch 吞掉表现为全空 → 新增 `GET /evaluation/mine`（PROVIDER_ADMIN），`providerId` 由服务端用 `X-User-Id` 反查 `care_user.provider_id`，不接受前端传参
 - **小程序详细地址**：新增「我的地址」保存详细门牌（`PUT /user/address`，JSON body），预约弹窗默认带出并写入工单 `care_work_order.address`，下单成功后回写用户档案；PC 端用户管理新增「详细地址」列
-- **看板图表化**：抽取公共组件 `pc/src/components/ChartBox.vue`（ECharts 6 按需注册 + ResizeObserver），平台运营看板与服务商首页新增趋势双轴、状态环、TOP5、评分分布等图表；`vite.config.js` 已 manualChunks 拆分 echarts / element-plus
+- **看板图表化**：抽取公共组件 `web/src/components/ChartBox.vue`（ECharts 6 按需注册 + ResizeObserver），平台运营看板与服务商首页新增趋势双轴、状态环、TOP5、评分分布等图表；`vite.config.js` 已 manualChunks 拆分 echarts / element-plus
 - **服务商「服务管理」卡片**：卡片右下角显示服务封面图（取 `images` 首张），收紧间距并让占位卡与真实卡等高
 
 ## 最近更新（2026-10-22）
@@ -102,7 +102,7 @@
 
 - 顶栏头像可点击更换（悬停浮出相机蒙层），上传后即时回显并写入登录态，刷新页面后仍是新头像
 - 后端 `/user/avatar/upload` 的角色放行由 1/2/9 扩展到 **1/2/3/9**，服务商管理员（role 3）现在也能上传
-- 抽出公共组件 `pc/src/components/UserAvatar.vue`，平台运营端与服务商端共用
+- 抽出公共组件 `web/src/components/UserAvatar.vue`，平台运营端与服务商端共用
 
 ### 数据库瘦身
 
@@ -212,7 +212,7 @@
 │   ├── .model_config.example.json   # 模型配置模板（复制为 .model_config.json 填 api_key）
 │   ├── requirements.txt             # Python 依赖
 │   └── start-agent.bat              # 启动脚本（9010）
-├── pc/                              # PC 管理后台（Vue3 + Vite + Element Plus）
+├── web/                             # PC 管理后台（Vue3 + Vite + Element Plus）
 │   └── src/
 │       ├── views/                   # 页面：运营看板、用户/服务商/服务审核（含照片查看）、工单管理、
 │       │                            #   社区管理、可服务社区、服务管理（多图上传）、我的工单、
@@ -362,7 +362,7 @@ java -jar care-user-service/target/care-user-service-1.0.0-SNAPSHOT.jar --server
 ### 4. 启动 PC 管理后台
 
 ```bash
-cd pc
+cd web
 npm install
 npm run dev
 ```
@@ -397,7 +397,11 @@ python agent_service.py        # 监听 127.0.0.1:9010
 ```
 
 - 未配 `.model_config.json` 时服务仍能启动，但对话回复会提示「智能助手还没配置好模型密钥」
-- **语音识别另需 `ASR_API_KEY`**（可选 `ASR_BASE_URL` / `ASR_MODEL`，默认按 OpenAI 兼容的 `/audio/transcriptions` 调用）；不配则 `/agent/voice` 返回 501，前端提示「先用打字」
+- **语音识别配 `.model_config.json` 的 `asr` 段**（阿里云一句话识别）：`appkey` + `access_key_id` / `access_key_secret`（**RAM 子账号，不要用主账号 AK**）+ `region`（默认 `cn-shanghai`）。前置条件：控制台开通「智能语音交互」、建项目选普通话 16k 模型拿 AppKey、给 RAM 用户授 `AliyunNLSFullAccess`；缺任一条件 `/agent/voice` 返回 502 并提示「权限不足」
+- 识别限制：单次音频 ≤ 60 秒、≤ 2 MB（`ASR_MAX_BYTES` 已按 2 MB 卡）；小程序录的是 16k 单声道 mp3，天然符合
+- 不配 `asr` 时可用 `ASR_API_KEY`（可选 `ASR_BASE_URL` / `ASR_MODEL`）退回 OpenAI 兼容的 `/audio/transcriptions`；两者都没配则 `/agent/voice` 返回 501，前端提示「先用打字」
+- 识别结果会**去掉句尾标点**（句中逗号、小数点不动），两条识别通道都收口在 `_transcribe()`；全是标点则按「没听清」处理
+- 阿里云 Token 有效期 24 小时，服务内已做缓存并在到期前 5 分钟自动换新；Token 中途失效会自动重取重试一次
 - 改完任何 `.py` 都要**重启进程**（uvicorn 未开 reload）
 - 启动后自检：`curl http://127.0.0.1:9010/agent/health`
 

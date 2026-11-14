@@ -17,14 +17,20 @@
 from __future__ import annotations
 
 import base64
+import hashlib
+import hmac
 import json
 import os
 import re
 import sqlite3
 import threading
+import time
 import traceback
+import uuid
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 import httpx
 import uvicorn
@@ -42,6 +48,12 @@ CHECKPOINT_DB = DATA_DIR / "checkpoints.sqlite"
 
 ELDERLY_ROLE = 1
 MODEL_ENV_KEYS = ("OPENAI_API_KEY", "OPENAI_BASE_URL", "OPENAI_MODEL")
+ASR_ENV_KEYS = (
+    "ALIYUN_NLS_APPKEY",
+    "ALIYUN_ACCESS_KEY_ID",
+    "ALIYUN_ACCESS_KEY_SECRET",
+    "ALIYUN_NLS_REGION",
+)
 
 
 def _ok(data: Any = None) -> dict:
@@ -68,12 +80,33 @@ def _friendly(exc: Exception) -> str:
 
 
 # ---------------------------------------------------------------------------
-# 模型配置（与 web_app.py 共用 .model_config.json）
+# 模型配置（ .model_config.json）
 # ---------------------------------------------------------------------------
 
 
+def _apply_asr_config(asr: dict) -> None:
+    """把 asr 段写进环境变量。
+
+    密钥只存在 .model_config.json（已在 .gitignore 里按文件名全局忽略），
+    代码和仓库里都不出现明文；换机器时把配置文件带过去即可。
+    """
+    mapping = {
+        "appkey": "ALIYUN_NLS_APPKEY",
+        "access_key_id": "ALIYUN_ACCESS_KEY_ID",
+        "access_key_secret": "ALIYUN_ACCESS_KEY_SECRET",
+        "region": "ALIYUN_NLS_REGION",
+    }
+    for key, env_name in mapping.items():
+        value = str(asr.get(key) or "").strip()
+        if value:
+            os.environ[env_name] = value
+    if str(asr.get("appkey") or "").strip():
+        region = str(asr.get("region") or "cn-shanghai").strip()
+        print(f"[asr] 阿里云一句话识别（{region}）")
+
+
 def _apply_model_config() -> None:
-    for name in MODEL_ENV_KEYS:
+    for name in MODEL_ENV_KEYS + ASR_ENV_KEYS:
         os.environ.pop(name, None)
     if not MODEL_CONFIG_FILE.exists():
         print("[model] 未找到 .model_config.json，使用环境变量中的 OPENAI_* 配置")
@@ -83,6 +116,7 @@ def _apply_model_config() -> None:
     except Exception as exc:  # noqa: BLE001
         print(f"[model] 配置读取失败：{exc}")
         return
+    _apply_asr_config(data.get("asr") or {})
     profiles = data.get("profiles") or []
     active = next((p for p in profiles if p.get("id") == data.get("active_id")), None)
     if not active:
@@ -179,20 +213,170 @@ class VoiceRequest(BaseModel):
 # ---------------------------------------------------------------------------
 # 语音转文字
 #   小程序「按住说话」录一段 mp3 发过来，这里转成文字再走正常的对话流程。
-#   识别用 OpenAI 兼容的 /audio/transcriptions 接口，配 ASR_API_KEY 即可启用；
-#   没配就直接告诉老人「先用打字」，不会卡住。
+#   支持两种识别服务，按配置自动选：
+#     1) 阿里云「一句话识别」—— 配 .model_config.json 的 asr 段（推荐）
+#     2) 任意 OpenAI 兼容的 /audio/transcriptions —— 配 ASR_API_KEY
+#   两者都没配就告诉老人「先用打字」，不会卡住。
 # ---------------------------------------------------------------------------
 
 ASR_BASE_URL = os.environ.get("ASR_BASE_URL", "https://api.openai.com/v1").rstrip("/")
 ASR_MODEL = os.environ.get("ASR_MODEL", "whisper-1")
-ASR_MAX_BYTES = 3 * 1024 * 1024
+# 阿里云一句话识别的硬限制：单次音频 ≤ 60 秒、≤ 2 MB。这里按体积先挡一道，
+# 免得白传一遍再被云端拒。小程序 30 秒的 16k mp3 约 100 KB，离上限很远。
+ASR_MAX_BYTES = 2 * 1024 * 1024
 
 
 def _asr_key() -> str:
     return (os.environ.get("ASR_API_KEY") or "").strip()
 
 
-def _transcribe(raw: bytes, fmt: str) -> str:
+#   ---- 阿里云一句话识别 ----
+
+NLS_OK = 20000000
+# Token 24 小时有效。提前 5 分钟换新的，免得正好在老人说话那一刻过期。
+_nls_cache: dict[str, Any] = {"token": "", "expire_at": 0.0}
+_nls_lock = threading.Lock()
+
+
+def _nls_settings() -> dict[str, str]:
+    return {
+        "appkey": (os.environ.get("ALIYUN_NLS_APPKEY") or "").strip(),
+        "ak": (os.environ.get("ALIYUN_ACCESS_KEY_ID") or "").strip(),
+        "sk": (os.environ.get("ALIYUN_ACCESS_KEY_SECRET") or "").strip(),
+        "region": (os.environ.get("ALIYUN_NLS_REGION") or "cn-shanghai").strip(),
+    }
+
+
+def _nls_ready() -> bool:
+    s = _nls_settings()
+    return bool(s["appkey"] and s["ak"] and s["sk"])
+
+
+def _asr_ready() -> bool:
+    return _nls_ready() or bool(_asr_key())
+
+
+def _nls_sign(params: dict[str, str], secret: str) -> str:
+    """阿里云 RPC 风格签名（HMAC-SHA1 → base64）。"""
+    canonical = "&".join(
+        f"{quote(str(k), safe='~')}={quote(str(v), safe='~')}" for k, v in sorted(params.items())
+    )
+    to_sign = f"POST&{quote('/', safe='~')}&{quote(canonical, safe='~')}"
+    digest = hmac.new(f"{secret}&".encode(), to_sign.encode(), hashlib.sha1).digest()
+    return base64.b64encode(digest).decode()
+
+
+def _nls_error(payload: dict) -> str:
+    """把阿里云鉴权错误翻成人话，细节留给日志。"""
+    code = str(payload.get("ErrCode") or "")
+    msg = str(payload.get("ErrMsg") or "").strip()
+    # 40020503 = RAM 子账号没有语音服务权限，开通阶段最容易踩这条
+    if code == "40020503":
+        return "语音识别的阿里云权限不足，请给子账号授予智能语音交互权限"
+    if "SignatureDoesNotMatch" in msg:
+        return "语音识别的阿里云密钥不匹配，请检查 AccessKeySecret"
+    if "InvalidAccessKeyId" in msg:
+        return "语音识别的 AccessKeyId 不存在"
+    return f"语音识别鉴权失败：{msg or code or '未知错误'}"
+
+
+def _nls_fetch_token() -> str:
+    """用 AccessKey 换 Token 并缓存。签名或权限有问题时抛 RuntimeError。"""
+    s = _nls_settings()
+    region = s["region"] or "cn-shanghai"
+    params = {
+        "AccessKeyId": s["ak"],
+        "Action": "CreateToken",
+        "Format": "JSON",
+        "RegionId": region,
+        "SignatureMethod": "HMAC-SHA1",
+        "SignatureNonce": str(uuid.uuid4()),
+        "SignatureVersion": "1.0",
+        "Timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "Version": "2019-02-28",
+    }
+    params["Signature"] = _nls_sign(params, s["sk"])
+    resp = httpx.post(f"https://nls-meta.{region}.aliyuncs.com/", data=params, timeout=20)
+    try:
+        payload = resp.json()
+    except ValueError:
+        raise RuntimeError(f"语音识别鉴权失败（HTTP {resp.status_code}）") from None
+    token = (payload.get("Token") or {}).get("Id")
+    if not token:
+        raise RuntimeError(_nls_error(payload))
+    expire_at = float((payload.get("Token") or {}).get("ExpireTime") or 0)
+    with _nls_lock:
+        _nls_cache["token"] = str(token)
+        _nls_cache["expire_at"] = expire_at if expire_at > 0 else time.time() + 3600
+    return str(token)
+
+
+def _nls_token(force: bool = False) -> str:
+    with _nls_lock:
+        token = _nls_cache["token"]
+        expire_at = _nls_cache["expire_at"]
+    if token and not force and expire_at - 300 > time.time():
+        return token
+    return _nls_fetch_token()
+
+
+def _transcribe_aliyun(raw: bytes, fmt: str) -> str:
+    """一句话识别：整段音频一次性 POST，同步拿回文本。"""
+    s = _nls_settings()
+    region = s["region"] or "cn-shanghai"
+    audio_format = (fmt or "mp3").lower().lstrip(".")
+    if audio_format == "m4a":
+        audio_format = "aac"
+    params = {
+        "appkey": s["appkey"],
+        "format": audio_format,
+        "sample_rate": "16000",
+        "enable_punctuation_prediction": "true",
+        "enable_inverse_text_normalization": "true",
+    }
+    data: dict = {}
+    for attempt in (1, 2):
+        token = _nls_token(force=attempt == 2)
+        resp = httpx.post(
+            f"https://nls-gateway-{region}.aliyuncs.com/stream/v1/asr",
+            params=params,
+            headers={"X-NLS-Token": token, "Content-Type": "application/octet-stream"},
+            content=raw,
+            timeout=60,
+        )
+        if resp.status_code in (401, 403) and attempt == 1:
+            continue  # Token 被提前吊销，重取一次再试
+        try:
+            data = resp.json()
+        except ValueError:
+            raise RuntimeError(f"语音识别没成功（HTTP {resp.status_code}）") from None
+        status = str(data.get("status") or "")
+        if status == str(NLS_OK):
+            return str(data.get("result") or "").strip()
+        # Token 无效 / 过期：换新 Token 重试一次
+        if status in ("40000001", "40000003") and attempt == 1:
+            continue
+        message = str(data.get("message") or "")
+        # 40000004 = 压根没检测到语音，交给上层统一说「没听清」
+        if status == "40000004" or "no_speech" in message.lower():
+            return ""
+        raise RuntimeError(f"语音识别失败：{message or status or '未知错误'}")
+    return str(data.get("result") or "").strip()
+
+
+# 句尾标点：语音识别（阿里云的标点预测、Whisper）习惯给整句补个句号，
+# 而这句话既要回填输入框也可能当用户消息发出去，尾巴上挂个「。」显得别扭。
+# 只清「句末类」标点，不含右引号/右括号 —— 万一出现「他说「好。」」，
+# 剥掉 」 会留下一个落单的左引号，比留着标点更难看。
+TAIL_PUNCT = "。．.，,、！!？?；;：:…—~～ \t\r\n"
+
+
+def _strip_tail_punct(text: str) -> str:
+    """只清句尾标点，句中不动（「3.5」「1,000」这类不受影响）。"""
+    return str(text or "").strip().rstrip(TAIL_PUNCT)
+
+
+def _transcribe_openai(raw: bytes, fmt: str) -> str:
     resp = httpx.post(
         f"{ASR_BASE_URL}/audio/transcriptions",
         headers={"Authorization": f"Bearer {_asr_key()}"},
@@ -208,6 +392,11 @@ def _transcribe(raw: bytes, fmt: str) -> str:
         return str(resp.json().get("text") or "").strip()
     except ValueError:
         return resp.text.strip()
+
+
+def _transcribe(raw: bytes, fmt: str) -> str:
+    text = _transcribe_aliyun(raw, fmt) if _nls_ready() else _transcribe_openai(raw, fmt)
+    return _strip_tail_punct(text)
 
 
 def _authorization(authorization: str | None) -> str:
@@ -410,7 +599,7 @@ def reset(body: ResetRequest, authorization: str | None = Header(default=None)):
 
 @app.post("/agent/voice")
 def voice(body: VoiceRequest, authorization: str | None = Header(default=None)):
-    """按住说话：把录音转成文字（识别服务通过 ASR_API_KEY 配置）。"""
+    """按住说话：把录音转成文字（阿里云一句话识别或 ASR_API_KEY，见顶部说明）。"""
     try:
         _identity(body.userId, body.role, authorization)
     except PermissionError as exc:
@@ -426,7 +615,7 @@ def voice(body: VoiceRequest, authorization: str | None = Header(default=None)):
     except Exception:  # noqa: BLE001
         return _fail("录音格式不对，请再说一次", 400)
 
-    if not _asr_key():
+    if not _asr_ready():
         return _fail("语音识别还没开通，先用打字告诉我吧", 501)
     try:
         text = _transcribe(raw, body.format)

@@ -18,7 +18,7 @@ import java.util.function.Supplier;
  *
  * <p><b>对外契约不变</b>：返回 {@code Object} 是为了兼容旧前端——不带分页参数时
  * 仍是数组形态，带了才是 {@code {records,total,pageNum,pageSize}}。
- * 前端因此必须写两套解析（见 pc/src/api.js 的兼容函数），后续若统一改成分页对象，
+ * 前端因此必须写两套解析（见 web/src/api.js 的兼容函数），后续若统一改成分页对象，
  * 改这里 + 前端一处即可。</p>
  *
  * <p>数组形态带 {@link MybatisPlusConfig#MAX_PAGE_SIZE} 兜底 LIMIT，
