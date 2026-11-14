@@ -30,17 +30,19 @@ CREATE TABLE `care_user` (
   `real_name` VARCHAR(50) DEFAULT NULL COMMENT '真实姓名',
   `avatar` VARCHAR(500) DEFAULT NULL COMMENT '头像URL',
   `id_card` VARCHAR(18) DEFAULT NULL COMMENT '身份证号',
-  `gender` TINYINT DEFAULT 0 COMMENT '性别：0未填写 1男 2女',
+  `gender` TINYINT NOT NULL DEFAULT 0 COMMENT '性别：0未填写 1男 2女',
   `role` TINYINT NOT NULL DEFAULT 1 COMMENT '角色：1老人 2家属 3服务商管理员 4服务人员 9平台管理员',
   `status` TINYINT NOT NULL DEFAULT 1 COMMENT '状态：0禁用 1正常 2待认证',
   `community_id` INT UNSIGNED DEFAULT NULL COMMENT '所属社区ID',
+  `provider_id` BIGINT UNSIGNED DEFAULT NULL COMMENT '关联服务商ID（角色3时）',
   `address` VARCHAR(255) DEFAULT NULL COMMENT '详细地址（楼栋单元门牌）',
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uk_user_phone` (`phone`),
   KEY `idx_user_role_status` (`role`, `status`),
-  KEY `idx_user_community` (`community_id`)
+  KEY `idx_user_community` (`community_id`),
+  KEY `idx_user_provider` (`provider_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户表';
 
 -- 种子数据：平台管理员 & 服务商管理员
@@ -84,10 +86,11 @@ CREATE TABLE `care_provider_staff` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `provider_id` BIGINT UNSIGNED NOT NULL COMMENT '所属服务商',
   `user_id` BIGINT UNSIGNED DEFAULT NULL COMMENT '关联用户ID',
+  `name` VARCHAR(50) DEFAULT NULL COMMENT '姓名',
   `job_title` VARCHAR(50) DEFAULT NULL COMMENT '岗位：护理员、配送员等',
   `work_phone` VARCHAR(20) DEFAULT NULL COMMENT '工作电话',
   `status` TINYINT NOT NULL DEFAULT 1 COMMENT '0离职 1在岗 2休息',
-  `community_id` INT UNSIGNED DEFAULT NULL COMMENT '服务社区ID',
+  `community_id` VARCHAR(100) DEFAULT NULL COMMENT '服务社区ID，多个用逗号分隔',
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   KEY `idx_staff_provider` (`provider_id`),
@@ -125,8 +128,10 @@ CREATE TABLE `care_provider_service` (
   `item_id` INT UNSIGNED NOT NULL,
   `price` DECIMAL(10,2) NOT NULL COMMENT '售价',
   `status` TINYINT NOT NULL DEFAULT 1 COMMENT '0下架 1上架',
+  `audit_remark` VARCHAR(500) DEFAULT NULL COMMENT '审核备注',
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `images` VARCHAR(2000) DEFAULT NULL COMMENT '服务照片相对路径JSON数组，如["/upload/service/2026/09/x.jpg"]',
   PRIMARY KEY (`id`),
   UNIQUE KEY `uk_provider_item` (`provider_id`, `item_id`),
   KEY `idx_provider_service_item` (`item_id`)
@@ -177,7 +182,7 @@ CREATE TABLE `care_work_order_log` (
 CREATE TABLE `care_health_record` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `user_id` BIGINT UNSIGNED NOT NULL COMMENT '老人用户ID',
-  `record_date` DATE NOT NULL COMMENT '记录日期',
+  `record_date` DATETIME NOT NULL COMMENT '记录日期',
   `height` DECIMAL(5,2) DEFAULT NULL COMMENT '身高cm',
   `weight` DECIMAL(5,2) DEFAULT NULL COMMENT '体重kg',
   `blood_pressure` VARCHAR(20) DEFAULT NULL COMMENT '血压 收缩压/舒张压',
@@ -257,6 +262,25 @@ CREATE TABLE `care_system_config` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `uk_config_key` (`config_key`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='系统配置';
+
+-- 16. 社区公告（平台运营/服务商提交，平台审核通过后小程序展示）
+CREATE TABLE `care_announcement` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `title` VARCHAR(200) NOT NULL COMMENT '公告标题',
+  `content` TEXT COMMENT '公告内容',
+  `type` VARCHAR(20) NOT NULL DEFAULT '通知' COMMENT '公告类型：通知/活动/提醒',
+  `publisher_id` BIGINT DEFAULT NULL COMMENT '发布人用户ID',
+  `publisher_name` VARCHAR(50) DEFAULT NULL COMMENT '发布人姓名',
+  `publisher_role` TINYINT DEFAULT NULL COMMENT '发布人角色：9平台 3服务商',
+  `community_id` BIGINT DEFAULT NULL COMMENT '目标社区ID，NULL=全部社区',
+  `status` TINYINT NOT NULL DEFAULT 0 COMMENT '0待审核 1已发布 2已拒绝',
+  `audit_remark` VARCHAR(200) DEFAULT NULL COMMENT '审核意见',
+  `publish_time` DATETIME DEFAULT NULL COMMENT '发布/通过时间',
+  `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '提交时间',
+  `update_time` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_status_publish` (`status`, `publish_time`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='社区公告';
 
 -- 初始化示例数据
 INSERT INTO `care_service_category` (`name`, `icon`) VALUES
