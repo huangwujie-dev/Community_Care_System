@@ -106,16 +106,21 @@ def _apply_asr_config(asr: dict) -> None:
 
 
 def _apply_model_config() -> None:
-    for name in MODEL_ENV_KEYS + ASR_ENV_KEYS:
-        os.environ.pop(name, None)
+    """把 .model_config.json 里的配置注入 OPENAI_* / ALIYUN_* 环境变量。
+
+    配置文件是唯一真源：只有成功读到它，才清空并覆盖环境变量。
+    文件不存在或解析失败时保持外部环境变量不动（支持纯环境变量启动）。
+    """
     if not MODEL_CONFIG_FILE.exists():
         print("[model] 未找到 .model_config.json，使用环境变量中的 OPENAI_* 配置")
         return
     try:
         data = json.loads(MODEL_CONFIG_FILE.read_text(encoding="utf-8"))
     except Exception as exc:  # noqa: BLE001
-        print(f"[model] 配置读取失败：{exc}")
+        print(f"[model] 配置读取失败：{exc}，继续使用环境变量中的 OPENAI_* 配置")
         return
+    for name in MODEL_ENV_KEYS + ASR_ENV_KEYS:
+        os.environ.pop(name, None)
     _apply_asr_config(data.get("asr") or {})
     profiles = data.get("profiles") or []
     active = next((p for p in profiles if p.get("id") == data.get("active_id")), None)
