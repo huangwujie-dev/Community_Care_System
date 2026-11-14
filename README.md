@@ -371,7 +371,16 @@ npm run dev
 
 ### 5. 启动微信小程序
 
-使用微信开发者工具导入 `mobile` 目录。
+1. 生成工程配置并填入自己的 AppID（真实 `project.config.json` 含 AppID，不入库，仓库里只有模板）：
+
+   ```bash
+   cd mobile
+   cp project.config.example.json project.config.json
+   ```
+
+   把 `project.config.json` 里的 `"appid": ""` 改成自己的小程序 AppID；没有正式 AppID 时，在开发者工具导入时选「测试号」或把值填成 `touristappid` 即可。
+
+2. 使用微信开发者工具导入 `mobile` 目录。
 
 > **真机调试**：小程序会**自动探测**电脑局域网 IP（当前已保存地址 → 默认值 → localhost 依次尝试），请求失败自动重探测并重试；也可以在登录页底部或「我的 → 服务器地址」手动输入。电脑更换 Wi-Fi 后 IP 变化时，运行 `node server/update-ip.cjs` 一键同步代码里的默认 IP。手机与电脑须在同一 Wi-Fi，且开发版需在手机上「打开调试」跳过 https 域名校验。
 >
