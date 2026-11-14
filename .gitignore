@@ -32,8 +32,10 @@ derby.log
 *~
 
 # ===== 微信小程序 =====
+# 真实工程配置含 appid，不入库；只提交模板，用时复制为 project.config.json 再填自己的 appid
 project.private.config.json
 project.config.json
+!mobile/project.config.example.json
 miniprogram_npm/
 
 # ===== 数据库本地数据 =====
