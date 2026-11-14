@@ -76,6 +76,8 @@ desktop.ini
 /package-lock.json
 
 # ===== 运行时上传文件（头像 / 服务照片，按 yyyy/MM 分目录） =====
+# 演示用图片已用 git add -f 入库（归档后仍跟踪）；此后新增的上传文件不再入库，
+# 避免把运行期产生的用户图片带进版本历史。
 /upload/
 
 # ===== 智能助手（Python Agent）=====
