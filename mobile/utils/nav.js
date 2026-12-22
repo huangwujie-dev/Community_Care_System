@@ -58,6 +58,31 @@ function reset() {
 }
 
 /**
+ * 返回上一页；如果本页已经是页面栈的最后一页（没有上一页可回），
+ * 不去 wx.navigateBack 让小程序直接退出，而是 reLaunch 回首页（容器页默认首页 tab）。
+ * 所有导航栏返回按钮 / 保存成功后的自动返回都走这里，行为统一。
+ * @param {number} [delta=1] 返回的页面层数
+ * @returns {boolean} true=执行了 navigateBack；false=已回退到首页
+ */
+function back(delta) {
+  const d = Math.max(1, Number(delta) || 1)
+  let depth = 0
+  try {
+    const pages = typeof getCurrentPages === 'function' ? (getCurrentPages() || []) : []
+    depth = pages.length
+  } catch (e) {
+    depth = 0
+  }
+  if (depth > d) {
+    wx.navigateBack({ delta: d })
+    return true
+  }
+  // 栈里没有上一页（如分享/扫码/开发工具直接打开二级页）：先回首页
+  wx.reLaunch({ url: '/pages/main/index?tab=home' })
+  return false
+}
+
+/**
  * 把 onShow 里的刷新推迟到转场结束后执行。
  * 定时器挂在页面实例上（page._navTransitionTimer），多页面互不干扰。
  * @param {object} page 页面实例（this）
@@ -81,4 +106,4 @@ function cancelTransition(page) {
   }
 }
 
-module.exports = { open, reset, afterTransition, cancelTransition }
+module.exports = { open, reset, afterTransition, cancelTransition, back }

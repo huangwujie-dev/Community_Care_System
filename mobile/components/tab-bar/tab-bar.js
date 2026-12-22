@@ -8,7 +8,7 @@
 //   「只有正对图标才能切换」。
 //   所以：item 用 catchtap 读 dataset（精确路径），根节点再用 bindtap 按 x 坐标兜底，
 //   整条底栏任何位置都能切页。
-const { TABS, switchTab } = require('../../utils/tabs.js')
+const { tabList, switchTab } = require('../../utils/tabs.js')
 
 /** 窗口宽度（按 x 判定落在哪个 tab 用；取不到时退回 375） */
 function windowWidth() {
@@ -45,7 +45,17 @@ Component({
     }
   },
   data: {
-    tabs: TABS
+    // 入口按角色取：老人端中间是「助手」（凸起的机器人圆章），家属端是「呼叫」
+    // tab-bar 是每个页面各自实例化的组件，attached 里取一次即可（同一会话角色不变）
+    tabs: tabList()
+  },
+
+  attached() {
+    // 兜底再取一次：个别机型 attached 早于 storage 就绪（极少数）
+    const list = tabList()
+    if (list.length !== this.data.tabs.length || list[2].key !== this.data.tabs[2].key) {
+      this.setData({ tabs: list })
+    }
   },
 
   methods: {

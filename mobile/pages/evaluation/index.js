@@ -1,4 +1,5 @@
 const api = require('../../utils/api.js')
+const nav = require('../../utils/nav.js')
 
 // 快捷评价标签（WXML 不支持方法调用，不能在模板里 indexOf 判断选中，改为对象数组用 checked 标记）
 const TAGS = ['准时', '态度好', '专业', '耐心', '干净整洁', '服务周到']
@@ -44,10 +45,6 @@ Page({
         wx.showToast({ title: '该订单已评价过', icon: 'none' })
       }
     }).catch(() => {})
-  },
-
-  goBack() {
-    wx.navigateBack()
   },
 
   /* 点击星级评分 */
@@ -104,7 +101,7 @@ Page({
         // 工单状态由评价服务落库时同步推进为「已完成」，前端无需再调 updateOrder
         wx.hideLoading()
         wx.showToast({ title: '评价成功', icon: 'success' })
-        setTimeout(() => wx.navigateBack(), 1200)
+        setTimeout(() => nav.back(), 1200)
       } else {
         throw new Error(res.message || '提交失败')
       }

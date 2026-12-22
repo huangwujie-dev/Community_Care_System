@@ -137,8 +137,6 @@ function draftView(draft) {
 
 Page({
   data: {
-    statusBarHeight,
-    safeBottom,
     /** 输入区底部内边距：安全区 + 一点留白，让输入框整体往上抬 */
     composerPadBottom: COMPOSER_PAD_FULL,
     /** 录音提示条距屏幕底部：输入区总高（padding + 输入框）+ 一点间隙 */
@@ -172,7 +170,7 @@ Page({
     if (Number(userInfo.role) !== 1) {
       wx.showModal({
         title: '暂不支持',
-        content: '智能助手目前只对老人账号开放，家属请使用原有功能。',
+        content: 'AI助手目前只对老人账号开放，家属请使用原有功能。',
         showCancel: false,
         success: () => nav.open('/pages/main/index')
       })

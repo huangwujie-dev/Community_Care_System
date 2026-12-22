@@ -79,9 +79,13 @@ public class EvaluationService extends ServiceImpl<EvaluationMapper, Evaluation>
         }
 
         boolean ok = this.saveOrUpdate(record);
-        // 新评价落库成功后推进工单状态（幂等：仅 status=4 时改写）
+        // 新评价落库成功后推进工单状态（幂等：仅 status=4 时改写），并补一条状态日志，
+        // 否则工单详情会出现「状态=已完成、最后一条日志停在待评价」的矛盾
         if (ok && !isUpdate && record.getOrderId() != null) {
-            this.baseMapper.completeWorkOrder(record.getOrderId());
+            int advanced = this.baseMapper.completeWorkOrder(record.getOrderId());
+            if (advanced > 0) {
+                this.baseMapper.insertCompleteLog(record.getOrderId(), currentUserId);
+            }
         }
         return ok;
     }

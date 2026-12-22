@@ -51,13 +51,11 @@ function screenHeight() {
 
 const safeArea = require('../../utils/safe-area.js')
 // 真机 Skyline 上 env(safe-area-inset-*) 不可靠，统一 JS 取值注入行内样式
-const { statusBarHeight, safeBottom } = safeArea.getSafeArea()
+const { safeBottom } = safeArea.getSafeArea()
 
 Page({
   data: {
-    statusBarHeight,
     safeBottom,
-    serviceId: '',
     // 服务照片轮播（相对路径已拼成完整 URL；空则回退 emoji 图标）
     photos: [],
     photoIndex: 0,
@@ -222,11 +220,6 @@ Page({
       // 评价加载失败不影响详情展示
       this.setData({ reviews: [], reviewCount: 0, hasReviews: false, avgRating: '' })
     })
-  },
-
-  /* 返回上一页 */
-  goBack() {
-    wx.navigateBack()
   },
 
   /* 打开预约表单：从底部上滑弹出

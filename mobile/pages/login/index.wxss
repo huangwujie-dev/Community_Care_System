@@ -1,13 +1,42 @@
 .page {
   /* Skyline 铁律：必须是 height 而非 min-height，否则页面被锁一屏、溢出内容滑不动 */
   height: 100vh;
-  background: linear-gradient(180deg, #48A888 0%, #F6F7F8 40%);
-  padding: 0 48rpx;
+  position: relative;
+  overflow: hidden;
+  background-color: #F4F6FA;
+  background-image: linear-gradient(180deg, #9EC5FF 0%, #C6DDFF 26%, #E6F0FF 52%, #F4F6FA 78%);
+  padding: 0 44rpx;
   box-sizing: border-box;
+}
+
+/* 顶部几何蓝白折面光影（与首页一致） */
+.bg-orb {
+  position: absolute;
+  border-radius: 40rpx;
+}
+
+.bg-orb--top {
+  width: 420rpx;
+  height: 320rpx;
+  top: -80rpx;
+  right: -90rpx;
+  background-color: rgba(255, 255, 255, 0.5);
+  transform: rotate(32deg);
+}
+
+.bg-orb--side {
+  width: 380rpx;
+  height: 260rpx;
+  top: 120rpx;
+  left: -120rpx;
+  background-color: rgba(255, 255, 255, 0.36);
+  transform: rotate(-24deg);
 }
 
 /* 竖向 scroll-view：占满视口，承载登录/注册/重置密码三种模式（超屏可滚） */
 .login-scroll {
+  position: relative;
+  z-index: 2;
   height: 100vh;
 }
 
@@ -23,43 +52,69 @@
   padding-bottom: calc(env(safe-area-inset-bottom) + 30rpx);
 }
 
-
 .header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
   margin-bottom: 40rpx;
 }
 
-.logo {
-  font-size: 72rpx;
-  margin-bottom: 12rpx;
+.logo-badge {
+  width: 128rpx;
+  height: 128rpx;
+  border-radius: 36rpx;
+  background-color: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(16rpx);
+  border-width: 2rpx;
+  border-style: solid;
+  border-color: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 12rpx 32rpx rgba(37, 99, 235, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20rpx;
+}
+
+.logo-house {
+  width: 84rpx;
+  height: 84rpx;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% 100%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 110'%3E%3Cdefs%3E%3ClinearGradient id='rL' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360A5FA'/%3E%3Cstop offset='100%25' stop-color='%232563EB'/%3E%3C/linearGradient%3E%3ClinearGradient id='rR' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2393C5FD'/%3E%3Cstop offset='100%25' stop-color='%233B82F6'/%3E%3C/linearGradient%3E%3ClinearGradient id='wL' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23DBEAFE'/%3E%3Cstop offset='100%25' stop-color='%2393C5FD'/%3E%3C/linearGradient%3E%3ClinearGradient id='wR' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23FFFFFF'/%3E%3Cstop offset='100%25' stop-color='%23DBEAFE'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='24,54 58,36 58,92 24,80' fill='url(%23wL)'/%3E%3Cpolygon points='58,36 96,52 96,82 58,92' fill='url(%23wR)'/%3E%3Cpolygon points='14,52 58,18 58,38 22,58' fill='url(%23rL)'/%3E%3Cpolygon points='58,18 106,48 96,55 58,38' fill='url(%23rR)'/%3E%3Cpolygon points='82,24 94,31 94,45 82,38' fill='%2360A5FA'/%3E%3Cpolygon points='69,64 84,61 84,85 69,89' fill='%233B82F6' rx='2'/%3E%3Cpolygon points='34,58 47,62 47,73 34,69' fill='%232563EB' opacity='0.75'/%3E%3C/svg%3E");
 }
 
 .title {
-  font-size: 40rpx;
-  font-weight: bold;
-  color: #ffffff;
-  margin-bottom: 8rpx;
+  font-size: 44rpx;
+  font-weight: 700;
+  color: #1e293b;
+  letter-spacing: 2rpx;
+  margin-bottom: 10rpx;
 }
 
 .subtitle {
-  font-size: 28rpx;
-  color: rgba(255, 255, 255, 0.85);
+  font-size: 26rpx;
+  color: #475569;
 }
 
 .form {
-  background: #ffffff;
-  border-radius: 20rpx;
-  padding: 32rpx 36rpx;
-  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.08);
+  background-color: rgba(255, 255, 255, 0.96);
+  border-radius: 28rpx;
+  padding: 40rpx 36rpx 36rpx;
+  border-width: 1rpx;
+  border-style: solid;
+  border-color: rgba(255, 255, 255, 0.98);
+  box-shadow: 0 20rpx 56rpx rgba(30, 58, 138, 0.08);
 }
 
 /* 登录方式切换（验证码 / 密码） */
 .tabs {
   display: flex;
-  background: #f2f4f7;
+  background: #EEF3FA;
   border-radius: 999rpx;
-  padding: 6rpx;
-  margin-bottom: 40rpx;
+  padding: 8rpx;
+  margin-bottom: 36rpx;
 }
 
 .tab {
@@ -68,20 +123,21 @@
   line-height: 72rpx;
   text-align: center;
   font-size: 28rpx;
-  color: #666;
+  color: #64748b;
   border-radius: 999rpx;
 }
 
 .tab.active {
   background: #ffffff;
-  color: #48A888;
+  color: #2563eb;
   font-weight: 600;
+  box-shadow: 0 4rpx 14rpx rgba(37, 99, 235, 0.12);
 }
 
 /* 表单底部说明文字 */
 .hint {
   font-size: 24rpx;
-  color: #999;
+  color: #94a3b8;
   line-height: 36rpx;
   margin-bottom: 24rpx;
 }
@@ -93,19 +149,21 @@
 .label {
   display: block;
   font-size: 26rpx;
-  color: #666;
-  margin-bottom: 8rpx;
+  font-weight: 500;
+  color: #475569;
+  margin-bottom: 10rpx;
 }
 
 .input {
   width: 100%;
-  height: 80rpx;
-  border: 2rpx solid #e0e0e0;
-  border-radius: 20rpx;
-  padding: 0 24rpx;
+  height: 86rpx;
+  border: 2rpx solid #E2ECFF;
+  border-radius: 22rpx;
+  padding: 0 26rpx;
   font-size: 30rpx;
+  color: #1e293b;
   box-sizing: border-box;
-  background: #f9f9f9;
+  background: #F5F8FF;
 }
 
 .code-row {
@@ -119,31 +177,46 @@
 }
 
 .code-btn {
-  width: 200rpx;
-  height: 80rpx;
-  line-height: 80rpx;
+  width: 204rpx;
+  height: 86rpx;
+  line-height: 86rpx;
   text-align: center;
-  background: #48A888;
-  color: #fff;
-  border-radius: 20rpx;
+  background-color: #EFF6FF;
+  border: 1rpx solid #BFDBFE;
+  color: #2563eb;
+  font-weight: 600;
+  border-radius: 22rpx;
   font-size: 26rpx;
   flex-shrink: 0;
 }
 
 .code-btn.disabled {
-  background: #b0b0b0;
+  background: #F1F5F9;
+  border-color: #E2E8F0;
+  color: #94a3b8;
 }
 
 .btn-primary {
   width: 100%;
-  height: 88rpx;
-  line-height: 88rpx;
-  background: #48A888;
+  height: 92rpx;
+  line-height: 92rpx;
+  background-color: #2563eb;
+  background-image: linear-gradient(90deg, #3b82f6 0%, #2563eb 100%);
   color: #fff;
-  border-radius: 20rpx;
+  border-radius: 999rpx;
   font-size: 34rpx;
-  margin-top: 12rpx;
+  font-weight: 600;
+  margin-top: 16rpx;
   border: none;
+  box-shadow: 0 12rpx 28rpx rgba(37, 99, 235, 0.26);
+}
+
+.btn-primary::after {
+  border: none;
+}
+
+.btn-hover {
+  transform: scale(0.98);
 }
 
 /* 登录方式对应的底部链接行：左右两端并排 */
@@ -160,34 +233,41 @@
 
 .switch-text {
   font-size: 28rpx;
-  color: #999;
+  color: #64748b;
 }
 
 .link {
-  color: #48A888;
+  color: #2563eb;
+  font-weight: 600;
 }
 
 /* 底部服务器地址：真机预览连不上后端时的手动入口 */
 .server-tip {
-  margin-top: 56rpx;
+  align-self: center;
+  margin-top: 44rpx;
+  padding: 10rpx 24rpx;
+  border-radius: 999rpx;
+  background-color: rgba(255, 255, 255, 0.8);
+  border: 1rpx solid rgba(37, 99, 235, 0.14);
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 12rpx;
   font-size: 22rpx;
-  color: #A8A29A;
+  color: #64748b;
 }
 
 .server-tip-value {
   font-family: Menlo, Consolas, monospace;
-  color: #48A888;
+  color: #2563eb;
+  font-weight: 600;
 }
 
 .server-tip-edit {
   padding: 2rpx 16rpx;
-  border: 1rpx solid #C7E8DC;
+  background-color: #EFF6FF;
+  border: 1rpx solid #BFDBFE;
   border-radius: 999rpx;
   font-size: 20rpx;
-  color: #48A888;
+  color: #2563eb;
 }
-

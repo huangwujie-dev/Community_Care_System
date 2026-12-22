@@ -8,6 +8,19 @@
 
       <el-table v-loading="loading" :data="list" stripe>
         <el-table-column prop="id" label="ID" width="60" align="center" />
+        <el-table-column label="封面" width="76" align="center">
+          <template #default="{ row }">
+            <el-image
+              v-if="row.image"
+              class="cover-thumb"
+              :src="FILE_BASE + row.image"
+              :preview-src-list="[FILE_BASE + row.image]"
+              preview-teleported
+              fit="cover"
+            />
+            <span v-else class="cover-thumb__empty">-</span>
+          </template>
+        </el-table-column>
         <el-table-column prop="title" label="标题" min-width="220" show-overflow-tooltip />
         <el-table-column prop="type" label="类型" width="80" align="center">
           <template #default="{ row }">
@@ -51,6 +64,26 @@
         <el-form-item label="内容" required>
           <el-input v-model="publishForm.content" type="textarea" :rows="6" maxlength="1000" show-word-limit placeholder="请输入公告内容" />
         </el-form-item>
+        <el-form-item label="封面图">
+          <div class="cover-uploader">
+            <div v-if="publishForm.image" class="cover-preview">
+              <img :src="FILE_BASE + publishForm.image" alt="公告封面" />
+              <div class="cover-remove" title="移除封面" @click="publishForm.image = ''">×</div>
+            </div>
+            <div v-else class="cover-add" :class="{ uploading: coverUploading }" @click="triggerCoverSelect">
+              <el-icon size="22"><Plus /></el-icon>
+              <span>{{ coverUploading ? '上传中…' : '上传封面' }}</span>
+            </div>
+            <input
+              ref="coverInputRef"
+              type="file"
+              accept="image/png,image/jpeg,image/webp,image/gif"
+              style="display: none"
+              @change="onCoverSelected"
+            />
+          </div>
+          <div class="cover-tip">选图后立即上传；支持 png/jpg/webp/gif，单张 ≤5MB，建议 16:9 横图。将展示在小程序首页公告卡片</div>
+        </el-form-item>
       </el-form>
       <template #footer>
         <el-button @click="publishVisible = false">取消</el-button>
@@ -65,6 +98,7 @@
         <span class="view-time">{{ viewRowData?.publishTime ? fmt(viewRowData.publishTime) : fmt(viewRowData?.createTime) }}</span>
         <el-tag :type="statusTag(viewRowData?.status)" effect="light" round>{{ statusText(viewRowData?.status) }}</el-tag>
       </div>
+      <img v-if="viewRowData?.image" class="view-image" :src="FILE_BASE + viewRowData.image" alt="公告封面" />
       <p class="view-content">{{ viewRowData?.content }}</p>
       <p v-if="viewRowData?.auditRemark" class="view-remark">审核意见：{{ viewRowData.auditRemark }}</p>
     </el-dialog>
@@ -75,7 +109,7 @@
 import { ref, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus } from '@element-plus/icons-vue'
-import { getMyAnnouncements, publishAnnouncement, deleteAnnouncement } from '../api'
+import { getMyAnnouncements, publishAnnouncement, deleteAnnouncement, uploadNoticeImage, FILE_BASE } from '../api'
 
 const types = ['通知', '活动', '提醒']
 
@@ -101,11 +135,41 @@ async function loadList() {
 
 const publishVisible = ref(false)
 const submitting = ref(false)
-const publishForm = ref({ title: '', type: '通知', content: '' })
+const publishForm = ref({ title: '', type: '通知', content: '', image: '' })
 
 function openPublish() {
-  publishForm.value = { title: '', type: '通知', content: '' }
+  publishForm.value = { title: '', type: '通知', content: '', image: '' }
   publishVisible.value = true
+}
+
+// ===== 封面图上传（单张，选图即上传，返回相对路径随表单一起提交）=====
+const coverUploading = ref(false)
+const coverInputRef = ref()
+
+function triggerCoverSelect() {
+  if (coverUploading.value) return
+  coverInputRef.value?.click()
+}
+
+async function onCoverSelected(e) {
+  const file = (e.target.files || [])[0]
+  // 选完立即清空 input，同一张图可再次选择（换图）
+  e.target.value = ''
+  if (!file) return
+  if (file.size > 5 * 1024 * 1024) return ElMessage.warning('图片不能超过 5MB')
+  coverUploading.value = true
+  try {
+    const res = await uploadNoticeImage(file)
+    if (res.data.code === 200 && res.data.data?.path) {
+      publishForm.value.image = res.data.data.path
+    } else {
+      ElMessage.error(res.data.message || '上传失败')
+    }
+  } catch (err) {
+    ElMessage.error(err.response?.data?.message || '上传失败')
+  } finally {
+    coverUploading.value = false
+  }
 }
 
 async function submitPublish() {
@@ -114,7 +178,12 @@ async function submitPublish() {
   if (!f.content.trim()) return ElMessage.warning('请填写公告内容')
   submitting.value = true
   try {
-    const res = await publishAnnouncement({ title: f.title.trim(), type: f.type, content: f.content.trim() })
+    const res = await publishAnnouncement({
+      title: f.title.trim(),
+      type: f.type,
+      content: f.content.trim(),
+      image: f.image || null
+    })
     if (res.data.code === 200) {
       ElMessage.success('已提交，等待平台审核')
       publishVisible.value = false
@@ -187,6 +256,101 @@ onMounted(loadList)
   color: var(--care-text);
   white-space: pre-wrap;
   margin: 0;
+}
+
+/* ===== 列表封面缩略图 ===== */
+.cover-thumb {
+  width: 52px;
+  height: 34px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--care-bg, #f5f5f5);
+  vertical-align: middle;
+}
+
+.cover-thumb__empty {
+  color: var(--care-text-secondary);
+}
+
+/* ===== 发布弹窗封面图上传 ===== */
+.cover-uploader {
+  display: flex;
+  align-items: flex-start;
+}
+
+.cover-add {
+  width: 168px;
+  height: 96px;
+  border: 1px dashed var(--care-border, #dcdfe6);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--care-text-secondary);
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.cover-add:hover {
+  border-color: var(--care-primary, #48a888);
+  color: var(--care-primary, #48a888);
+}
+
+.cover-add.uploading {
+  cursor: progress;
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+.cover-preview {
+  position: relative;
+  width: 168px;
+  height: 96px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--care-bg, #f5f5f5);
+}
+
+.cover-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cover-remove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 20px;
+  height: 20px;
+  line-height: 18px;
+  text-align: center;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.cover-tip {
+  width: 100%;
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--care-text-secondary);
+}
+
+.view-image {
+  width: 100%;
+  max-height: 220px;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  display: block;
 }
 
 .view-remark {

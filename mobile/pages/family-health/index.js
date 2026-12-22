@@ -3,12 +3,11 @@ const api = require('../../utils/api.js')
 
 const safeArea = require('../../utils/safe-area.js')
 // 真机 Skyline 上 env(safe-area-inset-*) 不可靠，统一 JS 取值注入行内样式
-const { statusBarHeight, safeBottom } = safeArea.getSafeArea()
+const { statusBarHeight } = safeArea.getSafeArea()
 
 Page({
   data: {
     statusBarHeight,
-    safeBottom,
     elderlyUserId: '',
     elderlyName: '',
     currentTab: 'week',
@@ -88,9 +87,5 @@ Page({
     const tab = e.currentTarget.dataset.tab
     this.setData({ currentTab: tab })
     this.loadHealthRecords()
-  },
-
-  onBack() {
-    wx.navigateBack()
   }
 })

@@ -1,7 +1,7 @@
 <scroll-view class="page-scroll" scroll-y show-scrollbar="{{false}}">
   <view class="page">
     <!-- 自定义导航栏 -->
-    <navigation-bar title="服务评价" background="#F6F7F8" color="#1c1917" back="{{true}}" />
+    <navigation-bar title="服务评价" background="transparent" color="#1e293b" back="{{true}}" />
 
     <!-- 服务概要 -->
     <view class="section">

@@ -1,20 +1,20 @@
-/* 家属健康数据页样式 */
+/* 家属健康数据页样式（清透蓝白几何光影风格） */
 page {
-  background-color: #F6F7F8;
+  background-color: #F4F6FA;
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
 }
 
 .page {
   display: flex;
   flex-direction: column;
-  /* Skyline 铁律：必须是 height 而非 min-height，否则子级 flex 高度算不出来 */
   height: 100vh;
   padding-bottom: 40rpx;
+  background-color: #F4F6FA;
+  background-image: linear-gradient(180deg, #B5D2FF 0%, #D4E5FF 220rpx, #EAF2FF 400rpx, #F4F6FA 580rpx);
 }
 
 /* 滚动容器 */
 .health-scroll {
-  /* Skyline 铁律：竖向 scroll-view 必须显式高度，不能用 flex:1 让父级分配 */
   flex-shrink: 0;
   height: calc(100vh - 64px);
   height: calc(100vh - 64px - env(safe-area-inset-top));
@@ -25,20 +25,22 @@ page {
   display: flex;
   align-items: center;
   margin: 0 32rpx 16rpx;
-  padding: 20rpx 28rpx;
+  padding: 22rpx 28rpx;
   background: #ffffff;
-  border-radius: 20rpx;
+  border-radius: 26rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.96);
+  box-shadow: 0 8rpx 22rpx rgba(30, 58, 138, 0.05);
 }
 
 .elderly-banner__label {
   font-size: 26rpx;
-  color: #a8a29e;
+  color: #64748b;
 }
 
 .elderly-banner__name {
   font-size: 28rpx;
-  font-weight: 600;
-  color: #1c1917;
+  font-weight: 700;
+  color: #1e293b;
 }
 
 /* 趋势概览卡片 */
@@ -46,7 +48,9 @@ page {
   background: #ffffff;
   margin: 0 32rpx 24rpx;
   padding: 28rpx;
-  border-radius: 20rpx;
+  border-radius: 26rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.96);
+  box-shadow: 0 8rpx 24rpx rgba(30, 58, 138, 0.05);
 }
 
 .trend-header {
@@ -55,8 +59,8 @@ page {
 
 .trend-title {
   font-size: 30rpx;
-  font-weight: 600;
-  color: #1c1917;
+  font-weight: 700;
+  color: #1e293b;
 }
 
 .trend-row {
@@ -71,19 +75,19 @@ page {
 
 .trend-label {
   font-size: 24rpx;
-  color: #a8a29e;
+  color: #64748b;
   margin-bottom: 8rpx;
 }
 
 .trend-value {
   font-size: 28rpx;
   font-weight: 700;
-  color: #48A888;
+  color: #2563eb;
 }
 
 .trend-tip {
   font-size: 22rpx;
-  color: #a8a29e;
+  color: #94a3b8;
   text-align: center;
   margin-top: 16rpx;
 }
@@ -95,7 +99,7 @@ page {
   justify-content: center;
   padding: 80rpx 0;
   font-size: 28rpx;
-  color: #a8a29e;
+  color: #94a3b8;
 }
 
 .bottom-placeholder {
@@ -105,10 +109,12 @@ page {
 /* 时段选择标签 */
 .tabs {
   display: flex;
-  margin: 32rpx 32rpx;
-  background: #ffffff;
-  border-radius: 20rpx;
+  margin: 24rpx 32rpx;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1rpx solid rgba(255, 255, 255, 0.96);
+  border-radius: 999rpx;
   padding: 8rpx;
+  box-shadow: 0 6rpx 18rpx rgba(30, 58, 138, 0.05);
 }
 
 .tab-item {
@@ -116,131 +122,17 @@ page {
   text-align: center;
   padding: 16rpx 0;
   font-size: 28rpx;
-  color: #78716c;
-  border-radius: 20rpx;
-  transition: all 0.3s;
+  color: #64748b;
+  border-radius: 999rpx;
+  transition: all 0.25s;
 }
 
 .tab-active {
-  background: #48A888;
+  background-color: #2563eb;
+  background-image: linear-gradient(90deg, #3b82f6 0%, #2563eb 100%);
   color: #ffffff;
   font-weight: 600;
-}
-
-/* 图表卡片 */
-.chart-card {
-  background: #ffffff;
-  margin: 0 32rpx 24rpx;
-  padding: 28rpx;
-  border-radius: 20rpx;
-}
-
-.chart-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 16rpx;
-}
-
-.chart-title {
-  font-size: 30rpx;
-  font-weight: 600;
-  color: #1c1917;
-}
-
-.chart-unit {
-  font-size: 22rpx;
-  color: #a8a29e;
-}
-
-/* 图例 */
-.chart-legend {
-  display: flex;
-  gap: 32rpx;
-  margin-bottom: 24rpx;
-}
-
-.legend-item {
-  display: flex;
-  align-items: center;
-  font-size: 22rpx;
-  color: #78716c;
-}
-
-.legend-dot {
-  width: 16rpx;
-  height: 16rpx;
-  border-radius: 20rpx;
-  margin-right: 8rpx;
-}
-
-.legend-systolic {
-  background: #F76060;
-}
-
-.legend-diastolic {
-  background: #fbbf24;
-}
-
-/* 柱状图 */
-.bar-chart {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-around;
-  padding: 20rpx 0;
-  min-height: 240rpx;
-}
-
-.bar-group {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  flex: 1;
-}
-
-.bar-group-label {
-  font-size: 20rpx;
-  color: #a8a29e;
-  margin-bottom: 12rpx;
-}
-
-.bars {
-  display: flex;
-  align-items: flex-end;
-  gap: 8rpx;
-  height: 200rpx;
-}
-
-.bar {
-  width: 24rpx;
-  border-radius: 20rpx 20rpx 0 0;
-  position: relative;
-  min-height: 20rpx;
-  transition: height 0.5s ease;
-}
-
-.bar-systolic {
-  background: #F76060;
-}
-
-.bar-diastolic {
-  background: #fbbf24;
-}
-
-.bar-sugar {
-  width: 48rpx;
-  background: #48A888;
-}
-
-.bar-value {
-  position: absolute;
-  top: -28rpx;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 20rpx;
-  font-weight: 600;
-  color: #1c1917;
-  white-space: nowrap;
+  box-shadow: 0 6rpx 16rpx rgba(37, 99, 235, 0.24);
 }
 
 /* 记录列表 */
@@ -250,8 +142,8 @@ page {
 
 .section-title {
   font-size: 30rpx;
-  font-weight: 600;
-  color: #1c1917;
+  font-weight: 700;
+  color: #1e293b;
   margin-bottom: 20rpx;
 }
 
@@ -263,13 +155,15 @@ page {
 
 .record-item {
   background: #ffffff;
-  border-radius: 20rpx;
-  padding: 24rpx;
+  border-radius: 26rpx;
+  padding: 26rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.96);
+  box-shadow: 0 8rpx 22rpx rgba(30, 58, 138, 0.04);
 }
 
 .record-date {
   font-size: 24rpx;
-  color: #a8a29e;
+  color: #94a3b8;
   margin-bottom: 12rpx;
 }
 
@@ -287,14 +181,15 @@ page {
 
 .metric-tag {
   font-size: 24rpx;
-  color: #48A888;
-  background: #C7E8DC;
+  font-weight: 600;
+  color: #2563eb;
+  background: #EFF6FF;
   padding: 6rpx 16rpx;
-  border-radius: 20rpx;
+  border-radius: 999rpx;
 }
 
 .record-note {
   font-size: 24rpx;
-  color: #78716c;
+  color: #64748b;
   line-height: 1.5;
 }

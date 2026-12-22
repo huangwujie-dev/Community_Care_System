@@ -1,7 +1,7 @@
 <!-- 服务详情页 -->
 <view class="page">
   <!-- 自定义导航栏 -->
-  <navigation-bar title="服务详情" background="#F6F7F8" color="#1c1917" back="{{true}}" />
+  <navigation-bar title="服务详情" background="transparent" color="#1e293b" back="{{true}}" />
 
   <scroll-view class="detail-body" style="{{bodyHeight ? 'height:' + bodyHeight + 'px' : ''}}" scroll-y enable-flex show-scrollbar="{{false}}">
     <!-- 服务照片轮播：有照片时全宽轮播；无照片回退图标 -->
@@ -13,30 +13,30 @@
     <view wx:if="{{photos.length > 1}}" class="photo-dots">
       <view wx:for="{{photos}}" wx:key="*this" class="photo-dot {{photoIndex === index ? 'photo-dot--active' : ''}}"></view>
     </view>
-    <view wx:if="{{photos.length === 0}}" class="detail-icon">
-      <text class="detail-emoji">🛎</text>
+
+    <!-- 服务核心信息卡 -->
+    <view class="hero-info-card">
+      <view wx:if="{{photos.length === 0}}" class="detail-icon">
+        <text class="detail-emoji">🛎</text>
+      </view>
+      <text class="detail-name">{{serviceDetail.name}}</text>
+      <view class="detail-meta">
+        <text class="detail-price">{{serviceDetail.price}}</text>
+        <text class="detail-sales">已服务 {{serviceDetail.salesCount}}{{serviceDetail.unit}}</text>
+      </view>
+      <view class="provider-pill" wx:if="{{serviceDetail.providerName}}">
+        <text>机构：{{serviceDetail.providerName}}</text>
+      </view>
     </view>
-
-    <!-- 服务名称 -->
-    <text class="detail-name">{{serviceDetail.name}}</text>
-
-    <!-- 价格 + 真实销量 -->
-    <view class="detail-meta">
-      <text class="detail-price">{{serviceDetail.price}}</text>
-      <text class="detail-sales">已售 {{serviceDetail.salesCount}}{{serviceDetail.unit}}</text>
-    </view>
-
-    <!-- 分割线 -->
-    <view class="divider"></view>
 
     <!-- 服务描述 -->
-    <view class="section">
+    <view class="section info-card">
       <text class="section-title">服务介绍</text>
       <text class="section-desc">{{serviceDetail.description}}</text>
     </view>
 
     <!-- 服务商信息 -->
-    <view class="section" wx:if="{{serviceDetail.providerName}}">
+    <view class="section info-card" wx:if="{{serviceDetail.providerName}}">
       <text class="section-title">服务提供商</text>
       <text class="section-desc">{{serviceDetail.providerName}}</text>
     </view>
@@ -74,8 +74,8 @@
 
   <!-- 底部固定按钮 -->
   <view class="bottom-bar" style="padding-bottom: calc(20rpx + {{safeBottom}}px)">
-    <view class="btn-book" bindtap="openBooking">
-      <text>预约服务</text>
+    <view class="btn-book" hover-class="btn-press" bindtap="openBooking">
+      <text>立即预约服务</text>
     </view>
   </view>
 
@@ -160,7 +160,7 @@
       </view>
     </view>
 
-    <view class="booking-submit" bindtap="submitBooking">
+    <view class="booking-submit" hover-class="btn-press" bindtap="submitBooking">
       <text>确认预约</text>
     </view>
   </view>

@@ -1,5 +1,5 @@
 <!-- 导航栏固定在顶部，不随内容滚动 -->
-<navigation-bar title="公告详情" background="#F6F7F8" color="#1c1917" back="{{true}}" />
+<navigation-bar title="公告详情" color="#1e293b" back="{{true}}" />
 <!-- 下拉刷新 -->
 <scroll-view class="page-scroll" style="height: calc(100vh - 44px - {{statusBarHeight}}px)" scroll-y show-scrollbar="{{false}}"
              refresher-enabled="{{true}}" refresher-default-style="black"
@@ -12,6 +12,7 @@
       </view>
       <view class="detail-title">{{detail.title}}</view>
       <view class="detail-publisher" wx:if="{{detail.publisherName}}">发布者：{{detail.publisherName}}</view>
+      <image wx:if="{{imageUrl}}" class="detail-image" src="{{imageUrl}}" mode="widthFix" />
       <view class="detail-divider"></view>
       <text class="detail-content">{{detail.content || '（无正文内容）'}}</text>
     </view>

@@ -8,7 +8,7 @@
   data-tab="health"
 >
   <!-- 自定义导航栏 -->
-  <navigation-bar title="健康档案" background="#F6F7F8" color="#1c1917" back="{{false}}" />
+  <navigation-bar title="健康档案" background="transparent" color="#1e293b" back="{{false}}" />
 
   <!-- Skyline 铁律：页面级滚动不可靠，内容区必须用显式高度的 scroll-view 承载 -->
   <scroll-view
@@ -29,30 +29,37 @@
           <view class="user-name">{{userInfo.name}}</view>
           <view class="user-meta">{{userInfo.age}}岁 · {{userInfo.gender}}</view>
         </view>
+        <view class="user-badge">健康守护中</view>
       </view>
 
       <!-- 健康指标卡片（3列） -->
       <view class="metrics-row">
-        <view class="metric-card">
+        <view class="metric-card metric-card--bp">
+          <view class="metric-bar metric-bar--bp"></view>
           <view class="metric-label">血压</view>
-          <view class="metric-value">{{latestMetrics.bloodPressure}}</view>
+          <view class="metric-value metric-value--bp">{{latestMetrics.bloodPressure}}</view>
           <view class="metric-unit">mmHg</view>
         </view>
-        <view class="metric-card">
+        <view class="metric-card metric-card--sugar">
+          <view class="metric-bar metric-bar--sugar"></view>
           <view class="metric-label">血糖</view>
-          <view class="metric-value">{{latestMetrics.bloodSugar}}</view>
+          <view class="metric-value metric-value--sugar">{{latestMetrics.bloodSugar}}</view>
           <view class="metric-unit">mmol/L</view>
         </view>
-        <view class="metric-card">
+        <view class="metric-card metric-card--hr">
+          <view class="metric-bar metric-bar--hr"></view>
           <view class="metric-label">心率</view>
-          <view class="metric-value">{{latestMetrics.heartRate}}</view>
+          <view class="metric-value metric-value--hr">{{latestMetrics.heartRate}}</view>
           <view class="metric-unit">bpm</view>
         </view>
       </view>
 
       <!-- 健康记录时间线 -->
       <view class="section">
-        <view class="section-title">健康记录</view>
+        <view class="section-head">
+          <view class="section-bar"></view>
+          <text class="section-title">历史健康记录</text>
+        </view>
         <view class="timeline">
           <block wx:for="{{healthRecords}}" wx:key="id">
             <view class="timeline-item">
@@ -76,7 +83,7 @@
 
   <!-- 底部按钮（家属只读，不显示添加） -->
   <view class="bottom-bar" wx:if="{{!isFamily}}">
-    <button class="btn-add" bindtap="onAddRecord">添加记录</button>
+    <button class="btn-add" hover-class="btn-press" bindtap="onAddRecord">＋ 添加健康记录</button>
   </view>
 
   <!-- 编辑记录弹层：从底部上滑出现，顶部短横线可下拉关闭 -->

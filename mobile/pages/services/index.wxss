@@ -1,20 +1,20 @@
-/* 服务预约页样式 */
+/* 服务预约页样式（清透蓝白几何光影风格） */
 
 .page {
   display: flex;
   flex-direction: column;
-  /* 必须是确定高度：Skyline 下 scroll-view 的高度由父级确定高度参与计算，
-     用 min-height 会导致下方 flex 横向撑开的 scroll-view 高度为 0，列表整块不渲染 */
   height: 100vh;
-  background-color: #F6F7F8;
+  background-color: #F4F6FA;
+  background-image: linear-gradient(180deg, #B5D2FF 0%, #D4E5FF 200rpx, #EAF2FF 360rpx, #F4F6FA 520rpx);
 }
 
-/* 搜索框 */
+/* 搜索框：保持总高度 120rpx（24 + 72 + 24）以匹配下方 calc */
 .search-bar {
   display: flex;
   align-items: center;
-  padding: 32rpx 24rpx 16rpx;
-  background-color: #ffffff;
+  padding: 24rpx 24rpx 24rpx;
+  background-color: rgba(255, 255, 255, 0.56);
+  border-bottom: 1rpx solid rgba(255, 255, 255, 0.72);
 }
 
 .search-input {
@@ -22,47 +22,50 @@
   display: flex;
   align-items: center;
   height: 72rpx;
-  padding: 0 24rpx;
-  background-color: #F2EDE7;
-  border-radius: 20rpx;
+  padding: 0 26rpx;
+  background-color: rgba(255, 255, 255, 0.94);
+  border: 1rpx solid rgba(37, 99, 235, 0.12);
+  border-radius: 999rpx;
 }
 
 /* 发布需求按钮 */
 .demand-btn {
   flex-shrink: 0;
   margin-left: 16rpx;
-  padding: 0 24rpx;
+  padding: 0 26rpx;
   height: 72rpx;
   line-height: 72rpx;
-  background-color: #48A888;
-  border-radius: 20rpx;
+  background-color: #2563eb;
+  background-image: linear-gradient(90deg, #3b82f6 0%, #2563eb 100%);
+  border-radius: 999rpx;
   font-size: 26rpx;
   color: #ffffff;
-  font-weight: 500;
+  font-weight: 600;
   white-space: nowrap;
+  box-shadow: 0 6rpx 16rpx rgba(37, 99, 235, 0.24);
 }
 
 /* 按压反馈：Skyline 不支持 :active，改用 hover-class */
 .demand-btn-hover {
-  opacity: 0.85;
+  transform: scale(0.96);
 }
 
 .search-icon {
   width: 32rpx;
   height: 32rpx;
   margin-right: 12rpx;
-  opacity: 0.4;
+  opacity: 0.45;
 }
 
 .search-input input {
   flex: 1;
   font-size: 28rpx;
-  color: #1c1917;
+  color: #1e293b;
   height: 100%;
 }
 
 .search-placeholder {
-  color: #78716c;
+  color: #94a3b8;
   font-size: 28rpx;
 }
 
@@ -74,21 +77,17 @@
   flex-direction: row;
   height: calc(100vh - 120rpx - 44px);
   height: calc(100vh - 120rpx - 44px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-  background-color: #F6F7F8;
+  background-color: #F4F6FA;
   overflow: hidden;
 }
 
-/* 左侧分类导航（竖向滚动）
-   Skyline 下 scroll-view 必须有「确定高度」：只写 height:100% 依赖父级继承时，
-   flex item 的百分比高度可能被算成 0，整条侧栏不渲染（表现为侧边栏消失）。
-   这里直接写与 .body 相同的 calc 兜底，并由 onReady 实测值以行内样式覆盖 */
 .category-sidebar {
   flex-shrink: 0;
-  width: 180rpx;
+  width: 184rpx;
   height: calc(100vh - 120rpx - 44px);
   height: calc(100vh - 120rpx - 44px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-  background-color: #F2EDE7;
-  border-right: 1rpx solid #efeeec;
+  background-color: #EAF0FA;
+  border-right: 1rpx solid #DCE6F7;
   box-sizing: border-box;
 }
 
@@ -124,28 +123,25 @@
   flex: 1;
   font-size: 28rpx;
   line-height: 36rpx;
-  color: #57534e;
+  color: #475569;
   text-align: center;
   word-break: break-all;
 }
 
 .category-item--active {
-  background-color: #F6F7F8;
+  background-color: #F4F6FA;
 }
 
 .category-item--active .category-item__bar {
-  background-color: #48A888;
+  background-color: #2563eb;
 }
 
 .category-item--active .category-item__text {
-  color: #48A888;
-  font-weight: 600;
+  color: #2563eb;
+  font-weight: 700;
 }
 
-/* 右侧服务列表
-   竖向滚动的 scroll-view 必须有明确高度（Skyline 按需渲染，高度为 0 时内容不绘制）。
-   与左侧分类栏一样写显式 calc 兜底，不依赖 height:100% 继承；
-   onReady 实测值会以行内样式覆盖它 */
+/* 右侧服务列表 */
 .service-list {
   flex: 1;
   min-width: 0;
@@ -155,20 +151,22 @@
   box-sizing: border-box;
 }
 
-/* 服务卡片（已去掉右侧「预约」按钮，整卡可点进详情） */
+/* 服务卡片 */
 .service-card {
   display: flex;
   align-items: center;
   padding: 24rpx;
   margin-bottom: 20rpx;
   background-color: #ffffff;
-  border-radius: 20rpx;
-  transition: box-shadow 0.2s;
+  border-radius: 26rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.96);
+  box-shadow: 0 8rpx 24rpx rgba(30, 58, 138, 0.05);
   box-sizing: border-box;
 }
 
 .service-card-hover {
-  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.1);
+  transform: scale(0.99);
+  background-color: #F8FAFF;
 }
 
 .service-card__left {
@@ -187,23 +185,17 @@
   height: 88rpx;
   margin-right: 20rpx;
   border-radius: 50%;
-  background-color: rgba(13, 148, 136, 0.1);
+  background-color: #EFF6FF;
   flex-shrink: 0;
 }
 
-.service-card__icon image {
-  width: 48rpx;
-  height: 48rpx;
-}
-
-/* 有服务照片时：首图作为封面（圆角方形，占卡片左侧视觉主体） */
 .service-card__photo {
   width: 148rpx;
   height: 148rpx;
   margin-right: 20rpx;
   border-radius: 20rpx;
   flex-shrink: 0;
-  background-color: #F2EDE7;
+  background-color: #EFF6FF;
   display: block;
 }
 
@@ -221,7 +213,7 @@
 .service-card__name {
   font-size: 30rpx;
   font-weight: 600;
-  color: #1c1917;
+  color: #1e293b;
   margin-bottom: 8rpx;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -230,7 +222,7 @@
 
 .service-card__desc {
   font-size: 24rpx;
-  color: #78716c;
+  color: #64748b;
   margin-bottom: 10rpx;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -240,12 +232,13 @@
 /* 服务商机构名 */
 .service-card__provider {
   align-self: flex-start;
-  padding: 2rpx 12rpx;
+  padding: 4rpx 14rpx;
   margin-bottom: 10rpx;
-  background-color: #E9F5F1;
-  border-radius: 20rpx;
+  background-color: #EFF6FF;
+  border-radius: 999rpx;
   font-size: 20rpx;
-  color: #48A888;
+  font-weight: 600;
+  color: #2563eb;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -261,19 +254,18 @@
 }
 
 .service-card__price {
-  font-size: 28rpx;
-  font-weight: 600;
-  color: #48A888;
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #ef4444;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-/* 真实销量：该服务的未取消工单数 */
 .service-card__sales {
   flex-shrink: 0;
   margin-left: 12rpx;
   font-size: 22rpx;
-  color: #78716c;
+  color: #94a3b8;
 }
 
 /* 空状态 */
@@ -283,7 +275,7 @@
   justify-content: center;
   padding: 120rpx 0;
   font-size: 28rpx;
-  color: #78716c;
+  color: #94a3b8;
   text-align: center;
 }
 
@@ -292,10 +284,10 @@
   display: flex;
   align-items: center;
   gap: 12rpx;
-  margin: 0 0 8rpx;
+  margin: 0 0 16rpx;
   padding: 20rpx 24rpx;
-  background: #fffbeb;
-  border: 2rpx solid #fde68a;
+  background: #EFF6FF;
+  border: 1rpx solid #BFDBFE;
   border-radius: 20rpx;
 }
 
@@ -309,5 +301,5 @@
   min-width: 0;
   font-size: 24rpx;
   line-height: 34rpx;
-  color: #b45309;
+  color: #1d4ed8;
 }

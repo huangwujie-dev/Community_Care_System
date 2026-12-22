@@ -154,6 +154,33 @@ public class FileController {
     public R<Map<String, Object>> uploadServiceImage(@RequestParam("file") MultipartFile file,
                                                      @RequestHeader(value = "X-User-Id", required = false) String userIdHeader,
                                                      @RequestHeader(value = "X-User-Role", required = false) String roleHeader) {
+        return storeProviderImage(file, "service", "服务照片", userIdHeader, roleHeader);
+    }
+
+    /**
+     * 上传公告封面图（平台/服务商发布社区公告时用）
+     *
+     * <p>落盘 upload/notice/yyyy/MM/uuid.ext，数据库不在此处写入——
+     * 前端拿到返回的相对路径后随公告表单（care_announcement.image）一起保存，
+     * 小程序首页内容流按该路径渲染大图/缩略图。仅放行图片类型，单文件上限 5MB；
+     * 与服务照片同样只允许服务商(3)/平台运营(9)，与公告发布权限一致。</p>
+     */
+    @PostMapping("/noticeImage/upload")
+    public R<Map<String, Object>> uploadNoticeImage(@RequestParam("file") MultipartFile file,
+                                                    @RequestHeader(value = "X-User-Id", required = false) String userIdHeader,
+                                                    @RequestHeader(value = "X-User-Role", required = false) String roleHeader) {
+        return storeProviderImage(file, "notice", "公告图片", userIdHeader, roleHeader);
+    }
+
+    /**
+     * 服务商/平台图片通用上传：身份校验 → 图片校验 → 压缩 → 落盘 upload/{subDir}/yyyy/MM/
+     *
+     * @param subDir     上传子目录（service 服务照片 / notice 公告图片）
+     * @param actionName 权限不足时的提示语主体（如「无权上传服务照片」）
+     * @return 成功时 data 含 path（入库相对路径）与 url（前端拼接用），二者相同
+     */
+    private R<Map<String, Object>> storeProviderImage(MultipartFile file, String subDir, String actionName,
+                                                      String userIdHeader, String roleHeader) {
         // ---- 身份校验：服务商或平台运营 ----
         try {
             Long.parseLong(userIdHeader == null ? "" : userIdHeader.trim());
@@ -167,7 +194,7 @@ public class FileController {
             role = -1;
         }
         if (role != 3 && role != 9) {
-            return R.error(403, "无权上传服务照片");
+            return R.error(403, "无权上传" + actionName);
         }
 
         // ---- 文件校验 ----
@@ -189,9 +216,8 @@ public class FileController {
             return R.error(400, "仅支持 png/jpg/webp/gif 图片");
         }
 
-        // ---- 落盘：upload/service/yyyy/MM/uuid.ext（按内容分目录，与头像 avatar 区分） ----
-        // 先压缩：PC 上传的手机原图（PNG）可达 5MB，小程序服务预约页加载极慢；
-        // 压缩成功则存 JPEG（.jpg，通常 100~300KB），失败（webp/gif/无收益）存原文件
+        // ---- 先压缩：PC 上传的手机原图（PNG）可达 5MB，小程序加载极慢；
+        // 压缩成功则存 JPEG（.jpg，通常 100~300KB），失败（webp/gif/无收益）存原文件 ----
         byte[] compressed = null;
         try {
             compressed = ImageCompressor.compress(raw);
@@ -204,11 +230,11 @@ public class FileController {
         try {
             String dateDir = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy/MM"));
             String fileName = UUID.randomUUID().toString().replace("-", "") + ext;
-            relPath = "/upload/service/" + dateDir + "/" + fileName;
+            relPath = "/upload/" + subDir + "/" + dateDir + "/" + fileName;
 
             // 上传根目录转绝对路径：transferTo 的相对路径会落到 Tomcat 临时目录，必须显式绝对化
             Path root = UploadPathUtil.resolveRoot(uploadDir);
-            Path dir = root.resolve("service").resolve(dateDir);
+            Path dir = root.resolve(subDir).resolve(dateDir);
             Files.createDirectories(dir);
             Path dest = dir.resolve(fileName).normalize();
             // 防路径穿越：最终文件必须位于上传根目录内

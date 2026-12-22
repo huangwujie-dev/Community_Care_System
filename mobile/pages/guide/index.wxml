@@ -1,0 +1,56 @@
+<!-- 导航栏固定在顶部，只有内容区滚动 -->
+<navigation-bar title="使用指南" color="#1e293b" back="{{true}}" />
+<scroll-view class="page-scroll" style="height: calc(100vh - 44px - {{statusBarHeight}}px - {{safeBottom}}px)" scroll-y show-scrollbar="{{false}}">
+  <view class="page">
+
+    <!-- 顶部引导：一句话说清这页是干什么的 -->
+    <view class="guide-hero">
+      <view class="hero-title">线上养老服务指南</view>
+      <view class="hero-sub">点标题展开步骤，照着做就行</view>
+      <view class="hero-steps">
+        <view class="hero-chip">选服务</view>
+        <view class="hero-chip__sep">›</view>
+        <view class="hero-chip">约时间</view>
+        <view class="hero-chip__sep">›</view>
+        <view class="hero-chip">等服务上门</view>
+      </view>
+    </view>
+
+    <!-- 操作步骤：手风琴，默认展开第一条 -->
+    <view class="step-card" wx:for="{{sections}}" wx:key="key">
+      <view class="step-head" hover-class="step-head--hover" data-key="{{item.key}}" bindtap="onToggle">
+        <view class="step-no">{{index + 1}}</view>
+        <view class="step-copy">
+          <view class="step-title">{{item.title}}</view>
+          <view class="step-brief">{{item.brief}}</view>
+        </view>
+        <view class="step-arrow {{openKey === item.key ? 'step-arrow--open' : ''}}">›</view>
+      </view>
+
+      <view class="step-body" wx:if="{{openKey === item.key}}">
+        <view class="step-line" wx:for="{{item.steps}}" wx:for-item="step" wx:key="*this">
+          <view class="step-dot"></view>
+          <text class="step-text">{{step}}</text>
+        </view>
+        <view class="step-action" wx:if="{{item.action}}" hover-class="step-action--hover"
+              data-kind="{{item.action.kind}}" data-value="{{item.action.value}}" bindtap="onAction">
+          <text class="step-action__label">{{item.action.label}}</text>
+          <text class="step-action__arrow">›</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 常见问题 -->
+    <view class="faq-card">
+      <view class="faq-head">常见问题</view>
+      <view class="faq-item" wx:for="{{faq}}" wx:key="q">
+        <view class="faq-q">{{item.q}}</view>
+        <view class="faq-a">{{item.a}}</view>
+      </view>
+    </view>
+
+    <view class="foot-tip">还有不懂的，点底栏中间那颗机器人问 AI助手，或者打社区电话。</view>
+
+    <view class="bottom-placeholder"></view>
+  </view>
+</scroll-view>

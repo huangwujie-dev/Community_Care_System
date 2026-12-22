@@ -1,21 +1,28 @@
-<!-- 底部自定义 tabBar
-     · 每一项用 catchtap 读 dataset.key（命中项本身时最精确）
-     · 根节点再兜一层 bindtap：手指落在项之外（安全区留白、项之间、图标与文字的行间隙）时
-       也能按 x 坐标算出目标 tab，保证整条底栏任何位置都能切页
-     · 5 个入口外观完全一致（图标 + 文字）。SOS 只是位置在中间，
-       它不占 swiper 页（item.pane=false），点了由 tabs.go() 按角色分派：
-       老人端进紧急求助页，家属端直接拨社区电话 -->
+<!-- 底部自定义 tabBar：清透蓝白毛玻璃悬浮坞 + 3D 双层渐变图标 + 中央凸起的机器人圆章
+     中间那颗（老人端「助手」/ 家属端「呼叫」）不是普通图标：圆章上半截探出栏沿，
+     像从底栏里长出来的机器人 —— 见 wxss 的 .tabbar-item--raised -->
 <view class="tabbar" bindtap="onBarTap">
   <view
     wx:for="{{tabs}}"
     wx:key="key"
-    class="tabbar-item {{current === item.key ? 'active' : ''}}"
+    class="tabbar-item {{current === item.key ? 'active' : ''}} {{item.raised ? 'tabbar-item--raised' : ''}} {{item.key === 'sos' ? 'tabbar-item--sos' : ''}}"
     hover-class="tabbar-item--hover"
     data-key="{{item.key}}"
     data-path="{{item.path}}"
     catchtap="onSwitch"
   >
-    <image class="tabbar-icon" src="{{current === item.key ? item.iconActive : item.icon}}" mode="aspectFit" />
+    <view class="tabbar-icon-wrap">
+      <!-- 老人端中间：只放机器人主体（agent.png 是透明底 PNG，边缘已去灰边），
+           不套圆章、不给底色 —— 底栏的蓝玻璃从身体两侧透过去。
+           家属端中间仍是红色圆章里的电话图标，走下面那个 tabbar-icon -->
+      <image
+        wx:if="{{item.key === 'agent'}}"
+        class="tabbar-bot"
+        src="/images/agent.png"
+        mode="aspectFit"
+      />
+      <view wx:else class="tabbar-icon tabbar-icon--{{item.key}} {{current === item.key ? 'is-active' : ''}}"></view>
+    </view>
     <text class="tabbar-label">{{item.label}}</text>
   </view>
 </view>

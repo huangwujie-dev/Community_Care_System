@@ -1,7 +1,7 @@
 <!-- 家属关怀页 -->
 <view class="page">
   <!-- 自定义导航栏 -->
-  <navigation-bar title="家属关怀" background="#F6F7F8" color="#1c1917" back="{{true}}" />
+  <navigation-bar title="家属关怀" background="transparent" color="#1e293b" back="{{true}}" />
 
   <scroll-view class="elderly-scroll" style="height: calc(100vh - 64px - {{statusBarHeight}}px)" scroll-y enable-flex show-scrollbar="{{false}}">
     <!-- 空状态 -->

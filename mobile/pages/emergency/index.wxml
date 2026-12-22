@@ -2,7 +2,7 @@
      底部常驻自定义 tabBar（与其它 tab 页一致），点底栏「SOS」进本页后底栏仍在 -->
 <view class="page">
   <!-- 自定义导航栏（无返回箭头：出口统一走底部常驻 tabBar） -->
-  <navigation-bar title="紧急求助" background="#F6F7F8" color="#1c1917" back="{{false}}" />
+  <navigation-bar title="紧急求助" background="transparent" color="#1e293b" back="{{false}}" />
 
   <!-- Skyline 铁律：页面级滚动不可靠，内容区必须用显式高度的 scroll-view 承载
        高度里额外减掉 100rpx（底栏高度），避免末尾内容被常驻底栏遮住 -->
@@ -26,13 +26,15 @@
 
       <!-- 呼叫社区：主操作 -->
       <view class="card call-card">
-        <view
-          class="call-circle"
-          hover-class="call-circle--hover"
-          bindtap="onNotifyCommunity"
-        >
-          <text class="call-icon">📞</text>
-          <text class="call-label">{{notifying ? '呼叫中' : '呼叫社区'}}</text>
+        <view class="call-halo">
+          <view
+            class="call-circle"
+            hover-class="call-circle--hover"
+            bindtap="onNotifyCommunity"
+          >
+            <text class="call-icon">📞</text>
+            <text class="call-label">{{notifying ? '呼叫中' : '呼叫社区'}}</text>
+          </view>
         </view>
         <view class="call-meta">
           <text class="call-org">{{providerText || '社区服务商'}}</text>
@@ -49,7 +51,7 @@
       <view class="card contacts-card">
         <view class="contacts-header">
           <text class="contacts-title">已绑定紧急联系人</text>
-          <text class="contacts-manage" catchtap="onManageContacts">管理 ></text>
+          <text class="contacts-manage" catchtap="onManageContacts">管理 ›</text>
         </view>
 
         <view class="contacts-list" wx:if="{{emergencyContacts.length > 0}}">
@@ -69,12 +71,13 @@
 
         <view class="contacts-empty" wx:else hover-class="contacts-empty--hover" bindtap="onManageContacts">
           <text class="contacts-empty-text">暂无绑定紧急联系人，请到「紧急联系人」中添加</text>
-          <text class="contacts-empty-link">去添加 ></text>
+          <text class="contacts-empty-link">去添加 ›</text>
         </view>
       </view>
     </view>
   </scroll-view>
 
-  <!-- 底栏常驻：current=sos 时点自己不跳转，点其它 tab 回容器页 -->
-  <tab-bar current="sos" />
+  <!-- 底栏常驻：这页不再占底栏位置（中间那颗已换成「助手」），所以不高亮任何一项；
+       点底栏任意 tab 回容器页（家属端中间那颗仍是「呼叫」，会高亮） -->
+  <tab-bar current="" />
 </view>

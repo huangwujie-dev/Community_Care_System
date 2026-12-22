@@ -1,3 +1,5 @@
+const nav = require('../../utils/nav.js')
+
 Component({
   options: {
     multipleSlots: true // 在组件定义时的选项中启用多slot支持
@@ -108,12 +110,10 @@ Component({
     },
     back() {
       const data = this.data
-      if (data.delta) {
-        wx.navigateBack({
-          delta: data.delta
-        })
-      }
-      this.triggerEvent('back', { delta: data.delta }, {})
+      const delta = data.delta || 1
+      // 栈里没有上一页时回首页，避免 wx.navigateBack 直接把小程序退掉（见 utils/nav.js）
+      nav.back(delta)
+      this.triggerEvent('back', { delta }, {})
     }
   },
 })

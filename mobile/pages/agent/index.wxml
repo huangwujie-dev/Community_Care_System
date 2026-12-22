@@ -3,11 +3,11 @@
      background 是组件的属性，会写到 inner 的行内样式上，状态栏那截也一起变白；
      color 保持深色（#1c1917），白底上才读得清。 -->
 <navigation-bar background="#ffffff" color="#1c1917" back="{{true}}">
-  <!-- 标题与「···」都放在 center 槽里：「···」用绝对定位贴在标题左侧，不占布局宽度，
-       所以标题仍精确居中在屏幕中线上（放 right 槽会贴着微信胶囊，且标题会偏左）。
+  <!-- 标题「AI助手」与它下面的「···」（清屏 / 新建会话）都在 center 槽里竖排：
+       标题在上、三点在下，整列相对屏幕中线居中（左右没有别的元素，不需要偏移）。
        注意：用了 center 槽就不能再传 title 属性（组件里 title 有值时 center 槽不渲染）。 -->
   <view slot="center" class="nav-center">
-    <text class="nav-center__title">智能助手</text>
+    <text class="nav-center__title">AI助手</text>
     <view class="nav-more"
           bindtap="onMore"
           hover-class="nav-more--hover"
@@ -38,6 +38,7 @@
       <text class="intro__title">您好，我是社区养老助手</text>
       <text class="intro__desc">可以直接跟我说要办的事，比如预约服务、查订单、改地址。</text>
       <view class="intro__example"
+            hover-class="intro__example--hover"
             wx:for="{{examples}}"
             wx:key="*this"
             data-text="{{item}}"
@@ -56,7 +57,7 @@
            src="{{userAvatar}}"
            mode="aspectFill" />
     <view class="msg__avatar msg__avatar--bot" wx:else>
-      <image class="msg__avatar-bot" src="/images/agent1.png" mode="aspectFit" />
+      <image class="msg__avatar-bot" src="/images/agent.png" mode="aspectFit" />
     </view>
     <view class="msg__bubble {{item.hasTable ? 'msg__bubble--wide' : ''}}">
       <block wx:for="{{item.blocks}}" wx:for-item="blk" wx:key="index">
@@ -128,7 +129,7 @@
   </view>
 
   <!-- 下单成功后的订单入口 -->
-  <view class="orders-link" wx:if="{{showOrdersLink}}" bindtap="onOpenOrders">
+  <view class="orders-link" hover-class="orders-link--hover" wx:if="{{showOrdersLink}}" bindtap="onOpenOrders">
     <text class="orders-link__text">查看我的订单</text>
     <text class="orders-link__arrow">›</text>
   </view>

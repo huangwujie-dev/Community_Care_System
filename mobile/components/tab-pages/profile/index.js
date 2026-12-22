@@ -124,10 +124,6 @@ Component(toComponent({
     }
   },
 
-  goBack() {
-    wx.navigateBack();
-  },
-
   /**
    * 点击昵称：修改昵称
    * 落库（PUT /user/update）+ 同步本地缓存 → 首页问候语、健康档案姓名等所有读缓存处自动跟随

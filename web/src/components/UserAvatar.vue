@@ -29,7 +29,7 @@ import { UserFilled, Camera, Loading } from '@element-plus/icons-vue'
 import { uploadAvatar, FILE_BASE } from '../api'
 import { getAuth, saveAuth } from '../auth'
 
-const props = defineProps({
+defineProps({
   /** 头像边长（px），与 el-avatar 的 size 同义 */
   size: { type: Number, default: 32 }
 })

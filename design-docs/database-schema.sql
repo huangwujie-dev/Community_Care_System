@@ -40,6 +40,7 @@ CREATE TABLE `care_user` (
   `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uk_user_phone` (`phone`),
+  UNIQUE KEY `uk_user_id_card` (`id_card`),
   KEY `idx_user_role_status` (`role`, `status`),
   KEY `idx_user_community` (`community_id`),
   KEY `idx_user_provider` (`provider_id`)
@@ -157,11 +158,11 @@ CREATE TABLE `care_work_order` (
   `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uk_order_no` (`order_no`),
-  KEY `idx_order_elderly` (`elderly_user_id`),
-  KEY `idx_order_provider` (`provider_id`),
+  KEY `idx_order_elderly_created` (`elderly_user_id`, `created_at`),
+  KEY `idx_order_provider_status` (`provider_id`, `status`),
   KEY `idx_order_status` (`status`),
   KEY `idx_order_appointment` (`appointment_date`),
-  KEY `idx_order_community` (`community_id`)
+  KEY `idx_order_community_status_date` (`community_id`, `status`, `appointment_date`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='工单/订单表';
 
 -- 10. 工单状态流转日志
@@ -175,7 +176,7 @@ CREATE TABLE `care_work_order_log` (
   `note` VARCHAR(500) DEFAULT NULL,
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
-  KEY `idx_log_order` (`order_id`)
+  KEY `idx_log_order_id` (`order_id`, `id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='工单状态日志';
 
 -- 11. 健康档案
@@ -191,7 +192,7 @@ CREATE TABLE `care_health_record` (
   `notes` VARCHAR(500) DEFAULT NULL COMMENT '备注',
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
-  KEY `idx_health_user` (`user_id`),
+  KEY `idx_health_user_date` (`user_id`, `record_date`),
   KEY `idx_health_date` (`record_date`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='健康档案';
 
@@ -203,8 +204,8 @@ CREATE TABLE `care_emergency_event` (
   `status` TINYINT NOT NULL DEFAULT 0 COMMENT '0待处理 1处理中 2已处理 3误报',
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
-  KEY `idx_emergency_user` (`user_id`),
-  KEY `idx_emergency_status` (`status`)
+  KEY `idx_emergency_user_time` (`user_id`, `created_at`),
+  KEY `idx_emergency_status_time` (`status`, `created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='紧急求助事件';
 
 -- 12.1 紧急联系人（小程序「我的紧急联系人」页：手机号直接绑定，可改可删，SOS 页展示）
@@ -236,7 +237,8 @@ CREATE TABLE `care_evaluation` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `uk_eval_order` (`order_id`),
   KEY `idx_eval_provider` (`to_provider_id`),
-  KEY `idx_eval_rating` (`rating`)
+  KEY `idx_eval_rating` (`rating`),
+  KEY `idx_eval_from` (`from_user_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='评价与投诉';
 
 -- 14. 通知消息
@@ -268,6 +270,7 @@ CREATE TABLE `care_announcement` (
   `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键ID',
   `title` VARCHAR(200) NOT NULL COMMENT '公告标题',
   `content` TEXT COMMENT '公告内容',
+  `image` VARCHAR(255) DEFAULT NULL COMMENT '公告封面图相对路径，如 /upload/notice/2026/12/x.jpg',
   `type` VARCHAR(20) NOT NULL DEFAULT '通知' COMMENT '公告类型：通知/活动/提醒',
   `publisher_id` BIGINT DEFAULT NULL COMMENT '发布人用户ID',
   `publisher_name` VARCHAR(50) DEFAULT NULL COMMENT '发布人姓名',

@@ -1,7 +1,6 @@
 // 登录注册页面
 // 接口基地址动态取自 utils/api.js（支持自动探测 IP + 登录页底部手动切换）
 const api = require('../../utils/api.js')
-const family = require('../../utils/family.js')
 const tabs = require('../../utils/tabs.js')
 
 const safeArea = require('../../utils/safe-area.js')
@@ -87,10 +86,6 @@ Page({
 
   onIdCardInput(e) {
     this.setData({ idCard: e.detail.value })
-  },
-
-  onSelectRole(e) {
-    this.setData({ role: Number(e.currentTarget.dataset.role) })
   },
 
   // 切换登录方式：验证码 / 密码

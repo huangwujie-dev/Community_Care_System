@@ -3,7 +3,7 @@
 </template>
 
 <script setup>
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import * as echarts from 'echarts/core'
 import { BarChart, LineChart, PieChart } from 'echarts/charts'
 import {
@@ -31,7 +31,7 @@ const props = defineProps({
   height: { type: [Number, String], default: 280 }
 })
 
-const boxHeight = typeof props.height === 'number' ? `${props.height}px` : props.height
+const boxHeight = computed(() => (typeof props.height === 'number' ? `${props.height}px` : props.height))
 
 const elRef = ref(null)
 let chart = null

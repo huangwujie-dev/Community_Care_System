@@ -193,9 +193,5 @@ Component(toComponent({
   /** 弹层保存成功：重新拉取列表（弹层自己会收起） */
   onRecordSaved() {
     this.loadHealthRecords()
-  },
-
-  goBack() {
-    wx.navigateBack()
   }
 }))

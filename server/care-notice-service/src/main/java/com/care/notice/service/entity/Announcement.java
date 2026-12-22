@@ -32,6 +32,13 @@ public class Announcement implements java.io.Serializable {
     @TableField(value = "content")
     private String content;
 
+    /**
+     * 公告封面图相对路径，如 /upload/notice/2026/12/x.jpg
+     * 发布时由 PC 端上传接口返回，小程序首页内容流首条按大图、后续按缩略图展示
+     */
+    @TableField(value = "image")
+    private String image;
+
     /** 公告类型：通知/活动/提醒 */
     @TableField(value = "type")
     private String type;

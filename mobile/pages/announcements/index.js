@@ -46,7 +46,9 @@ Page({
         title: item.title || '',
         summary: String(item.content || '').replace(/\s+/g, ' ').substring(0, 60),
         publisher: item.publisherName || '平台运营',
-        time: String(item.publishTime || item.createTime || '').replace('T', ' ').substring(0, 16)
+        time: String(item.publishTime || item.createTime || '').replace('T', ' ').substring(0, 16),
+        // 公告封面图（后端 image 相对路径），无图则不渲染缩略图
+        cover: item.image ? api.resolveFileUrl(item.image) : ''
       }))
       this._loaded = true
       this.setData({ list, loaded: true })

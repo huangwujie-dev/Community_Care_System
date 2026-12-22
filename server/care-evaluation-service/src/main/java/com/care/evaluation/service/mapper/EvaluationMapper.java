@@ -3,6 +3,7 @@ package com.care.evaluation.service.mapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.care.evaluation.service.dto.EvaluationVO;
 import com.care.evaluation.service.entity.Evaluation;
+import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
@@ -74,4 +75,17 @@ public interface EvaluationMapper extends BaseMapper<Evaluation> {
      */
     @Update("UPDATE care_work_order SET status = 5 WHERE id = #{orderId} AND status = 4")
     int completeWorkOrder(@Param("orderId") Long orderId);
+
+    /**
+     * 补写「评价完成 → 工单已完成」的状态日志。
+     *
+     * <p>状态是被本服务直接改写的，若不补日志，订单服务里的工单详情会出现
+     * 「状态=已完成、最后一条日志却停在待评价」的矛盾，出问题无法追溯。</p>
+     *
+     * @param orderId    工单ID
+     * @param operatorId 操作人（提交评价的老人或家属）
+     */
+    @Insert("INSERT INTO care_work_order_log (order_id, old_status, new_status, operator_id, operator_type, note) " +
+            "VALUES (#{orderId}, 4, 5, #{operatorId}, 3, '提交评价，系统自动结单')")
+    int insertCompleteLog(@Param("orderId") Long orderId, @Param("operatorId") Long operatorId);
 }

@@ -16,20 +16,24 @@ Page({
     location: null,
     reportError: false,
     // 社区服务商联系方式（数据库 care_provider）
-    provider: null,
     communityPhone: '',
-    providerText: '',
-    providerContactText: ''
+    providerText: ''
   },
 
   onLoad() {
-    // 进入紧急求助页即自动触发一次 SOS 上报（页面上的「呼叫社区」按钮可再次上报）
     this.loadEmergencyContacts()
     this.loadCommunityContact()
-    this.triggerSOS()
+    // 注意：不在这里上报 SOS —— 容器页会预挂载相邻页（首页时订单已挂载，
+    // 在订单页时本页也被挂载），attached 时上报会在用户还没看到这页时就发告警。
+    // 真正「进入本页」由 onShow 判定（独立页用法同样会走 onShow）。
   },
 
   onShow() {
+    // 首次真正进入本页才自动上报一次 SOS（之后由页面上的「呼叫社区」按钮手动再次上报）
+    if (!this._sosReported) {
+      this._sosReported = true
+      this.triggerSOS()
+    }
     // 返回本页即解锁导航
     nav.reset()
     // 从「我的紧急联系人」页返回后刷新，保证下方列表是最新的；等转场结束再刷新
@@ -71,10 +75,8 @@ Page({
       if (!d || !d.contactPhone) return
       const phone = String(d.contactPhone)
       this.setData({
-        provider: d,
         communityPhone: phone,
-        providerText: '社区服务商：' + (d.orgName || ''),
-        providerContactText: (d.contactName ? d.contactName + ' · ' : '') + phone
+        providerText: '社区服务商：' + (d.orgName || '')
       })
     }).catch(() => {
       // 取不到电话不影响其它功能，点击时再提示

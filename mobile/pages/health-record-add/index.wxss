@@ -1,40 +1,43 @@
 .page {
-  /* Skyline 铁律：必须是 height 而非 min-height，否则页面被锁在一屏、溢出内容滑不动 */
   height: 100vh;
-  background: #f5f7f6;
+  background-color: #F4F6FA;
+  background-image: linear-gradient(180deg, #B5D2FF 0%, #D4E5FF 200rpx, #EAF2FF 380rpx, #F4F6FA 560rpx);
 }
 
-/* 竖向 scroll-view 的兜底高度（行内样式会按安全区动态覆盖） */
 .form-scroll {
   height: calc(100vh - 44px);
 }
 
 .form {
-  padding: 24rpx 32rpx;
+  padding: 24rpx 32rpx 48rpx;
 }
 
 .form-item {
-  background: #fff;
-  border-radius: 20rpx;
-  padding: 24rpx;
+  background: #ffffff;
+  border-radius: 26rpx;
+  padding: 26rpx 28rpx;
   margin-bottom: 20rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.96);
+  box-shadow: 0 8rpx 22rpx rgba(30, 58, 138, 0.05);
 }
 
 .label {
   display: block;
   font-size: 28rpx;
-  color: #78716c;
+  font-weight: 500;
+  color: #475569;
   margin-bottom: 12rpx;
 }
 
 .input {
   font-size: 32rpx;
+  color: #1e293b;
   padding: 8rpx 0;
 }
 
 .picker {
   font-size: 32rpx;
-  color: #1c1917;
+  color: #1e293b;
 }
 
 /* 记录时间：日期与时分并排，各占一半 */
@@ -46,7 +49,8 @@
 .dt-cell {
   flex: 1;
   min-width: 0;
-  background: #f5f7f6;
+  background: #F5F8FF;
+  border: 1rpx solid #E2ECFF;
   border-radius: 20rpx;
   padding: 16rpx 20rpx;
   box-sizing: border-box;
@@ -59,7 +63,7 @@
 .dt-hint {
   display: block;
   font-size: 22rpx;
-  color: #a8a29e;
+  color: #94a3b8;
   margin-top: 12rpx;
   line-height: 32rpx;
 }
@@ -68,12 +72,22 @@
   width: 100%;
   min-height: 120rpx;
   font-size: 30rpx;
+  color: #1e293b;
 }
 
 .submit {
   margin-top: 32rpx;
-  background: #48A888;
-  color: #fff;
+  height: 90rpx;
+  line-height: 90rpx;
+  background-color: #2563eb;
+  background-image: linear-gradient(90deg, #3b82f6 0%, #2563eb 100%);
+  color: #ffffff;
+  font-weight: 600;
   border-radius: 999rpx;
   font-size: 32rpx;
+  box-shadow: 0 10rpx 24rpx rgba(37, 99, 235, 0.25);
+}
+
+.submit::after {
+  border: none;
 }

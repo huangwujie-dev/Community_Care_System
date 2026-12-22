@@ -1,5 +1,7 @@
 <!-- 登录注册页面（三种模式共用一个滚动容器，内容超出可上下滑动） -->
 <view class="page">
+  <view class="bg-orb bg-orb--top"></view>
+  <view class="bg-orb bg-orb--side"></view>
 
   <!-- Skyline 铁律：页面级滚动不可靠，内容交给占满视口的 scroll-view（注册模式超屏也能滚） -->
   <scroll-view
@@ -15,9 +17,11 @@
     >
         <!-- 顶部标题 -->
         <view class="header">
-          <view class="logo">🏠</view>
+          <view class="logo-badge">
+            <view class="logo-house"></view>
+          </view>
           <view class="title">智慧养老服务</view>
-          <view class="subtitle">{{mode === 'login' ? '欢迎回来' : (mode === 'register' ? '创建您的账户' : '重置登录密码')}}</view>
+          <view class="subtitle">{{mode === 'login' ? '贴心守护 · 温暖相伴每一天' : (mode === 'register' ? '创建您的专属养老服务账户' : '安全验证 · 重置登录密码')}}</view>
         </view>
 
         <!-- ==================== 登录 ==================== -->
@@ -50,7 +54,7 @@
             <input class="input" password maxlength="20" placeholder="请输入登录密码" value="{{password}}" bindinput="onPasswordInput" />
           </view>
 
-          <button class="btn-primary" bindtap="onLogin">登 录</button>
+          <button class="btn-primary" hover-class="btn-hover" bindtap="onLogin">登 录</button>
 
           <!-- 密码登录：忘记密码 与 还没有账号 并排 -->
           <view class="switch-row" wx:if="{{loginType === 'password'}}">
@@ -102,7 +106,7 @@
 
           <view class="hint">密码和验证码都可以登录，忘记密码时可用验证码重置</view>
 
-          <button class="btn-primary" bindtap="onRegister">注 册</button>
+          <button class="btn-primary" hover-class="btn-hover" bindtap="onRegister">注 册</button>
 
           <view class="switch-row switch-row--center">
             <text class="switch-text" bindtap="toLogin">已有账号？<text class="link">去登录</text></text>
@@ -138,10 +142,10 @@
 
           <view class="hint">重置后可用新密码登录，也可以继续用验证码登录</view>
 
-          <button class="btn-primary" bindtap="onResetPassword">确认重置</button>
+          <button class="btn-primary" hover-class="btn-hover" bindtap="onResetPassword">确认重置</button>
 
-          <view class="switch-text" bindtap="toLogin">
-            想起密码了？<text class="link">返回登录</text>
+          <view class="switch-row switch-row--center">
+            <text class="switch-text" bindtap="toLogin">想起密码了？<text class="link">返回登录</text></text>
           </view>
         </view>
 

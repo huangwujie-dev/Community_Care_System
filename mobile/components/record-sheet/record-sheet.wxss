@@ -1,6 +1,5 @@
-/* 健康记录弹层（底部半屏）
-   位置动画全部由行内 transform: translateY(offset px) 驱动：
-     关闭态 offset 大于自身高度（整块停在屏幕外）→ 打开态 0 → 拖动中跟手 */
+/* 健康记录弹层（底部半屏，蓝白几何风格）
+   位置动画全部由行内 transform: translateY(offset px) 驱动 */
 
 /* 遮罩 */
 .sheet-mask {
@@ -9,7 +8,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.45);
+  background: rgba(15, 23, 42, 0.45);
   opacity: 0;
   transition: opacity 0.3s ease;
   z-index: 300;
@@ -26,9 +25,9 @@
   right: 0;
   bottom: 0;
   background: #ffffff;
-  border-radius: 20rpx 20rpx 0 0;
+  border-radius: 34rpx 34rpx 0 0;
   overflow: hidden;
-  box-shadow: 0 -8rpx 32rpx rgba(0, 0, 0, 0.08);
+  box-shadow: 0 -10rpx 36rpx rgba(15, 23, 42, 0.12);
   transition: transform 0.3s cubic-bezier(0.22, 0.61, 0.36, 1);
   z-index: 301;
 }
@@ -50,13 +49,10 @@
   width: 72rpx;
   height: 8rpx;
   border-radius: 999rpx;
-  background: #d6d3d1;
+  background: #cbd5e1;
 }
 
-/* 头部：左上取消 / 居中标题 / 右上保存（高度须与 js 的 HEADER_PX 一致）
-   注意：.sheet-title 是绝对定位且横向撑满整条头部，会盖住两侧按钮的命中区域
-   （按钮是普通 block，绘制层级低于绝对定位元素 → 真机上点不动）
-   故两侧按钮显式抬到标题之上，同时把标题左右留出按钮宽度，双保险 */
+/* 头部：左上取消 / 居中标题 / 右上保存（高度须与 js 的 HEADER_PX 一致） */
 .sheet-header {
   position: relative;
   height: 100rpx;
@@ -67,18 +63,21 @@
   box-sizing: border-box;
 }
 
-/* 左上「取消」与右上「保存修改」样式保持一致（均为纯文字按钮） */
 .sheet-cancel,
 .sheet-save {
   position: relative;
   z-index: 1;
   font-size: 30rpx;
-  color: #78716c;
+  color: #64748b;
   padding: 12rpx 16rpx;
   border-radius: 999rpx;
 }
 
-/* 标题左右各留 180rpx：避开左上取消(≈116rpx)与右上保存(≈574rpx 起)的命中区 */
+.sheet-save {
+  color: #2563eb;
+  font-weight: 600;
+}
+
 .sheet-title {
   position: absolute;
   left: 180rpx;
@@ -86,8 +85,8 @@
   display: block;
   text-align: center;
   font-size: 32rpx;
-  font-weight: 600;
-  color: #1c1917;
+  font-weight: 700;
+  color: #1e293b;
 }
 
 .sheet-btn-hover {
@@ -104,28 +103,29 @@
 }
 
 .form-item {
-  background: #f5f7f6;
-  border-radius: 20rpx;
-  padding: 20rpx 24rpx;
+  background: #F5F8FF;
+  border: 1rpx solid #E2ECFF;
+  border-radius: 22rpx;
+  padding: 20rpx 26rpx;
   margin-bottom: 20rpx;
 }
 
 .label {
   display: block;
   font-size: 26rpx;
-  color: #78716c;
+  color: #64748b;
   margin-bottom: 10rpx;
 }
 
 .input {
   font-size: 32rpx;
-  color: #1c1917;
+  color: #1e293b;
   padding: 4rpx 0;
 }
 
 .picker {
   font-size: 32rpx;
-  color: #1c1917;
+  color: #1e293b;
 }
 
 /* 记录时间：日期与时分并排 */
@@ -138,6 +138,7 @@
   flex: 1;
   min-width: 0;
   background: #ffffff;
+  border: 1rpx solid #DBEAFE;
   border-radius: 20rpx;
   padding: 14rpx 20rpx;
   box-sizing: border-box;
@@ -150,7 +151,7 @@
 .dt-hint {
   display: block;
   font-size: 22rpx;
-  color: #a8a29e;
+  color: #94a3b8;
   margin-top: 10rpx;
   line-height: 30rpx;
 }
@@ -159,5 +160,5 @@
   width: 100%;
   min-height: 100rpx;
   font-size: 30rpx;
-  color: #1c1917;
+  color: #1e293b;
 }

@@ -1,14 +1,15 @@
-/* 我的社区页样式 */
+/* 我的社区页样式（清透蓝白几何光影风格） */
 page {
-  background-color: #F6F7F8;
+  background-color: #F4F6FA;
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
 }
 
 /* Skyline 铁律：竖向滚动的 scroll-view 必须有明确高度（顶部扣除固定导航栏） */
-/* calc 写两遍：第二遍多减底部安全区，env 不支持时自动退回第一遍 */
 .community-body {
   height: calc(100vh - 44px - env(safe-area-inset-top));
   height: calc(100vh - 44px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  background-color: #F4F6FA;
+  background-image: linear-gradient(180deg, #D2E4FF 0%, #EAF2FF 180rpx, #F4F6FA 360rpx);
 }
 
 .community-inner {
@@ -17,25 +18,29 @@ page {
 
 /* 当前社区卡片 */
 .current-card {
-  background: linear-gradient(135deg, #48A888 0%, #6CC0A6 100%);
-  border-radius: 20rpx;
-  padding: 32rpx;
+  background-color: #2563eb;
+  background-image: linear-gradient(135deg, #2563eb 0%, #3b82f6 56%, #60a5fa 100%);
+  border-radius: 26rpx;
+  padding: 34rpx 32rpx;
   margin: 16rpx 0 32rpx;
-  box-shadow: 0 4rpx 20rpx rgba(13, 148, 136, 0.25);
+  box-shadow: 0 12rpx 30rpx rgba(37, 99, 235, 0.24);
 }
 
 .current-card--empty {
-  background: #ffffff;
+  background-color: #ffffff;
+  background-image: none;
+  border: 1rpx solid rgba(255, 255, 255, 0.96);
+  box-shadow: 0 8rpx 24rpx rgba(30, 58, 138, 0.05);
 }
 
 .current-label {
   font-size: 24rpx;
-  color: rgba(255, 255, 255, 0.8);
+  color: rgba(255, 255, 255, 0.85);
   margin-bottom: 12rpx;
 }
 
 .current-card--empty .current-label {
-  color: #a8a29e;
+  color: #94a3b8;
 }
 
 .current-name {
@@ -46,7 +51,7 @@ page {
 }
 
 .current-card--empty .current-name {
-  color: #1c1917;
+  color: #1e293b;
 }
 
 .current-row {
@@ -56,46 +61,48 @@ page {
 
 .current-key {
   font-size: 26rpx;
-  color: rgba(255, 255, 255, 0.8);
+  color: rgba(255, 255, 255, 0.85);
 }
 
 .current-val {
   font-size: 26rpx;
-  color: rgba(255, 255, 255, 0.95);
+  color: rgba(255, 255, 255, 0.96);
   flex: 1;
 }
 
 .current-card--empty .current-key,
 .current-card--empty .current-val {
-  color: #78716c;
+  color: #64748b;
 }
 
 /* 区块标题 */
 .section-title {
   font-size: 32rpx;
   font-weight: 700;
-  color: #1c1917;
+  color: #1e293b;
   margin-bottom: 20rpx;
 }
 
 /* 添加小区卡片 */
 .add-card {
   background: #ffffff;
-  border-radius: 20rpx;
-  padding: 28rpx 24rpx;
-  margin-bottom: 32rpx;
+  border-radius: 26rpx;
+  padding: 28rpx 26rpx;
+  margin-bottom: 28rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.96);
+  box-shadow: 0 8rpx 24rpx rgba(30, 58, 138, 0.05);
 }
 
 .add-title {
   font-size: 30rpx;
   font-weight: 600;
-  color: #1c1917;
+  color: #1e293b;
   margin-bottom: 8rpx;
 }
 
 .add-desc {
   font-size: 22rpx;
-  color: #a8a29e;
+  color: #94a3b8;
   line-height: 34rpx;
   margin-bottom: 20rpx;
 }
@@ -109,38 +116,40 @@ page {
 .add-input {
   flex: 1;
   min-width: 0;
-  height: 72rpx;
-  background: #F6F7F8;
-  border: 2rpx solid #EDE7E0;
-  border-radius: 20rpx;
-  padding: 0 20rpx;
+  height: 76rpx;
+  background: #F5F8FF;
+  border: 2rpx solid #E2ECFF;
+  border-radius: 999rpx;
+  padding: 0 26rpx;
   font-size: 26rpx;
-  color: #1c1917;
+  color: #1e293b;
   box-sizing: border-box;
 }
 
 .add-input-placeholder {
-  color: #d6d3d1;
+  color: #94a3b8;
 }
 
 /* 详细地址卡片 */
 .address-card {
   background: #ffffff;
-  border-radius: 20rpx;
-  padding: 28rpx 24rpx;
-  margin-bottom: 32rpx;
+  border-radius: 26rpx;
+  padding: 28rpx 26rpx;
+  margin-bottom: 28rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.96);
+  box-shadow: 0 8rpx 24rpx rgba(30, 58, 138, 0.05);
 }
 
 .address-title {
   font-size: 30rpx;
   font-weight: 600;
-  color: #1c1917;
+  color: #1e293b;
   margin-bottom: 8rpx;
 }
 
 .address-desc {
   font-size: 22rpx;
-  color: #a8a29e;
+  color: #94a3b8;
   line-height: 34rpx;
   margin-bottom: 20rpx;
 }
@@ -148,53 +157,57 @@ page {
 .address-input {
   width: 100%;
   min-height: 88rpx;
-  background: #F6F7F8;
-  border: 2rpx solid #EDE7E0;
+  background: #F5F8FF;
+  border: 2rpx solid #E2ECFF;
   border-radius: 20rpx;
-  padding: 18rpx 20rpx;
+  padding: 18rpx 22rpx;
   font-size: 28rpx;
   line-height: 40rpx;
-  color: #1c1917;
+  color: #1e293b;
   box-sizing: border-box;
 }
 
 .address-save {
   margin-top: 20rpx;
-  height: 76rpx;
-  background: #48A888;
-  border-radius: 20rpx;
+  height: 84rpx;
+  background-color: #2563eb;
+  background-image: linear-gradient(90deg, #3b82f6 0%, #2563eb 100%);
+  border-radius: 999rpx;
   color: #ffffff;
   font-size: 28rpx;
   font-weight: 600;
   display: flex;
   align-items: center;
   justify-content: center;
+  box-shadow: 0 8rpx 20rpx rgba(37, 99, 235, 0.22);
 }
 
 .address-save--disabled {
-  background: #C7E8DC;
+  background-color: #BFDBFE;
+  background-image: none;
+  box-shadow: none;
 }
 
 .add-btn {
   flex-shrink: 0;
-  width: 128rpx;
-  height: 72rpx;
-  background: #48A888;
-  border-radius: 20rpx;
+  width: 136rpx;
+  height: 76rpx;
+  background-color: #2563eb;
+  background-image: linear-gradient(90deg, #3b82f6 0%, #2563eb 100%);
+  border-radius: 999rpx;
   color: #ffffff;
   font-size: 26rpx;
   font-weight: 600;
   display: flex;
   align-items: center;
   justify-content: center;
+  box-shadow: 0 6rpx 16rpx rgba(37, 99, 235, 0.2);
 }
 
 .add-btn--disabled {
-  background: #d6d3d1;
-}
-
-.add-btn:active {
-  opacity: 0.85;
+  background-color: #CBD5E1;
+  background-image: none;
+  box-shadow: none;
 }
 
 /* 社区列表 */
@@ -208,13 +221,15 @@ page {
   display: flex;
   align-items: center;
   background: #ffffff;
-  border-radius: 20rpx;
-  padding: 28rpx 24rpx;
-  border: 2rpx solid transparent;
+  border-radius: 26rpx;
+  padding: 28rpx 26rpx;
+  border: 2rpx solid rgba(255, 255, 255, 0.96);
+  box-shadow: 0 6rpx 20rpx rgba(30, 58, 138, 0.04);
 }
 
 .community-item--active {
-  border-color: #48A888;
+  border-color: #3b82f6;
+  background-color: #EFF6FF;
 }
 
 .community-item__main {
@@ -224,7 +239,7 @@ page {
 .community-item__name {
   font-size: 32rpx;
   font-weight: 600;
-  color: #1c1917;
+  color: #1e293b;
   margin-bottom: 10rpx;
 }
 
@@ -235,12 +250,12 @@ page {
 
 .community-item__key {
   font-size: 24rpx;
-  color: #a8a29e;
+  color: #94a3b8;
 }
 
 .community-item__val {
   font-size: 24rpx;
-  color: #78716c;
+  color: #64748b;
   flex: 1;
 }
 
@@ -248,10 +263,12 @@ page {
   flex-shrink: 0;
   margin-left: 16rpx;
   font-size: 22rpx;
+  font-weight: 600;
   color: #ffffff;
-  background: #48A888;
-  padding: 6rpx 16rpx;
-  border-radius: 20rpx;
+  background-color: #2563eb;
+  background-image: linear-gradient(90deg, #3b82f6 0%, #2563eb 100%);
+  padding: 6rpx 18rpx;
+  border-radius: 999rpx;
 }
 
 .bottom-placeholder {

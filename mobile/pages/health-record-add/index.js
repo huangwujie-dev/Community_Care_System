@@ -1,4 +1,5 @@
 const api = require('../../utils/api.js')
+const nav = require('../../utils/nav.js')
 
 const safeArea = require('../../utils/safe-area.js')
 // 真机 Skyline 上 env(safe-area-inset-*) 不可靠，统一 JS 取值注入行内样式
@@ -53,7 +54,7 @@ Page({
       const d = res.data || res || {}
       if (!d.id) {
         wx.showToast({ title: '记录不存在', icon: 'none' })
-        setTimeout(() => wx.navigateBack(), 1200)
+        setTimeout(() => nav.back(), 1200)
         return
       }
       // 后端返回 "yyyy-MM-dd HH:mm"（兼容带 T 的 ISO 串）
@@ -134,7 +135,7 @@ Page({
       wx.hideLoading()
       if (res.code === 200) {
         wx.showToast({ title: isEdit ? '修改成功' : '保存成功', icon: 'success' })
-        setTimeout(() => wx.navigateBack(), 1200)
+        setTimeout(() => nav.back(), 1200)
       } else {
         wx.showToast({ title: res.message || '保存失败', icon: 'none' })
       }
@@ -142,9 +143,5 @@ Page({
       wx.hideLoading()
       wx.showToast({ title: '保存失败', icon: 'none' })
     })
-  },
-
-  goBack() {
-    wx.navigateBack()
   }
 })

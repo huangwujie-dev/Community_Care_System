@@ -79,6 +79,23 @@ public class AnnouncementController {
     }
 
     /**
+     * 编辑已发布公告（仅平台 role 9）
+     *
+     * <p>平台发布的公告直接生效、没有草稿态，所以"改公告"只能针对已发布(status=1)的那几条；
+     * 待审核(0)/已拒绝(2) 的公告仍走审核或删除，避免借编辑绕过审核流。
+     * 可改字段只有标题/类型/内容/封面，发布人、发布时间、状态由服务层锁死。</p>
+     */
+    @PutMapping("/update/{id}")
+    public R<Boolean> update(@PathVariable Long id,
+                             @RequestBody Announcement record,
+                             @RequestHeader(value = "X-User-Role", required = false) Integer role) {
+        if (role == null || role != 9) {
+            return R.error(403, "仅平台运营可编辑公告");
+        }
+        return R.ok(announcementService.updatePublished(id, record));
+    }
+
+    /**
      * 平台审核服务商提交的公告（仅平台 role 9）
      */
     @PutMapping("/audit/{id}")

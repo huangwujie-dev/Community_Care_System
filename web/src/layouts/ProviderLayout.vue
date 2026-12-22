@@ -7,7 +7,10 @@
         <div class="brand-logo">
           <el-icon size="20"><FirstAidKit /></el-icon>
         </div>
-        <span class="brand-title">服务商工作台</span>
+        <div class="brand-text">
+          <span class="brand-title">服务商工作台</span>
+          <span class="brand-sub">智慧养老平台</span>
+        </div>
       </div>
 
       <el-menu
@@ -135,9 +138,10 @@ async function handleLogout() {
 }
 
 .sidebar {
-  width: 200px;
-  background-color: #ffffff;
+  width: 220px;
+  background: linear-gradient(180deg, #ffffff 0%, #fbfdfc 100%);
   border-right: 1px solid var(--care-border);
+  box-shadow: 2px 0 12px rgba(28, 25, 23, 0.03);
   display: flex;
   flex-direction: column;
   position: sticky;
@@ -150,26 +154,42 @@ async function handleLogout() {
   height: 64px;
   display: flex;
   align-items: center;
-  padding: 0 16px;
-  border-bottom: 1px solid var(--care-border);
+  padding: 0 18px;
+  border-bottom: 1px solid #f2f0ee;
 }
 
 .brand-logo {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  background-color: var(--care-primary);
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--care-gradient);
   color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
   margin-right: 12px;
+  box-shadow: 0 6px 14px rgba(13, 148, 136, 0.3);
+  flex-shrink: 0;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
 }
 
 .brand-title {
-  font-weight: 600;
+  font-weight: 700;
   font-size: 16px;
   color: var(--care-text);
+  letter-spacing: 0.5px;
+}
+
+.brand-sub {
+  font-size: 11px;
+  color: var(--care-text-secondary);
+  margin-top: 2px;
+  letter-spacing: 1px;
 }
 
 .sidebar-menu {
@@ -179,7 +199,7 @@ async function handleLogout() {
 }
 
 .menu-group-title {
-  padding: 12px 16px 6px;
+  padding: 12px 14px 6px;
   font-size: 12px;
   font-weight: 600;
   color: var(--care-text-secondary);
@@ -192,9 +212,11 @@ async function handleLogout() {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding-right: 14px;
-  border-right: 1px solid var(--care-border);
+  padding: 4px 6px 4px 4px;
   margin-right: 2px;
+  border-radius: 999px;
+  background: #fafaf9;
+  border: 1px solid #f0eeec;
 }
 
 /* 头像样式在 components/UserAvatar.vue 内（自带悬停蒙层与上传中状态） */
@@ -226,8 +248,10 @@ async function handleLogout() {
 
 .top-header {
   height: 64px;
-  background-color: #ffffff;
-  border-bottom: 1px solid var(--care-border);
+  background-color: rgba(255, 255, 255, 0.82);
+  backdrop-filter: saturate(180%) blur(12px);
+  -webkit-backdrop-filter: saturate(180%) blur(12px);
+  border-bottom: 1px solid rgba(231, 229, 228, 0.7);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -242,6 +266,18 @@ async function handleLogout() {
   font-weight: 600;
   margin: 0;
   color: var(--care-text);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.page-title::before {
+  content: '';
+  width: 4px;
+  height: 18px;
+  border-radius: 2px;
+  background: var(--care-gradient);
+  flex-shrink: 0;
 }
 
 .header-actions {
@@ -338,9 +374,12 @@ async function handleLogout() {
   }
 
   .header-user {
-    padding-right: 8px;
-    border-right: none;
+    padding: 2px 4px 2px 2px;
     gap: 6px;
+  }
+
+  .page-title::before {
+    height: 14px;
   }
 
   .user-role {

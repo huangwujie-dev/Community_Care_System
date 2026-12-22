@@ -5,13 +5,13 @@ const TAG_CLASS = { '通知': 'tag--notice', '活动': 'tag--activity', '提醒'
 
 const safeArea = require('../../utils/safe-area.js')
 // 真机 Skyline 上 env(safe-area-inset-*) 不可靠，统一 JS 取值注入行内样式
-const { statusBarHeight, safeBottom } = safeArea.getSafeArea()
+const { statusBarHeight } = safeArea.getSafeArea()
 
 Page({
   data: {
     statusBarHeight,
-    safeBottom,
     detail: null,
+    imageUrl: '',
     timeText: '',
     tagClass: 'tag--notice',
     refreshing: false,
@@ -40,6 +40,8 @@ Page({
       this.setData({
         detail: d,
         notFound: false,
+        // 公告封面图（后端 image 相对路径 → 完整 URL），无图则模板不渲染
+        imageUrl: d.image ? api.resolveFileUrl(d.image) : '',
         timeText: (d.publishTime || d.createTime || '').replace('T', ' ').substring(0, 16),
         tagClass: TAG_CLASS[d.type] || 'tag--notice'
       })

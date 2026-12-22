@@ -130,10 +130,6 @@ Page({
     })
   },
 
-  goBack() {
-    wx.navigateBack()
-  },
-
   // 拨打服务人员电话
   callStaff() {
     const phone = this.data.orderDetail.staffPhone

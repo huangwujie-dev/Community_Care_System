@@ -4,31 +4,10 @@
 
 .tabs-root {
   height: 100vh;
-  background: #EDE7E0;
+  background: #F4F6FA;
   overflow: hidden;
-  /* 紧急求助覆盖层的定位基准 */
+  /* 定位基准：各 pane 内的 absolute 元素以这里为准 */
   position: relative;
-}
-
-/* 紧急求助覆盖层：铺满内容区（底栏不在 .tabs-root 内，所以底栏不受影响、不会被遮住）
-   动画：与 swiper 切页（DURATION=260ms）同一量级，从下方升起 / 降下（280ms）。
-   显隐用 hidden 控制（display:none，不吃点击也省渲染），transform 只负责位移；
-   时序由容器页 JS 保证：先 hidden=false 让它可见（此时在屏幕外），下一帧再切
-   .sos-layer--open 触发 transition；收起则等动画走完再 hidden=true。 */
-.sos-layer {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  bottom: 0;
-  background: #F6F7F8;
-  overflow: hidden;
-  transform: translateY(100%);
-  transition: transform 280ms ease;
-}
-
-.sos-layer--open {
-  transform: translateY(0);
 }
 
 .tab-swiper {
@@ -49,58 +28,5 @@
   transform: scale(1);
 }
 
-/* ===== 智能助手悬浮球（默认右下角，可拖到任意位置） =====
-   用 absolute 而不是 fixed：.tabs-root 已经是铺满全屏的定位基准，
-   而 fixed 在 Skyline 下会被 .tab-pane 的 transform 影响（见上一条注释）。
-   left / top 由 JS 以像素写在行内（拖动即改这两个值），这里只给尺寸与观感。
-   z-index 只在兄弟节点间比较 —— 这里压在 swiper 之上，与 tab-bar 分属不同层级，互不干扰。 */
-.agent-fab {
-  position: absolute;
-  width: 112rpx;
-  height: 112rpx;
-  border-radius: 56rpx;
-  /* ===== 磨砂玻璃球 =====
-     三层叠出「玻璃」：①半透明的薄荷渐变当牌身（左上亮、右下沉，透出背后内容）
-     ②1rpx 白色描边当玻璃切口的高光边 ③下方大半径落影让它「飘」在列表之上
-     用 rgba 而不是实色，是为了让球下面的卡片/列表隐约透出来 —— 这才是玻璃的识别点；
-     纯白不透明球在同样纯白的卡片上看不出边界，会被当成页面的一部分。 */
-  background-color: rgba(214, 242, 232, 0.62);
-  background-image: linear-gradient(150deg,
-    rgba(190, 237, 217, 0.66) 0%,
-    rgba(120, 203, 175, 0.52) 52%,
-    rgba(58, 150, 120, 0.46) 100%);
-  /* 真玻璃的关键：把背后的内容模糊掉（撑不起来时自动忽略，只剩上面的半透明底，
-     视觉上仍是「磨砂」而不是纯色块）。Skyline 只支持单个滤镜函数，不能写 blur()+saturate() */
-  backdrop-filter: blur(20rpx);
-  /* 描边得显式写 border-width：Skyline 的 border-width 默认值是 3px，不写就是一圈粗边 */
-  border-width: 1rpx;
-  border-style: solid;
-  border-color: rgba(255, 255, 255, 0.9);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 90;
-  /* 图仍是方的（透明角），靠 overflow 裁成圆形，保证边缘不露直角 */
-  overflow: hidden;
-  /* 全站「白卡无阴影」的规则不适用于它：悬浮球压在滚动的列表之上，必须有投影拉开层次。
-     玻璃球本身很轻，影子要更「散」一点才像飘在上面 —— 用大 blur、低透明度、下沉 12rpx。
-     注意 Skyline 的 box-shadow **不支持逗号叠多层**（写了也只认第一层），所以只写一层。 */
-  box-shadow: 0 12rpx 30rpx rgba(32, 82, 66, 0.26);
-  transition: transform 120ms ease;
-}
-
-/* 点击反馈：轻微缩放，让老人确认「点到了」 */
-.agent-fab--hover {
-  transform: scale(0.92);
-}
-
-/* 玻璃球 = 半透明薄荷渐变（透出背后内容）+ 1rpx 白色切口边 + 下方落影。
-   没有再加「白色高光椭圆」：56px 的球上机器人头部占了大半，高光只会在头周围
-   露出一块边缘生硬的浅色斑，看着像贴纸而不是反光（已合成实拍比对过）。 */
-.agent-fab__img {
-  width: 100%;
-  height: 100%;
-  /* 收 12%：四周留一圈玻璃边，读起来像「嵌在玻璃里的徽章」而不是贴图；
-     机器人是半身像，缩小后头肩仍完整 */
-  transform: scale(0.88);
-}
+/* 智能助手入口已从「可拖拽悬浮球」改成底栏中央的凸出圆章
+   （见 components/tab-bar 的 .tabbar-item--raised），容器页不再有自己的浮层元素。 */

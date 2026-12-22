@@ -133,6 +133,21 @@ export function uploadServiceImage(file) {
   })
 }
 
+/**
+ * 上传公告封面图（平台运营 / 服务商发布社区公告时用，单张）
+ * @param {File} file 图片文件（png/jpg/webp/gif，≤5MB）
+ * @returns {Promise<{data: {code: number, data: {path: string, url: string}}}>}
+ *          path 为相对路径（入库到 care_announcement.image），回显用 FILE_BASE + path
+ */
+export function uploadNoticeImage(file) {
+  const formData = new FormData()
+  formData.append('file', file)
+  return request.post('/user/noticeImage/upload', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+    timeout: 30000
+  })
+}
+
 // === 服务上架审核 ===
 export function getServiceAuditList(status) { return request.get(`/service/providerService/listByStatus/${status}`) }
 export function auditService(id, status, remark) {
@@ -174,6 +189,8 @@ export function updateSystemConfig(data) { return request.put('/notice/systemCon
 export function getAnnouncements() { return request.get('/notice/announcement/list') }
 export function getMyAnnouncements() { return request.get('/notice/announcement/listMine') }
 export function publishAnnouncement(data) { return request.post('/notice/announcement/save', data) }
+/** 编辑已发布公告（仅平台运营；服务端只接受 status=1 的公告，只改标题/类型/内容/封面） */
+export function updateAnnouncement(id, data) { return request.put(`/notice/announcement/update/${id}`, data) }
 export function auditAnnouncement(id, pass, remark) {
   return request.put(`/notice/announcement/audit/${id}?pass=${pass}&remark=${encodeURIComponent(remark || '')}`)
 }

@@ -47,7 +47,6 @@ import { onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Check } from '@element-plus/icons-vue'
 import { getCommunities, getProviderServiceArea, saveProviderServiceArea } from '../api'
-import { getAuth } from '../auth'
 
 const loading = ref(false)
 const saving = ref(false)

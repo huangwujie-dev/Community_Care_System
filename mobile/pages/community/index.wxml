@@ -1,6 +1,6 @@
 <!-- 我的地址页（老人端=自己的地址；家属端=家人地址，管理绑定老人的地址） -->
 <!-- 导航栏固定在顶部，不随内容滚动 -->
-<navigation-bar title="{{isFamily ? '家人地址' : '我的地址'}}" background="#F6F7F8" color="#1c1917" back="{{true}}" />
+<navigation-bar title="{{isFamily ? '家人地址' : '我的地址'}}" color="#1e293b" back="{{true}}" />
 
 <!-- Skyline 铁律：竖向 scroll-view 必须显式高度（calc 扣除固定导航栏），否则高度为 0 整块不绘制 -->
 <scroll-view class="community-body" style="height: calc(100vh - 44px - {{statusBarHeight}}px - {{safeBottom}}px)" scroll-y enable-flex show-scrollbar="{{false}}">

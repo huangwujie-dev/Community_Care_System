@@ -1,31 +1,30 @@
-/* 紧急求助页样式
-   主题：冷灰底 #F6F7F8 + 纯白卡片（与全站一致），不再用红色作为页面背景 */
+/* 紧急求助页样式（清透蓝白几何光影风格） */
 page {
-  background-color: #F6F7F8;
+  background-color: #F4F6FA;
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
 }
 
 .page {
-  /* Skyline 铁律：必须是 height 而非 min-height，否则页面被锁在一屏、溢出内容滑不动 */
   height: 100vh;
+  background-color: #F4F6FA;
+  background-image: linear-gradient(180deg, #B5D2FF 0%, #D4E5FF 220rpx, #EAF2FF 400rpx, #F4F6FA 580rpx);
 }
 
-/* 竖向 scroll-view 的兜底高度（行内样式按安全区 + 底栏动态覆盖） */
 .page-scroll {
   height: calc(100vh - 44px);
 }
 
-/* 内容区：底部留白保证末尾不被常驻底栏遮住 */
 .page-body {
-  padding: 24rpx 0 40rpx;
+  padding: 20rpx 0 48rpx;
 }
 
-/* 通用白卡：无阴影，与首页/健康等页一致 */
 .card {
-  background: #ffffff;
-  border-radius: 20rpx;
+  background-color: #ffffff;
+  border-radius: 26rpx;
   margin: 0 32rpx 24rpx;
   padding: 32rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.96);
+  box-shadow: 0 8rpx 26rpx rgba(30, 58, 138, 0.05);
 }
 
 /* ── 说明 + 状态 ───────────────────────────── */
@@ -36,34 +35,35 @@ page {
 
 .notice-title {
   font-size: 34rpx;
-  font-weight: 600;
-  color: #1c1917;
-  margin-bottom: 12rpx;
+  font-weight: 700;
+  color: #1e293b;
+  margin-bottom: 10rpx;
 }
 
 .notice-desc {
   font-size: 26rpx;
-  color: #78716c;
+  color: #64748b;
   line-height: 40rpx;
 }
 
 .notice-status {
   margin-top: 20rpx;
-  padding: 14rpx 20rpx;
-  background: #F6F7F8;
-  border-radius: 12rpx;
+  padding: 16rpx 22rpx;
+  background: #F5F8FF;
+  border-radius: 16rpx;
   font-size: 24rpx;
-  color: #78716c;
+  font-weight: 500;
+  color: #64748b;
 }
 
 .notice-status--ok {
-  background: #E9F5F1;
-  color: #3B8C71;
+  background: #EFF6FF;
+  color: #2563eb;
 }
 
 .notice-status--warn {
-  background: #FEECEC;
-  color: #F76060;
+  background: #FEE2E2;
+  color: #DC2626;
 }
 
 /* ── 呼叫社区 ──────────────────────────────── */
@@ -71,18 +71,32 @@ page {
   display: flex;
   flex-direction: column;
   align-items: center;
+  padding: 40rpx 32rpx 36rpx;
+}
+
+.call-halo {
+  width: 268rpx;
+  height: 268rpx;
+  border-radius: 50%;
+  background-color: rgba(37, 99, 235, 0.1);
+  border: 2rpx solid rgba(37, 99, 235, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .call-circle {
-  width: 220rpx;
-  height: 220rpx;
-  min-width: 220rpx;
-  min-height: 220rpx;
-  max-width: 220rpx;
-  max-height: 220rpx;
+  width: 224rpx;
+  height: 224rpx;
+  min-width: 224rpx;
+  min-height: 224rpx;
+  max-width: 224rpx;
+  max-height: 224rpx;
   box-sizing: border-box;
   border-radius: 50%;
-  background: #48A888;
+  background-color: #2563eb;
+  background-image: linear-gradient(145deg, #60a5fa 0%, #2563eb 100%);
+  box-shadow: 0 14rpx 34rpx rgba(37, 99, 235, 0.32);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -90,12 +104,12 @@ page {
 }
 
 .call-circle--hover {
-  background: #3B8C71;
+  transform: scale(0.95);
 }
 
 .call-icon {
-  font-size: 56rpx;
-  line-height: 60rpx;
+  font-size: 58rpx;
+  line-height: 62rpx;
   margin-bottom: 8rpx;
 }
 
@@ -111,32 +125,37 @@ page {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6rpx;
+  gap: 8rpx;
 }
 
 .call-org {
   font-size: 26rpx;
-  color: #1c1917;
+  color: #475569;
   font-weight: 600;
 }
 
 .call-phone {
   font-size: 28rpx;
   font-weight: 700;
-  color: #48A888;
+  color: #2563eb;
+  background-color: #EFF6FF;
+  padding: 6rpx 24rpx;
+  border-radius: 999rpx;
 }
 
 /* ── 位置 ─────────────────────────────────── */
 .location-bar {
   margin: 0 32rpx 24rpx;
-  padding: 18rpx 24rpx;
-  background: #ffffff;
-  border-radius: 20rpx;
+  padding: 20rpx 26rpx;
+  background-color: #ffffff;
+  border-radius: 22rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.96);
+  box-shadow: 0 6rpx 20rpx rgba(30, 58, 138, 0.04);
 }
 
 .location-text {
   font-size: 24rpx;
-  color: #78716c;
+  color: #64748b;
 }
 
 /* ── 紧急联系人 ───────────────────────────── */
@@ -144,19 +163,22 @@ page {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 20rpx;
+  margin-bottom: 22rpx;
 }
 
 .contacts-title {
-  font-size: 28rpx;
-  font-weight: 600;
-  color: #1c1917;
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #1e293b;
 }
 
 .contacts-manage {
   font-size: 24rpx;
-  color: #48A888;
-  padding: 4rpx 8rpx;
+  font-weight: 600;
+  color: #2563eb;
+  background-color: #EFF6FF;
+  padding: 6rpx 20rpx;
+  border-radius: 999rpx;
 }
 
 .contacts-list {
@@ -170,20 +192,22 @@ page {
   align-items: center;
   gap: 20rpx;
   padding: 22rpx 24rpx;
-  background: #F6F7F8;
-  border-radius: 16rpx;
+  background-color: #F5F8FF;
+  border: 1rpx solid #E2ECFF;
+  border-radius: 20rpx;
 }
 
 .contact-item--hover {
-  background: #E9F5F1;
+  background-color: #EBF2FF;
+  transform: scale(0.99);
 }
 
 .contact-avatar {
-  width: 68rpx;
-  height: 68rpx;
+  width: 72rpx;
+  height: 72rpx;
   border-radius: 50%;
-  background: #E9F5F1;
-  color: #3B8C71;
+  background: #DBEAFE;
+  color: #2563eb;
   font-size: 28rpx;
   font-weight: 700;
   display: flex;
@@ -197,38 +221,47 @@ page {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 6rpx;
+  gap: 4rpx;
 }
 
 .contact-name {
-  font-size: 28rpx;
-  font-weight: 600;
-  color: #1c1917;
+  font-size: 29rpx;
+  font-weight: 700;
+  color: #1e293b;
 }
 
 .contact-phone {
   font-size: 24rpx;
-  color: #78716c;
+  color: #64748b;
 }
 
 .contact-relation {
   font-size: 22rpx;
-  color: #3B8C71;
-  background: #E9F5F1;
-  padding: 4rpx 16rpx;
-  border-radius: 20rpx;
+  font-weight: 600;
+  color: #2563eb;
+  background: #EFF6FF;
+  padding: 4rpx 18rpx;
+  border-radius: 999rpx;
   flex-shrink: 0;
 }
 
 .contact-call {
-  font-size: 30rpx;
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 50%;
+  background-color: #ffffff;
+  border: 1rpx solid #DBEAFE;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
   flex-shrink: 0;
 }
 
 .contacts-hint {
   text-align: center;
   font-size: 22rpx;
-  color: #a8a29e;
+  color: #94a3b8;
   margin-top: 8rpx;
 }
 
@@ -237,25 +270,25 @@ page {
   flex-direction: column;
   align-items: center;
   gap: 12rpx;
-  padding: 32rpx 24rpx;
-  background: #F6F7F8;
-  border-radius: 16rpx;
+  padding: 36rpx 24rpx;
+  background: #F5F8FF;
+  border: 1rpx dashed #BFDBFE;
+  border-radius: 20rpx;
 }
 
 .contacts-empty--hover {
-  background: #E9F5F1;
+  background: #EFF6FF;
 }
 
 .contacts-empty-text {
   font-size: 24rpx;
-  color: #78716c;
+  color: #64748b;
   text-align: center;
   line-height: 36rpx;
 }
 
 .contacts-empty-link {
-  font-size: 24rpx;
+  font-size: 25rpx;
   font-weight: 600;
-  color: #48A888;
+  color: #2563eb;
 }
-

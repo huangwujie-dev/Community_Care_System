@@ -1,39 +1,43 @@
 /* ⚠️ 由 scripts/gen-tab-panes.cjs 从 pages/health/index.wxss 自动生成，请勿直接修改 */
-/* 健康档案页样式 */
+/* 健康档案页样式（清透蓝白几何风格） */
 .page {
-  background-color: #F6F7F8;
+  background-color: #F4F6FA;
   position: relative;
-  /* Skyline 铁律：必须是 height 而非 min-height，否则页面被锁在一屏、溢出内容滑不动 */
   height: 100vh;
+  background-color: #F4F6FA;
+  background-image: linear-gradient(180deg, #B5D2FF 0%, #D4E5FF 220rpx, #EAF2FF 400rpx, #F4F6FA 580rpx);
 }
 
-/* 竖向 scroll-view 的兜底高度（行内样式按安全区动态覆盖） */
 .page-scroll {
   height: calc(100vh - 44px);
 }
 
-/* 原 .page 的底部留白：保证末尾内容不被 「添加记录」按钮与 tabBar 遮住 */
 .page-body {
-  padding-bottom: 300rpx;
+  /* 300 + 60：底部按钮整体上移到 180rpx（见 .bottom-bar），内容要让出这段 */
+  padding-bottom: 360rpx;
 }
 
-/* 用户信息卡片 */
+/* 用户信息卡片：渐变蓝白健康档案头卡 */
 .user-card {
   display: flex;
   align-items: center;
-  background: #ffffff;
-  margin: 32rpx 32rpx;
-  padding: 32rpx;
-  border-radius: 20rpx;
+  background-color: #2563eb;
+  background-image: linear-gradient(135deg, #2563eb 0%, #3b82f6 56%, #60a5fa 100%);
+  margin: 20rpx 32rpx 24rpx;
+  padding: 32rpx 30rpx;
+  border-radius: 26rpx;
+  box-shadow: 0 12rpx 30rpx rgba(37, 99, 235, 0.22);
 }
 
 .user-avatar {
-  width: 96rpx;
-  height: 96rpx;
+  width: 100rpx;
+  height: 100rpx;
   border-radius: 50%;
   overflow: hidden;
-  background: #EDE7E0;
+  background: rgba(255, 255, 255, 0.25);
+  border: 4rpx solid rgba(255, 255, 255, 0.9);
   margin-right: 24rpx;
+  flex-shrink: 0;
 }
 
 .avatar-img {
@@ -43,51 +47,100 @@
 
 .user-info {
   flex: 1;
+  min-width: 0;
 }
 
 .user-name {
-  font-size: 34rpx;
-  font-weight: 600;
-  color: #1c1917;
-  margin-bottom: 8rpx;
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 6rpx;
 }
 
 .user-meta {
-  font-size: 26rpx;
-  color: #78716c;
+  font-size: 25rpx;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.user-badge {
+  font-size: 22rpx;
+  font-weight: 600;
+  color: #2563eb;
+  background-color: rgba(255, 255, 255, 0.94);
+  padding: 8rpx 20rpx;
+  border-radius: 999rpx;
+  flex-shrink: 0;
 }
 
 /* 健康指标三列 */
 .metrics-row {
   display: flex;
-  margin: 0 32rpx 24rpx;
-  gap: 16rpx;
+  margin: 0 32rpx 28rpx;
+  gap: 18rpx;
 }
 
 .metric-card {
+  position: relative;
+  overflow: hidden;
   flex: 1;
-  background: #ffffff;
-  border-radius: 20rpx;
-  padding: 28rpx 16rpx;
+  background-color: #ffffff;
+  border-radius: 26rpx;
+  padding: 28rpx 14rpx 24rpx;
   text-align: center;
+  border: 1rpx solid rgba(255, 255, 255, 0.96);
+  box-shadow: 0 8rpx 24rpx rgba(30, 58, 138, 0.05);
+}
+
+.metric-bar {
+  position: absolute;
+  top: 0;
+  left: 28rpx;
+  right: 28rpx;
+  height: 6rpx;
+  border-radius: 0 0 8rpx 8rpx;
+}
+
+.metric-bar--bp {
+  background-color: #f43f5e;
+}
+
+.metric-bar--sugar {
+  background-color: #f59e0b;
+}
+
+.metric-bar--hr {
+  background-color: #2563eb;
 }
 
 .metric-label {
   font-size: 24rpx;
-  color: #78716c;
+  font-weight: 500;
+  color: #64748b;
   margin-bottom: 12rpx;
 }
 
 .metric-value {
-  font-size: 44rpx;
+  font-size: 40rpx;
   font-weight: 700;
-  color: #48A888;
+  color: #2563eb;
   margin-bottom: 6rpx;
+}
+
+.metric-value--bp {
+  color: #e11d48;
+}
+
+.metric-value--sugar {
+  color: #d97706;
+}
+
+.metric-value--hr {
+  color: #2563eb;
 }
 
 .metric-unit {
   font-size: 20rpx;
-  color: #a8a29e;
+  color: #94a3b8;
 }
 
 /* 分区标题 */
@@ -95,117 +148,145 @@
   margin: 0 32rpx 24rpx;
 }
 
+.section-head {
+  display: flex;
+  align-items: center;
+  margin-bottom: 22rpx;
+}
+
+.section-bar {
+  width: 8rpx;
+  height: 28rpx;
+  border-radius: 999rpx;
+  background-color: #2563eb;
+  background-image: linear-gradient(180deg, #60a5fa 0%, #2563eb 100%);
+  margin-right: 14rpx;
+}
+
 .section-title {
-  font-size: 30rpx;
-  font-weight: 600;
-  color: #1c1917;
-  margin-bottom: 20rpx;
+  font-size: 31rpx;
+  font-weight: 700;
+  color: #1e293b;
 }
 
 /* 时间线 */
 .timeline {
-  padding: 0 0 0 20rpx;
+  padding: 0 0 0 12rpx;
 }
 
 .timeline-item {
   position: relative;
   padding-left: 40rpx;
-  padding-bottom: 32rpx;
+  padding-bottom: 28rpx;
 }
 
 .timeline-dot {
   position: absolute;
   left: 0;
-  top: 6rpx;
+  top: 10rpx;
   width: 16rpx;
   height: 16rpx;
   border-radius: 50%;
-  background: #48A888;
-  border: 4rpx solid #C7E8DC;
+  background: #2563eb;
+  border: 5rpx solid #DBEAFE;
 }
 
 .timeline-line {
   position: absolute;
-  left: 6rpx;
-  top: 28rpx;
-  width: 4rpx;
+  left: 11rpx;
+  top: 34rpx;
+  width: 3rpx;
   bottom: 0;
-  background: #EDE7E0;
-  height: calc(100% - 12rpx);
+  background: #DBEAFE;
+  height: calc(100% - 14rpx);
 }
 
 .timeline-content {
-  background: #ffffff;
-  border-radius: 20rpx;
-  padding: 24rpx;
+  background-color: #ffffff;
+  border-radius: 26rpx;
+  padding: 26rpx 26rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.96);
+  box-shadow: 0 8rpx 24rpx rgba(30, 58, 138, 0.05);
 }
 
-/* 记录卡片头部：时间（到分钟）+ 编辑入口 */
 .timeline-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 8rpx;
+  margin-bottom: 12rpx;
 }
 
 .timeline-date {
   font-size: 24rpx;
-  color: #a8a29e;
+  color: #94a3b8;
   flex: 1;
   min-width: 0;
 }
 
 .timeline-edit {
-  font-size: 24rpx;
-  color: #48A888;
-  background: #E9F5F1;
-  border: 1rpx solid #C7E8DC;
+  font-size: 23rpx;
+  font-weight: 600;
+  color: #2563eb;
+  background: #EFF6FF;
+  border: 1rpx solid #BFDBFE;
   border-radius: 999rpx;
-  padding: 4rpx 18rpx;
+  padding: 4rpx 20rpx;
   margin-left: 16rpx;
   flex-shrink: 0;
 }
 
 .timeline-edit-hover {
-  opacity: 0.6;
+  transform: scale(0.95);
 }
 
 .timeline-metrics {
   font-size: 28rpx;
-  font-weight: 500;
-  color: #1c1917;
-  margin-bottom: 6rpx;
+  font-weight: 600;
+  color: #1e293b;
+  margin-bottom: 8rpx;
 }
 
 .timeline-note {
   font-size: 24rpx;
-  color: #78716c;
+  color: #64748b;
+  background-color: #F5F8FF;
+  padding: 12rpx 16rpx;
+  border-radius: 14rpx;
   line-height: 1.6;
 }
 
-/* 底部按钮 */
+/* 底部按钮
+   底距从 120rpx 提到 180rpx：底栏中间那颗「助手」圆章是上半截探出栏沿的（高出栏顶 52rpx），
+   原位置正好被圆章压住按钮下沿。抬起来后按钮与圆章之间留 28rpx。
+   注意 .page-body 的 padding-bottom 要同步加 60rpx，否则最后一条记录会被按钮盖住。 */
 .bottom-bar {
   position: absolute;
-  bottom: calc(120rpx + env(safe-area-inset-bottom));
+  bottom: calc(180rpx + env(safe-area-inset-bottom));
   left: 0;
   right: 0;
-  padding: 20rpx 32rpx;
-  background: #F6F7F8;
+  padding: 16rpx 32rpx;
+  background: transparent;
 }
 
 .btn-add {
   width: 100%;
-  height: 88rpx;
-  line-height: 88rpx;
-  background: #48A888;
+  height: 90rpx;
+  line-height: 90rpx;
+  background-color: #2563eb;
+  background-image: linear-gradient(90deg, #3b82f6 0%, #2563eb 100%);
   color: #ffffff;
   font-size: 32rpx;
   font-weight: 600;
-  border-radius: 20rpx;
+  border-radius: 999rpx;
   border: none;
   text-align: center;
+  box-shadow: 0 12rpx 28rpx rgba(37, 99, 235, 0.26);
 }
 
 .btn-add::after {
   border: none;
+}
+
+.btn-press {
+  transform: scale(0.98);
 }

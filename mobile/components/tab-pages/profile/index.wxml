@@ -3,8 +3,11 @@
 <view
   class="page"
 >
+  <view class="hero-facet hero-facet--left"></view>
+  <view class="hero-facet hero-facet--right"></view>
+
   <!-- 自定义导航栏 -->
-  <navigation-bar title="我的" background="#F6F7F8" color="#1c1917" back="{{false}}" />
+  <navigation-bar title="我的" background="transparent" color="#1e293b" back="{{false}}" />
 
   <!-- Skyline 铁律：页面级滚动不可靠，内容区必须用显式高度的 scroll-view 承载 -->
   <scroll-view
@@ -38,20 +41,20 @@
       <view class="menu-section">
         <view class="menu-item" bindtap="onNavigateToOrders" hover-class="menu-item-hover">
           <view class="menu-left">
-            <view class="menu-icon menu-icon-orders"><image class="menu-icon-img" src="/images/icon-orders.png" mode="aspectFit" /></view>
+            <view class="menu-icon menu-icon-orders"><view class="menu-svg menu-svg--orders"></view></view>
             <view class="menu-label">我的订单</view>
           </view>
-          <view class="menu-arrow">></view>
+          <view class="menu-arrow">›</view>
         </view>
 
         <view class="menu-divider"></view>
 
         <view class="menu-item" bindtap="onNavigateToHealth" hover-class="menu-item-hover">
           <view class="menu-left">
-            <view class="menu-icon menu-icon-health"><image class="menu-icon-img" src="/images/icon-health.png" mode="aspectFit" /></view>
+            <view class="menu-icon menu-icon-health"><view class="menu-svg menu-svg--health"></view></view>
             <view class="menu-label">健康档案</view>
           </view>
-          <view class="menu-arrow">></view>
+          <view class="menu-arrow">›</view>
         </view>
 
         <!-- 亲属绑定是老人端的功能（老人绑定自己的家属账号），家属端不显示该入口；
@@ -61,10 +64,10 @@
 
           <view class="menu-item" bindtap="onNavigateToFamily" hover-class="menu-item-hover">
             <view class="menu-left">
-              <view class="menu-icon menu-icon-family"><image class="menu-icon-img" src="/images/icon-family.png" mode="aspectFit" /></view>
+              <view class="menu-icon menu-icon-family"><view class="menu-svg menu-svg--family"></view></view>
               <view class="menu-label">亲属绑定</view>
             </view>
-            <view class="menu-arrow">></view>
+            <view class="menu-arrow">›</view>
           </view>
         </block>
 
@@ -73,13 +76,13 @@
         <!-- 地址：老人端=我的地址（自己的小区）；家属端=家人地址（绑定老人所选小区） -->
         <view class="menu-item" bindtap="onNavigateToAddress" hover-class="menu-item-hover">
           <view class="menu-left">
-            <view class="menu-icon menu-icon-address"><image class="menu-icon-img" src="/images/icon-address.png" mode="aspectFit" /></view>
+            <view class="menu-icon menu-icon-address"><view class="menu-svg menu-svg--address"></view></view>
             <view class="menu-label">
               <text>{{isFamily ? '家人地址' : '我的地址'}}</text>
               <text class="menu-sub">{{(isFamily ? (familyCommunityName || '未选择小区') : (communityName || '未选择小区'))}}{{detailAddress ? ' · ' + detailAddress : ''}}</text>
             </view>
           </view>
-          <view class="menu-arrow">></view>
+          <view class="menu-arrow">›</view>
         </view>
 
         <!-- 紧急联系人是老人 SOS 用的配置，家属端不显示该入口 -->
@@ -88,10 +91,10 @@
 
           <view class="menu-item" bindtap="onNavigateToEmergency" hover-class="menu-item-hover">
             <view class="menu-left">
-              <view class="menu-icon menu-icon-emergency"><image class="menu-icon-img" src="/images/icon-emergency.png" mode="aspectFit" /></view>
+              <view class="menu-icon menu-icon-emergency"><view class="menu-svg menu-svg--emergency"></view></view>
               <view class="menu-label">紧急联系人</view>
             </view>
-            <view class="menu-arrow">></view>
+            <view class="menu-arrow">›</view>
           </view>
 
           <view class="menu-divider"></view>
@@ -99,16 +102,16 @@
 
         <view class="menu-item" bindtap="onNavigateToSettings" hover-class="menu-item-hover">
           <view class="menu-left">
-            <view class="menu-icon menu-icon-settings"><image class="menu-icon-img" src="/images/icon-settings.png" mode="aspectFit" /></view>
+            <view class="menu-icon menu-icon-settings"><view class="menu-svg menu-svg--settings"></view></view>
             <view class="menu-label">设置</view>
           </view>
-          <view class="menu-arrow">></view>
+          <view class="menu-arrow">›</view>
         </view>
       </view>
 
       <!-- 退出登录按钮 -->
       <view class="logout-section">
-        <button class="btn-logout" bindtap="onLogout">退出登录</button>
+        <button class="btn-logout" hover-class="btn-logout--hover" bindtap="onLogout">退出登录</button>
       </view>
 
     </view>

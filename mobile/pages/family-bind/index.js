@@ -171,7 +171,7 @@ Page({
           title: '绑定成功',
           content: `亲属账号已创建，手机号 ${f.phone} 可用「手机号 + 密码」登录小程序`,
           showCancel: false,
-          success: () => wx.navigateBack()
+          success: () => nav.back()
         })
       } else {
         wx.showToast({ title: res.message || '绑定失败', icon: 'none' })

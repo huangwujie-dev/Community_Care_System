@@ -1,10 +1,12 @@
 page {
-  background: #F6F7F8;
+  background: #F4F6FA;
 }
 
 /* Skyline 铁律：竖向滚动的 scroll-view 必须有明确高度（顶部扣除固定导航栏） */
 .page-scroll {
   height: calc(100vh - 44px - env(safe-area-inset-top));
+  background-color: #F4F6FA;
+  background-image: linear-gradient(180deg, #D2E4FF 0%, #EAF2FF 180rpx, #F4F6FA 360rpx);
 }
 
 .page {
@@ -16,11 +18,11 @@ page {
   display: flex;
   align-items: flex-start;
   gap: 12rpx;
-  background: #fefce8;
-  border: 1rpx solid #fde68a;
-  border-radius: 20rpx;
-  padding: 20rpx;
-  margin-top: 24rpx;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1rpx solid #BFDBFE;
+  border-radius: 22rpx;
+  padding: 22rpx 24rpx;
+  margin-top: 20rpx;
 }
 
 .tips-icon {
@@ -30,23 +32,25 @@ page {
 
 .tips-text {
   font-size: 24rpx;
-  color: #92400e;
+  color: #1e40af;
   line-height: 36rpx;
 }
 
 /* 表单 */
 .section {
-  background: #fff;
-  border-radius: 20rpx;
+  background: #ffffff;
+  border-radius: 26rpx;
   padding: 12rpx 28rpx;
   margin-top: 24rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.96);
+  box-shadow: 0 8rpx 24rpx rgba(30, 58, 138, 0.05);
 }
 
 .form-item {
   display: flex;
   align-items: center;
   padding: 26rpx 0;
-  border-bottom: 1rpx solid #F2EDE7;
+  border-bottom: 1rpx solid #EFF3F8;
 }
 
 .form-item--last {
@@ -56,14 +60,15 @@ page {
 .form-label {
   width: 150rpx;
   font-size: 26rpx;
-  color: #57534e;
+  color: #475569;
+  font-weight: 500;
   flex-shrink: 0;
 }
 
 .form-input {
   flex: 1;
   font-size: 26rpx;
-  color: #1c1917;
+  color: #1e293b;
 }
 
 .form-input--code {
@@ -71,7 +76,7 @@ page {
 }
 
 .form-placeholder {
-  color: #a8a29e;
+  color: #94a3b8;
 }
 
 .form-picker {
@@ -80,21 +85,23 @@ page {
 
 .picker-value {
   font-size: 26rpx;
-  color: #1c1917;
+  color: #1e293b;
 }
 
 .picker-placeholder {
-  color: #a8a29e;
+  color: #94a3b8;
 }
 
 .btn-code {
-  background: #48A888;
-  color: #fff;
+  background-color: #EFF6FF;
+  border: 1rpx solid #BFDBFE;
+  color: #2563eb;
   font-size: 22rpx;
-  border-radius: 20rpx;
+  font-weight: 600;
+  border-radius: 999rpx;
   flex-shrink: 0;
   margin-left: 12rpx;
-  padding: 0 20rpx;
+  padding: 0 22rpx;
   line-height: 56rpx;
 }
 
@@ -103,8 +110,9 @@ page {
 }
 
 .btn-code--disabled {
-  background: #d6d3d1;
-  color: #fff;
+  background: #F1F5F9;
+  border-color: #E2E8F0;
+  color: #94a3b8;
 }
 
 /* 已绑定的亲属 */
@@ -122,12 +130,13 @@ page {
 .binds-title {
   font-size: 28rpx;
   font-weight: 600;
-  color: #1c1917;
+  color: #1e293b;
 }
 
 .binds-count {
   font-size: 22rpx;
-  color: #48A888;
+  color: #2563eb;
+  font-weight: 600;
 }
 
 .bind-item {
@@ -135,7 +144,7 @@ page {
   align-items: center;
   gap: 20rpx;
   padding: 20rpx 0;
-  border-bottom: 1rpx solid #F2EDE7;
+  border-bottom: 1rpx solid #EFF3F8;
 }
 
 .bind-item:last-of-type {
@@ -146,10 +155,10 @@ page {
   width: 72rpx;
   height: 72rpx;
   border-radius: 50%;
-  background: #C7E8DC;
-  color: #3B8C71;
+  background: #DBEAFE;
+  color: #2563eb;
   font-size: 28rpx;
-  font-weight: 600;
+  font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -172,33 +181,38 @@ page {
 
 .bind-name {
   font-size: 28rpx;
-  font-weight: 500;
-  color: #1c1917;
+  font-weight: 600;
+  color: #1e293b;
 }
 
 .bind-relation {
   font-size: 20rpx;
-  color: #48A888;
-  background: #E9F5F1;
-  border-radius: 20rpx;
-  padding: 2rpx 12rpx;
+  font-weight: 600;
+  color: #2563eb;
+  background: #EFF6FF;
+  border-radius: 999rpx;
+  padding: 2rpx 14rpx;
 }
 
 .bind-phone {
   font-size: 24rpx;
-  color: #78716c;
+  color: #64748b;
 }
 
 .bind-badge {
   font-size: 20rpx;
+  font-weight: 500;
   color: #16a34a;
+  background: #ECFDF5;
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
   flex-shrink: 0;
 }
 
 .binds-empty {
   padding: 24rpx 0 28rpx;
   font-size: 24rpx;
-  color: #a8a29e;
+  color: #94a3b8;
   text-align: center;
 }
 
@@ -218,13 +232,15 @@ page {
 }
 
 .btn-submit {
-  background: #48A888;
+  background-color: #2563eb;
+  background-image: linear-gradient(90deg, #3b82f6 0%, #2563eb 100%);
   color: #fff;
-  font-size: 30rpx;
+  font-size: 31rpx;
   font-weight: 600;
-  border-radius: 20rpx;
-  line-height: 88rpx;
-  height: 88rpx;
+  border-radius: 999rpx;
+  line-height: 90rpx;
+  height: 90rpx;
+  box-shadow: 0 10rpx 24rpx rgba(37, 99, 235, 0.25);
 }
 
 .btn-submit::after {

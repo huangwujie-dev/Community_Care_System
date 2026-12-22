@@ -10,6 +10,17 @@
   --care-border: #e7e5e4;
   --care-text: #1c1917;
   --care-text-secondary: #78716c;
+  --care-primary-soft: #f0fdfa;
+  --care-gradient: linear-gradient(135deg, #14b8a6 0%, #0d9488 55%, #0f766e 100%);
+  --care-radius: 14px;
+  --care-shadow-sm: 0 1px 2px rgba(28, 25, 23, 0.04), 0 1px 3px rgba(28, 25, 23, 0.06);
+  --care-shadow-md: 0 4px 12px rgba(28, 25, 23, 0.06), 0 12px 32px rgba(13, 148, 136, 0.08);
+
+  /* Element Plus 中性色 / 圆角微调：整体更柔和 */
+  --el-border-radius-base: 8px;
+  --el-border-color-lighter: #eeecea;
+  --el-fill-color-light: #f5f5f4;
+  --el-bg-color-page: var(--care-bg);
 
   /* 覆盖 Element Plus 主色，保持温暖青绿 */
   --el-color-primary: var(--care-primary);
@@ -37,7 +48,19 @@ html, body, #app {
 
 body {
   background-color: var(--care-bg);
+  /* 极淡的品牌色光晕，让大面积留白不那么“平” */
+  background-image:
+    radial-gradient(1200px 600px at 100% -10%, rgba(20, 184, 166, 0.06), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(251, 191, 36, 0.05), transparent 60%);
+  background-attachment: fixed;
   color: var(--care-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: var(--care-primary-lighter);
+  color: var(--care-primary-dark);
 }
 
 /* 统一页面标题、卡片等间距 */
@@ -70,8 +93,146 @@ body {
   background-color: #d6d3d1;
   border-radius: 3px;
 }
+::-webkit-scrollbar-thumb:hover {
+  background-color: #a8a29e;
+}
 ::-webkit-scrollbar-track {
   background-color: transparent;
+}
+
+/* ================= 页面切换入场动画 ================= */
+@keyframes care-page-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+/* 用 backwards 而不是 both：both 会把最后一帧 transform:none 以 matrix(1,0,0,1,0,0)
+   的形式一直保留在元素上（computed 不再是 none），于是每个页面根节点都成了
+   position:fixed 后代的包含块 —— 未加 append-to-body 的 el-dialog 的 .el-overlay
+   （fixed + inset:0）会被限制在本页内容高度里，弹窗被裁得只剩一小截
+   （公告管理「发布公告」弹窗只有 189px 高就是这个原因）。to 值本就是默认值，动画结束即移除 */
+.page-content > * {
+  animation: care-page-in 0.32s ease backwards;
+}
+
+/* ================= 侧边栏菜单：圆角胶囊 + 左侧高亮条 ================= */
+.sidebar-menu.el-menu {
+  --el-menu-base-level-padding: 14px;
+  --el-menu-hover-bg-color: var(--care-primary-soft);
+  --el-menu-item-height: 44px;
+  padding: 8px 12px !important;
+}
+.sidebar-menu .el-menu-item {
+  height: 44px;
+  line-height: 44px;
+  margin: 2px 0;
+  border-radius: 10px;
+  position: relative;
+  transition: background-color 0.2s, color 0.2s;
+}
+.sidebar-menu .el-menu-item:hover {
+  color: var(--care-primary-dark);
+}
+.sidebar-menu .el-menu-item.is-active {
+  background: linear-gradient(90deg, var(--care-primary-lighter) 0%, var(--care-primary-soft) 100%);
+  font-weight: 600;
+}
+.sidebar-menu .el-menu-item.is-active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--care-primary);
+}
+
+/* ================= 卡片 ================= */
+.el-card {
+  --el-card-border-radius: var(--care-radius);
+  --el-card-border-color: #efedeb;
+  box-shadow: var(--care-shadow-sm) !important;
+  transition: box-shadow 0.25s ease, transform 0.25s ease;
+}
+.el-card.is-hover-shadow:hover {
+  box-shadow: var(--care-shadow-md) !important;
+}
+.el-card__header {
+  border-bottom-color: #f2f0ee;
+  font-weight: 600;
+}
+
+/* ================= 表格 ================= */
+.el-table {
+  --el-table-header-bg-color: #fafaf9;
+  --el-table-header-text-color: #57534e;
+  --el-table-row-hover-bg-color: var(--care-primary-soft);
+  --el-table-border-color: #f0eeec;
+  border-radius: 10px;
+}
+.el-table th.el-table__cell {
+  font-weight: 600;
+  font-size: 13px;
+}
+.el-table--striped .el-table__body tr.el-table__row--striped td.el-table__cell {
+  background-color: #fcfcfb;
+}
+
+/* ================= 按钮 ================= */
+.el-button {
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+.el-button--primary:not(.is-link):not(.is-text):not(.is-plain) {
+  box-shadow: 0 4px 12px rgba(13, 148, 136, 0.22);
+}
+.el-button--primary:not(.is-link):not(.is-text):not(.is-plain):hover {
+  box-shadow: 0 6px 16px rgba(13, 148, 136, 0.3);
+  transform: translateY(-1px);
+}
+.el-button--primary:not(.is-link):not(.is-text):not(.is-plain):active {
+  transform: none;
+}
+
+/* ================= 输入类控件 ================= */
+.el-input__wrapper,
+.el-select__wrapper,
+.el-textarea__inner {
+  transition: box-shadow 0.2s ease;
+}
+.el-input__wrapper.is-focus,
+.el-select__wrapper.is-focused {
+  box-shadow: 0 0 0 1px var(--care-primary) inset, 0 0 0 3px rgba(13, 148, 136, 0.12) !important;
+}
+
+/* ================= 弹窗 / 抽屉 / 消息框 ================= */
+.el-dialog {
+  --el-dialog-border-radius: 16px;
+  --el-dialog-padding-primary: 24px;
+  box-shadow: 0 24px 64px rgba(28, 25, 23, 0.18);
+}
+.el-dialog__title {
+  font-weight: 600;
+}
+.el-message-box {
+  border-radius: 16px;
+}
+.el-overlay {
+  backdrop-filter: blur(2px);
+}
+
+/* ================= 分页 / 页签 / 标签 ================= */
+.el-pagination.is-background .el-pager li {
+  border-radius: 8px;
+}
+.el-pagination.is-background .el-pager li.is-active {
+  box-shadow: 0 4px 10px rgba(13, 148, 136, 0.25);
+}
+.el-tabs__item {
+  font-weight: 500;
+}
+.el-tag {
+  font-weight: 500;
 }
 
 /* ================= 手机端适配（≤768px）：后台在手机上不错版 ================= */

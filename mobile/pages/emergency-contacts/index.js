@@ -1,17 +1,17 @@
 const api = require('../../utils/api')
 const nav = require('../../utils/nav.js')
+const tabs = require('../../utils/tabs.js')
 
 // 与本人的关系候选（与「亲属绑定」保持一致的可选值）
 const RELATIONS = ['子女', '配偶', '孙子女', '兄弟姐妹', '朋友', '邻居', '其他']
 
 const safeArea = require('../../utils/safe-area.js')
 // 真机 Skyline 上 env(safe-area-inset-*) 不可靠，统一 JS 取值注入行内样式
-const { statusBarHeight, safeBottom } = safeArea.getSafeArea()
+const { statusBarHeight } = safeArea.getSafeArea()
 
 Page({
   data: {
     statusBarHeight,
-    safeBottom,
     relations: RELATIONS,
     contacts: [],
     loading: false,
@@ -65,10 +65,7 @@ Page({
         name: c.name || '紧急联系人',
         avatar: (c.name || '紧').charAt(0),
         phone: c.phone || '',
-        relation: c.relation || '亲属',
-        shortPhone: c.phone && c.phone.length === 11
-          ? c.phone.slice(0, 3) + '****' + c.phone.slice(7)
-          : (c.phone || '')
+        relation: c.relation || '亲属'
       }))
       this.setData({ contacts, loading: false })
       if (done) done()
@@ -197,8 +194,8 @@ Page({
     })
   },
 
-  /* 去 SOS 求助页 */
+  /* 回 SOS 求助页：走统一入口 tabs.go('sos')（老人 → 紧急求助页；家属 → 直接拨社区电话） */
   onGoSOS() {
-    nav.open('/pages/emergency/index')
+    tabs.go('sos')
   }
 })

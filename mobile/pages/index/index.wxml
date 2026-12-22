@@ -1,117 +1,310 @@
-<!-- 首页滚动容器（支持下滑刷新） -->
-<scroll-view
-  scroll-y
-  bindtouchstart="onTabTouchStart"
-  bindtouchmove="onTabTouchMove"
-  bindtouchend="onTabTouchEnd"
-  bindtouchcancel="onTabTouchCancel"
-  data-tab="home"
-  class="page-scroll"
-  show-scrollbar="{{false}}"
-  refresher-enabled
-  refresher-triggered="{{refreshing}}"
-  bindrefresherrefresh="onRefresh"
->
-  <!-- 顶部导航栏：左侧显示「我的地址」小区，点击可切换（平台维护的支持服务的小区） -->
-  <navigation-bar title="首页" background="#F6F7F8" color="#1c1917" back="{{false}}">
-    <view slot="left" class="navbar-community" bindtap="onCommunityTap">
-      <text class="navbar-community-name">{{communityName || '选择小区'}}</text>
-      <text class="navbar-community-arrow">›</text>
-    </view>
-  </navigation-bar>
+<view class="home-page">
+  <!-- 首页滚动容器（支持下拉刷新） -->
+  <scroll-view
+    scroll-y
+    bindtouchstart="onTabTouchStart"
+    bindtouchmove="onTabTouchMove"
+    bindtouchend="onTabTouchEnd"
+    bindtouchcancel="onTabTouchCancel"
+    data-tab="home"
+    class="page-scroll"
+    show-scrollbar="{{false}}"
+    refresher-enabled
+    refresher-triggered="{{refreshing}}"
+    bindrefresherrefresh="onRefresh"
+  >
+    <!-- 顶部蓝白几何光影头部舞台 -->
+    <view class="hero-stage">
+      <!-- 背景斜切几何柔光面（纯视图节点，Skyline 稳定渲染） -->
+      <view class="hero-facet hero-facet--left"></view>
+      <view class="hero-facet hero-facet--right"></view>
 
-  <!-- 问候卡片（左侧头像 + 问候信息） -->
-  <view class="greeting-card">
-    <view class="greeting-left">
-      <image class="greeting-avatar" src="{{avatarUrl}}" mode="aspectFill" bindtap="onTapAvatar" />
-      <view class="greeting-info">
-        <view class="greeting-text">{{greeting}}，{{userInfo.name}}</view>
-        <view class="greeting-community" wx:if="{{communityName}}">所在社区：{{communityName}}</view>
-        <view class="greeting-date">{{dateText}}</view>
+      <!-- 顶部透明导航栏：左侧客服/助手与电话线框图标（与右侧胶囊水平对齐） -->
+      <navigation-bar title="" background="transparent" color="#1e293b" back="{{false}}">
+        <view slot="left" class="top-icon-bar">
+          <view class="top-icon-btn" hover-class="tap-scale" bindtap="onTopAssistant">
+            <view class="svg-icon svg-icon--headset"></view>
+          </view>
+          <view class="top-icon-btn" hover-class="tap-scale" bindtap="onTopCall">
+            <view class="svg-icon svg-icon--phone"></view>
+          </view>
+        </view>
+      </navigation-bar>
+
+      <!-- 昵称天气行 + 大字社区切换选择器 + 右侧 3D 蓝晶小屋插画 -->
+      <view class="hero-header">
+        <view class="hero-user-row">
+          <view class="hero-user-left" hover-class="tap-scale" bindtap="onTapAvatar">
+            <image class="hero-avatar" src="{{avatarUrl}}" mode="aspectFill" />
+            <text class="hero-nickname">{{greeting}}，{{userInfo.name}}</text>
+          </view>
+          <view class="hero-weather" hover-class="tap-scale" bindtap="onTapWeather">
+            <text class="hero-weather__icon">{{weather.icon}}</text>
+            <text class="hero-weather__temp">{{weather.temp || (weatherFail ? '定位天气' : '')}}</text>
+            <text class="hero-weather__city" wx:if="{{weather.city}}">{{weather.city}}</text>
+          </view>
+        </view>
+
+        <view class="property-selector" hover-class="tap-scale" bindtap="onCommunityTap">
+          <text class="property-selector__text">{{communityName || '请绑定社区'}}</text>
+          <view class="property-selector__caret"></view>
+        </view>
+
+        <!-- 右侧 3D 半透明蓝色玻璃小屋插画 -->
+        <view class="hero-house-art"></view>
+      </view>
+
+      <!-- 家属视角提示条 -->
+      <view class="family-strip" wx:if="{{isFamily}}">
+        <text class="family-strip__dot"></text>
+        <text class="family-strip__text" wx:if="{{hasTarget}}">正在查看：{{targetName}} 的健康档案与订单</text>
+        <text class="family-strip__text" wx:else>暂未绑定老人账号，请老人在「亲属绑定」中添加您</text>
+      </view>
+
+      <!-- 第一层：5 宫格白底彩色拟物玻璃金刚区 -->
+      <view class="quick-five-card">
+        <view
+          class="quick-five-item"
+          hover-class="tap-scale"
+          wx:for="{{quickFive}}"
+          wx:key="id"
+          data-id="{{item.id}}"
+          bindtap="onQuickFiveTap"
+        >
+          <view class="qicon {{item.iconCls}}"></view>
+          <text class="quick-five-label">{{item.label}}</text>
+        </view>
       </view>
     </view>
-    <view class="greeting-right" bindtap="onTapWeather">
-      <text class="weather-city" wx:if="{{weather.city}}">{{weather.city}}</text>
-      <text class="weather-city weather-city--fail" wx:elif="{{weatherFail}}">点击定位</text>
-      <text class="weather-icon">{{weather.icon}}</text>
-      <text class="weather-temp">{{weather.temp || (weatherFail ? '--' : '…°C')}}</text>
-    </view>
-  </view>
 
-  <!-- 家属视角：正在查看绑定的老人 -->
-  <view class="family-banner" wx:if="{{isFamily}}">
-    <text class="family-banner__icon">👨‍👩‍👧</text>
-    <text class="family-banner__text" wx:if="{{hasTarget}}">正在查看：{{targetName}} 的健康档案与订单</text>
-    <text class="family-banner__text" wx:else>暂未绑定老人账号，请联系老人在「亲属绑定」中绑定您</text>
-  </view>
+    <!-- 第二层：双列轻渐变插画功能卡片 -->
+    <view class="duo-cards">
+      <view class="duo-card duo-card--blue" hover-class="tap-scale" bindtap="onGoOrders">
+        <view class="duo-card__meta">
+          <text class="duo-card__title">我的订单情况</text>
+          <text class="duo-card__sub">查看所有订单</text>
+        </view>
+        <view class="duo-card__art duo-art--bill"></view>
+      </view>
 
-  <!-- 快捷导航：左大卡「预约服务」+ 右侧两张小卡「发布需求 / 社区公告」 -->
-  <view class="nav-cards">
-    <view class="nav-card-main" bindtap="onQuickService" data-id="services">
-      <text class="nav-card-main__title">预约服务</text>
-      <text class="nav-card-main__desc">专业照护 上门服务</text>
-      <view class="nav-card-main__btn">
-        <text class="nav-card-main__btn-text">立即预约</text>
-      </view>
-      <text class="nav-card-main__icon">🛎️</text>
-    </view>
-    <view class="nav-card-side">
-      <view class="nav-card-sub" bindtap="onQuickService" data-id="demand">
-        <view class="nav-card-sub__icon nav-card-sub__icon--green">
-          <text class="nav-card-sub__emoji">✏️</text>
+      <view class="duo-card duo-card--pink" hover-class="tap-scale" bindtap="onQuickService" data-id="services">
+        <view class="duo-card__meta">
+          <text class="duo-card__title">上门服务预约</text>
+          <text class="duo-card__sub">专业照护在线约</text>
         </view>
-        <view class="nav-card-sub__info">
-          <text class="nav-card-sub__title">发布需求</text>
-          <text class="nav-card-sub__desc">提出个性化服务需求</text>
-        </view>
-      </view>
-      <view class="nav-card-sub" bindtap="onQuickService" data-id="announcements">
-        <view class="nav-card-sub__icon nav-card-sub__icon--blue">
-          <text class="nav-card-sub__emoji">📢</text>
-        </view>
-        <view class="nav-card-sub__info">
-          <text class="nav-card-sub__title">社区公告</text>
-          <text class="nav-card-sub__desc">了解社区最新动态</text>
-        </view>
+        <view class="duo-card__art duo-art--care"></view>
       </view>
     </view>
-  </view>
 
-  <!-- 社区公告：多条时上下滑动查看 -->
-  <view class="section">
-    <view class="section-title">社区公告</view>
-    <scroll-view class="announcement-list" scroll-y show-scrollbar="{{false}}" wx:if="{{announcements.length > 0}}">
-      <view class="announcement-item" wx:for="{{announcements}}" wx:key="id" bindtap="onAnnouncementTap" data-id="{{item.id}}">
-        <text class="announcement-tag {{item.tagClass}}">{{item.tag}}</text>
-        <view class="announcement-content">
-          <text class="announcement-title">{{item.title}}</text>
-          <text class="announcement-time">{{item.time}}</text>
+    <!-- 第三层：单行滚动公告胶囊条（「公告」带红色短底线） -->
+    <view class="notice-bar">
+      <view class="notice-bar__brand" bindtap="onQuickService" data-id="announcements">
+        <text class="notice-bar__label">公告</text>
+        <view class="notice-bar__redline"></view>
+      </view>
+
+      <swiper
+        wx:if="{{announcements.length > 0}}"
+        class="notice-swiper"
+        vertical
+        autoplay
+        circular
+        interval="3600"
+      >
+        <swiper-item
+          wx:for="{{announcements}}"
+          wx:key="id"
+          class="notice-swiper__item"
+          data-id="{{item.id}}"
+          bindtap="onAnnouncementTap"
+        >
+          <text class="notice-bar__text">{{item.title}}</text>
+        </swiper-item>
+      </swiper>
+      <view wx:else class="notice-swiper notice-swiper__empty" bindtap="onQuickService" data-id="announcements">
+        <text class="notice-bar__text">欢迎使用智慧社区养老服务平台，点击查看最新通知</text>
+      </view>
+
+      <text class="notice-bar__arrow" bindtap="onQuickService" data-id="announcements">›</text>
+    </view>
+
+    <!-- 第四层：线上业务/养老办理指南横幅海报 -->
+    <view class="guide-banner" hover-class="tap-scale" bindtap="onGuideBannerTap">
+      <view class="guide-banner__glow"></view>
+      <view class="guide-banner__copy">
+        <view class="guide-line-top">线上养老</view>
+        <view class="guide-line-mid">
+          <text class="guide-word-navy">服务</text>
+          <text class="guide-word-gold">指南</text>
         </view>
-        <text class="announcement-arrow">›</text>
+        <view class="guide-line-sub">—— 足不出户 · 智慧守护 ——</view>
+      </view>
+      <view class="guide-banner__art"></view>
+    </view>
+
+    <!-- 第五层：蓝色短下划线分类页签 + 白底图文动态流 -->
+    <scroll-view class="feed-tabs-scroll" scroll-x enable-flex show-scrollbar="{{false}}">
+      <view class="feed-tabs">
+        <view
+          wx:for="{{feedTabs}}"
+          wx:key="key"
+          class="feed-tab {{activeFeedTab === item.key ? 'feed-tab--active' : ''}}"
+          data-key="{{item.key}}"
+          data-kind="{{item.kind}}"
+          data-catid="{{item.catId || ''}}"
+          bindtap="onSwitchFeedTab"
+        >
+          <text class="feed-tab__text">{{item.label}}</text>
+          <view class="feed-tab__line"></view>
+        </view>
       </view>
     </scroll-view>
-    <view class="announcement-empty" wx:else>
-      <text>暂无公告</text>
-    </view>
-  </view>
 
-  <!-- 服务分类 -->
-  <view class="section">
-    <view class="section-title">服务分类</view>
-    <view class="service-grid">
-        <view class="service-card" wx:for="{{serviceList}}" wx:key="id" bindtap="onServiceDetail" data-id="{{item.id}}">
-          <view class="service-info">
-            <text class="service-name">{{item.name}}</text>
-            <text class="service-desc">{{item.desc}}</text>
+    <!-- 内容流白底大卡片：公告模式（首条大图卡 + 后续左文右图卡，1:1 还原设计稿） -->
+    <view class="feed-panel" wx:if="{{activeFeedKind === 'news'}}">
+      <block wx:if="{{filteredAnnouncements.length > 0}}">
+        <block wx:for="{{filteredAnnouncements}}" wx:key="id">
+          <!-- 首条：标题 + 描述 + 宽幅圆角大图 -->
+          <view
+            wx:if="{{index === 0}}"
+            class="feed-hero-item"
+            hover-class="feed-item--hover"
+            data-id="{{item.id}}"
+            bindtap="onAnnouncementTap"
+          >
+            <text class="feed-hero-item__title">{{item.title}}</text>
+            <text class="feed-hero-item__desc">{{item.summary}}</text>
+            <image wx:if="{{item.cover}}" class="feed-hero-item__img" src="{{item.cover}}" mode="aspectFill" />
+            <view wx:else class="feed-hero-item__art {{item.coverCls}}">
+              <view class="art-badge">{{item.tag}} · {{item.time}}</view>
+            </view>
           </view>
-          <text class="service-icon">{{item.icon}}</text>
+
+          <!-- 后续条目：左侧双行标题 + 右侧缩略图 -->
+          <view
+            wx:else
+            class="feed-row-item"
+            hover-class="feed-item--hover"
+            data-id="{{item.id}}"
+            bindtap="onAnnouncementTap"
+          >
+            <view class="feed-row-item__left">
+              <text class="feed-row-item__title">{{item.title}}</text>
+              <text class="feed-row-item__meta">{{item.tag}} · {{item.time}}</text>
+            </view>
+            <image wx:if="{{item.cover}}" class="feed-row-item__thumb" src="{{item.cover}}" mode="aspectFill" />
+            <view wx:else class="feed-row-item__thumb feed-thumb-art {{item.coverCls}}"></view>
+          </view>
+        </block>
+      </block>
+
+      <view class="feed-empty" wx:else>
+        <text class="feed-empty__text">当前分类暂无公告动态</text>
+      </view>
+    </view>
+
+    <!-- 内容流白底大卡片：服务分类模式（点击任一服务分类页签即展示对应上门服务图文卡） -->
+    <view class="feed-panel" wx:else>
+      <block wx:if="{{categoryServices.length > 0}}">
+        <block wx:for="{{categoryServices}}" wx:key="id">
+          <view
+            wx:if="{{index === 0}}"
+            class="feed-hero-item"
+            hover-class="feed-item--hover"
+            data-id="{{item.id}}"
+            bindtap="onTapServiceCard"
+          >
+            <view class="feed-svc-head">
+              <text class="feed-hero-item__title">{{item.name}}</text>
+              <text class="feed-svc-price">{{item.price}}</text>
+            </view>
+            <text class="feed-hero-item__desc">{{item.desc}} · {{item.providerName}}</text>
+            <image wx:if="{{item.cover}}" class="feed-hero-item__img" src="{{item.cover}}" mode="aspectFill" />
+            <view wx:else class="feed-hero-item__art art--park">
+              <view class="art-badge">{{item.providerName}}</view>
+            </view>
+          </view>
+
+          <view
+            wx:else
+            class="feed-row-item"
+            hover-class="feed-item--hover"
+            data-id="{{item.id}}"
+            bindtap="onTapServiceCard"
+          >
+            <view class="feed-row-item__left">
+              <text class="feed-row-item__title">{{item.name}}</text>
+              <text class="feed-row-item__desc">{{item.desc}}</text>
+              <view class="feed-row-item__foot">
+                <text class="feed-svc-price-sm">{{item.price}}</text>
+                <text class="feed-row-item__meta">{{item.providerName}}</text>
+              </view>
+            </view>
+            <image wx:if="{{item.cover}}" class="feed-row-item__thumb" src="{{item.cover}}" mode="aspectFill" />
+            <view wx:else class="feed-row-item__thumb feed-thumb-art art--city"></view>
+          </view>
+        </block>
+      </block>
+
+      <view class="feed-empty" wx:elif="{{loadingServices}}">
+        <text class="feed-empty__text">正在加载服务项目…</text>
+      </view>
+      <view class="feed-empty" wx:else>
+        <text class="feed-empty__text">该分类下暂无已上架服务</text>
+        <view class="feed-empty__btn" bindtap="onQuickService" data-id="services">前往服务大厅 ›</view>
+      </view>
+    </view>
+
+    <!-- 底部留白（避开固定 tab-bar） -->
+    <view class="bottom-placeholder"></view>
+  </scroll-view>
+
+  <!-- ==================== 右屏还原：「我的社区」底部上滑切换弹层 ==================== -->
+  <view class="comm-sheet-root" wx:if="{{commSheetVisible}}">
+    <view class="comm-mask {{commSheetOpen ? 'comm-mask--open' : ''}}" bindtap="closeCommSheet"></view>
+    <view
+      class="comm-sheet {{commSheetOpen ? 'comm-sheet--open' : ''}}"
+      style="padding-bottom: calc(128rpx + {{safeBottom}}px)"
+    >
+      <view class="comm-sheet__head">
+        <view class="comm-sheet__title-wrap">
+          <text class="comm-sheet__title">{{isFamily ? '家人社区' : '我的社区'}}</text>
+          <view class="comm-sheet__manage" hover-class="tap-scale" bindtap="goCommunityManage">
+            <text>去管理 ›</text>
+          </view>
         </view>
+        <view class="comm-sheet__close" hover-class="tap-scale" bindtap="closeCommSheet">✕</view>
+      </view>
+
+      <scroll-view class="comm-sheet__list" scroll-y show-scrollbar="{{false}}">
+        <view
+          wx:for="{{communityList}}"
+          wx:key="id"
+          class="comm-row"
+          hover-class="comm-row--hover"
+          data-id="{{item.id}}"
+          bindtap="onPickCommunityItem"
+        >
+          <view class="comm-badge {{item.badgeCls}}">
+            <text class="comm-badge__dot">⌂</text>
+            <text>{{item.badgeLabel}}</text>
+          </view>
+          <text class="comm-row__name">{{item.fullText}}</text>
+          <text class="comm-row__check" wx:if="{{pendingCommunityId === '' + item.id}}">✓</text>
+        </view>
+      </scroll-view>
+
+      <view class="comm-sheet__actions">
+        <view class="comm-btn comm-btn--outline" hover-class="tap-scale" bindtap="goCommunityManage">
+          <text>新增社区</text>
+        </view>
+        <view class="comm-btn comm-btn--solid" hover-class="tap-scale" bindtap="confirmCommunitySwitch">
+          <text>确定</text>
+        </view>
+      </view>
     </view>
   </view>
 
-  <!-- 底部留白（避开固定 tab-bar） -->
-  <view class="bottom-placeholder"></view>
-</scroll-view>
-
-<!-- 底部自定义 tabBar -->
-<tab-bar current="home" />
+  <!-- 底部自定义 tabBar -->
+  <tab-bar current="home" />
+</view>

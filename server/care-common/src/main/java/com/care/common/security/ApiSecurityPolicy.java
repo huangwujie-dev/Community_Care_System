@@ -63,6 +63,7 @@ public final class ApiSecurityPolicy {
         // ==================== 用户 / 社区 / 家属绑定 ====================
         rule("POST", "/user/avatar/upload", ANY);          // 内部再按角色校验可代谁设置
         rule("POST", "/user/serviceImage/upload", PROVIDER_ADMIN);
+        rule("POST", "/user/noticeImage/upload", PROVIDER_ADMIN);  // 公告封面图：与公告发布权限一致
         rule("GET", "/user/list", ADMIN);                  // 管理端「用户管理 / 社区管理」
         rule("GET", "/user/{id}", ANY);                    // 服务层校验只能看自己
         rule("POST", "/user/save", ADMIN);
@@ -183,6 +184,7 @@ public final class ApiSecurityPolicy {
         rule("GET", "/notice/announcement/{id}", ANY);
         rule("POST", "/notice/announcement/save", PROVIDER_ADMIN);
         rule("PUT", "/notice/announcement/audit/{id}", ADMIN);
+        rule("PUT", "/notice/announcement/update/{id}", ADMIN);  // 编辑已发布公告：仅平台运营（服务层再校验 status=1）
         rule("DELETE", "/notice/announcement/{id}", PROVIDER_ADMIN);
 
         // 通知表目前是预留功能（前端零调用、0 行数据），统一收口到平台运营

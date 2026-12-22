@@ -1,10 +1,12 @@
 page {
-  background: #F6F7F8;
+  background: #F4F6FA;
 }
 
 /* Skyline 铁律：竖向滚动的 scroll-view 必须有明确高度 */
 .page-scroll {
   height: 100vh;
+  background-color: #F4F6FA;
+  background-image: linear-gradient(180deg, #B5D2FF 0%, #D4E5FF 200rpx, #EAF2FF 380rpx, #F4F6FA 560rpx);
 }
 
 .page {
@@ -12,16 +14,18 @@ page {
 }
 
 .section {
-  background: #fff;
-  border-radius: 20rpx;
+  background: #ffffff;
+  border-radius: 26rpx;
   padding: 28rpx;
   margin-top: 24rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.96);
+  box-shadow: 0 8rpx 24rpx rgba(30, 58, 138, 0.05);
 }
 
 .section__title {
   font-size: 28rpx;
   font-weight: 600;
-  color: #1c1917;
+  color: #1e293b;
   margin-bottom: 20rpx;
 }
 
@@ -37,7 +41,7 @@ page {
 
 .info-row__label {
   font-size: 24rpx;
-  color: #9ca3af;
+  color: #94a3b8;
   flex-shrink: 0;
   margin-right: 16rpx;
   min-width: 120rpx;
@@ -45,7 +49,7 @@ page {
 
 .info-row__value {
   font-size: 24rpx;
-  color: #57534e;
+  color: #334155;
   flex: 1;
 }
 
@@ -60,7 +64,7 @@ page {
 .star {
   font-size: 72rpx;
   line-height: 1;
-  color: #EDE7E0;
+  color: #E2E8F0;
 }
 
 .star--on {
@@ -70,7 +74,7 @@ page {
 .rating-text {
   text-align: center;
   font-size: 26rpx;
-  color: #78716c;
+  color: #64748b;
   padding-bottom: 8rpx;
 }
 
@@ -84,38 +88,40 @@ page {
 .tag {
   padding: 12rpx 28rpx;
   font-size: 24rpx;
-  color: #57534e;
-  background: #F2EDE7;
-  border-radius: 20rpx;
+  color: #475569;
+  background: #F1F5FA;
+  border-radius: 999rpx;
   border: 1rpx solid transparent;
 }
 
 .tag--on {
-  color: #48A888;
-  background: #E9F5F1;
-  border-color: #48A888;
+  color: #2563eb;
+  font-weight: 600;
+  background: #EFF6FF;
+  border-color: #3b82f6;
 }
 
 /* 评价内容 */
 .content-input {
   width: 100%;
   height: 200rpx;
-  padding: 20rpx;
+  padding: 22rpx;
   box-sizing: border-box;
   font-size: 26rpx;
-  color: #1c1917;
-  background: #F6F7F8;
+  color: #1e293b;
+  background: #F5F8FF;
+  border: 1rpx solid #E2ECFF;
   border-radius: 20rpx;
 }
 
 .content-placeholder {
-  color: #a8a29e;
+  color: #94a3b8;
 }
 
 .content-count {
   text-align: right;
   font-size: 22rpx;
-  color: #a8a29e;
+  color: #94a3b8;
   margin-top: 8rpx;
 }
 
@@ -135,13 +141,15 @@ page {
 }
 
 .btn-submit {
-  background: #48A888;
+  background-color: #2563eb;
+  background-image: linear-gradient(90deg, #3b82f6 0%, #2563eb 100%);
   color: #fff;
-  font-size: 30rpx;
+  font-size: 31rpx;
   font-weight: 600;
-  border-radius: 20rpx;
-  line-height: 88rpx;
-  height: 88rpx;
+  border-radius: 999rpx;
+  line-height: 90rpx;
+  height: 90rpx;
+  box-shadow: 0 10rpx 24rpx rgba(37, 99, 235, 0.25);
 }
 
 .btn-submit--disabled {

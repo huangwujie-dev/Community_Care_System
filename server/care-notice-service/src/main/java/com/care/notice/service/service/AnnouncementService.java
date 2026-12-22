@@ -76,6 +76,51 @@ public class AnnouncementService extends ServiceImpl<AnnouncementMapper, Announc
     }
 
     /**
+     * 编辑已发布公告（仅 status=1 可改）
+     *
+     * <p>只认标题/类型/内容/封面四个字段：发布人、发布时间、状态、审核意见一概不动，
+     * 防止借编辑接口篡改归属或把公告改回待审核。封面允许清空 —— MyBatis-Plus 默认
+     * 忽略 null 字段不写库，所以空封面统一存空串，这样"删除封面"才能落库。</p>
+     *
+     * @throws IllegalArgumentException 业务校验不通过（code=400，由全局异常处理转成 R）
+     */
+    public boolean updatePublished(Long id, Announcement record) {
+        if (id == null) {
+            throw new IllegalArgumentException("缺少公告编号");
+        }
+        Announcement a = this.getById(id);
+        if (a == null) {
+            throw new IllegalArgumentException("公告不存在");
+        }
+        if (a.getStatus() == null || a.getStatus() != 1) {
+            throw new IllegalArgumentException("仅已发布的公告可以编辑");
+        }
+        String title = record.getTitle() == null ? "" : record.getTitle().trim();
+        String content = record.getContent() == null ? "" : record.getContent().trim();
+        String type = record.getType() == null ? "" : record.getType().trim();
+        if (title.isEmpty()) {
+            throw new IllegalArgumentException("请填写公告标题");
+        }
+        if (title.length() > 100) {
+            throw new IllegalArgumentException("标题不能超过 100 字");
+        }
+        if (content.isEmpty()) {
+            throw new IllegalArgumentException("请填写公告内容");
+        }
+        if (content.length() > 1000) {
+            throw new IllegalArgumentException("内容不能超过 1000 字");
+        }
+        if (!"通知".equals(type) && !"活动".equals(type) && !"提醒".equals(type)) {
+            throw new IllegalArgumentException("公告类型只能是 通知 / 活动 / 提醒");
+        }
+        a.setTitle(title);
+        a.setType(type);
+        a.setContent(content);
+        a.setImage(record.getImage() == null ? "" : record.getImage().trim());
+        return this.updateById(a);
+    }
+
+    /**
      * 平台审核：pass=true 通过并发布，否则拒绝
      */
     public boolean audit(Long id, boolean pass, String remark) {

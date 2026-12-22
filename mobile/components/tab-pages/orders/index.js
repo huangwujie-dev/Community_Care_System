@@ -157,10 +157,6 @@ Component(toComponent({
     this.setData({ filteredOrders: filtered })
   },
 
-  goBack() {
-    wx.navigateBack()
-  },
-
   goDetail(e) {
     const id = e.currentTarget.dataset.id
     nav.open('/pages/order-detail/index?id=' + id)

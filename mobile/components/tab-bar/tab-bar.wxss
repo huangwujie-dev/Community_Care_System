@@ -1,44 +1,196 @@
+/* 底部自定义导航栏：磨砂冰蓝玻璃顶圆角坞 + 3D 双层渐变水晶图标 */
 .tabbar {
   position: fixed;
   bottom: 0;
   left: 0;
   right: 0;
-  background: #ffffff;
+  background-color: rgba(255, 255, 255, 0.94);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(243, 248, 255, 0.96) 100%);
+  backdrop-filter: blur(24rpx);
+  border-radius: 32rpx 32rpx 0 0;
+  border-top-width: 1rpx;
+  border-top-style: solid;
+  border-top-color: rgba(147, 197, 253, 0.38);
+  box-shadow: 0 -10rpx 32rpx rgba(30, 64, 175, 0.08);
   display: flex;
   padding-bottom: env(safe-area-inset-bottom);
   z-index: 100;
+  /* 中央圆章要探出栏沿：显式声明不裁剪（Skyline 默认也可见，这里写明防止被后人加 overflow:hidden） */
+  overflow: visible;
 }
 
 .tabbar-item {
   flex: 1;
-  /* 显式高度 + border-box：整块（图标行+文字行）都是可点区域，
-     不再出现「只有正对图标才能点中」的情况 */
+  /* 保持显式 100rpx 高度，与各页 scroll-view 的 calc 高度严丝合缝 */
   height: 100rpx;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 12rpx 0;
+  padding: 6rpx 0;
 }
 
+.tabbar-icon-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 76rpx;
+  height: 54rpx;
+  border-radius: 22rpx;
+  transition: background-color 180ms ease, transform 180ms ease;
+}
+
+.tabbar-item.active .tabbar-icon-wrap {
+  background-color: rgba(219, 234, 254, 0.72);
+  background-image: linear-gradient(145deg, rgba(219, 234, 254, 0.92) 0%, rgba(239, 246, 255, 0.55) 100%);
+  transform: translateY(-2rpx);
+}
+
+/* 中央那颗（助手/呼叫）不是普通 76×54 图标片 —— 形态见文件末尾 .tabbar-item--raised：
+   老人端是**裸机器人主体**（透明底图，无底色），家属端是 104rpx 红色圆章，两者都上半截探出栏沿 */
+
 .tabbar-icon {
-  width: 44rpx;
-  height: 44rpx;
+  width: 46rpx;
+  height: 46rpx;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% 100%;
+}
+
+/* 凸起圆章里图标的尺寸见文件末尾 .tabbar-item--raised .tabbar-icon */
+
+/* ==================== 1. 首页：圆润双色小屋 → 3D 蓝晶爱心小屋 ==================== */
+.tabbar-icon--home {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none'%3E%3Cpath d='M11 21.5L24 10.5l13 11V39a3.5 3.5 0 0 1-3.5 3.5h-19A3.5 3.5 0 0 1 11 39V21.5z' fill='%23E2E8F0'/%3E%3Cpath d='M6.5 23.2L22.3 9.8a2.6 2.6 0 0 1 3.4 0l15.8 13.4' stroke='%2364748B' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M11.5 21v17.5A3.5 3.5 0 0 0 15 42h18a3.5 3.5 0 0 0 3.5-3.5V21' stroke='%2364748B' stroke-width='3.2' stroke-linecap='round'/%3E%3Crect x='20' y='29' width='8' height='13' rx='4' fill='%2394A3B8'/%3E%3C/svg%3E");
+}
+.tabbar-icon--home.is-active {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none'%3E%3Cdefs%3E%3ClinearGradient id='hb' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360A5FA'/%3E%3Cstop offset='100%25' stop-color='%232563EB'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='31' y='10' width='6' height='11' rx='2.5' fill='%2393C5FD'/%3E%3Cpath d='M10 21.5L24 10l14 11.5V39a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4V21.5z' fill='url(%23hb)'/%3E%3Cpath d='M6.5 23L22.1 9.5a2.9 2.9 0 0 1 3.8 0L41.5 23' stroke='%231D4ED8' stroke-width='3.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M24 36.2s-5.4-3.3-5.4-7.1a3.2 3.2 0 0 1 5.4-2.1 3.2 3.2 0 0 1 5.4 2.1c0 3.8-5.4 7.1-5.4 7.1z' fill='%23FFFFFF'/%3E%3C/svg%3E");
+}
+
+/* ==================== 2. 订单：叠层票据 → 3D 倾斜双层蓝晶账单 ==================== */
+.tabbar-icon--orders {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none'%3E%3Crect x='13' y='7' width='25' height='32' rx='5.5' transform='rotate(7 25.5 23)' fill='%23CBD5E1'/%3E%3Crect x='9.5' y='8.5' width='26' height='33' rx='5.5' fill='%23F8FAFC' stroke='%2364748B' stroke-width='3.2'/%3E%3Cline x1='16' y1='18.5' x2='29' y2='18.5' stroke='%2364748B' stroke-width='3.2' stroke-linecap='round'/%3E%3Cline x1='16' y1='26' x2='29' y2='26' stroke='%2364748B' stroke-width='3.2' stroke-linecap='round'/%3E%3Cline x1='16' y1='33.5' x2='23.5' y2='33.5' stroke='%2394A3B8' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+.tabbar-icon--orders.is-active {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none'%3E%3Cdefs%3E%3ClinearGradient id='ob' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2338BDF8'/%3E%3Cstop offset='100%25' stop-color='%232563EB'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='13' y='7' width='26' height='33' rx='6.5' transform='rotate(10 26 23.5)' fill='%2393C5FD' opacity='0.85'/%3E%3Crect x='9' y='8' width='27' height='34' rx='6.5' fill='url(%23ob)'/%3E%3Cpath d='M16 19.5l2.8 2.8 5.4-5.4' stroke='%23FFFFFF' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='15.5' y='27' width='14' height='3.4' rx='1.7' fill='%23FFFFFF'/%3E%3Crect x='15.5' y='33.5' width='9.5' height='3.4' rx='1.7' fill='%23DBEAFE'/%3E%3C/svg%3E");
+}
+
+/* ==================== 3. 呼叫：纯白圆润听筒 + 双声波 ==================== */
+.tabbar-icon--sos,
+.tabbar-icon--sos.is-active {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none'%3E%3Cpath d='M39.5 32.6v5a3.5 3.5 0 0 1-3.8 3.5 34.4 34.4 0 0 1-15-5.4 33.8 33.8 0 0 1-10.5-10.5A34.4 34.4 0 0 1 4.8 10.2 3.5 3.5 0 0 1 8.3 6.4h5a3.5 3.5 0 0 1 3.5 3c.2 1.7.7 3.3 1.3 4.9a3.5 3.5 0 0 1-.8 3.7l-2.1 2.1a27.8 27.8 0 0 0 10.5 10.5l2.1-2.1a3.5 3.5 0 0 1 3.7-.8c1.6.6 3.2 1.1 4.9 1.3a3.5 3.5 0 0 1 3.1 3.6z' fill='%23FFFFFF'/%3E%3Cpath d='M28.5 8.5a10.5 10.5 0 0 1 9.2 9.2' stroke='%23FFFFFF' stroke-width='3.4' stroke-linecap='round'/%3E%3Cpath d='M28.5 15.2a4.2 4.2 0 0 1 3.7 3.7' stroke='%23FFE4E6' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+/* ==================== 4. 健康：柔和双色心电 → 3D 蓝晶立体守护心电 ==================== */
+.tabbar-icon--health {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none'%3E%3Cpath d='M24 40.5s-14.5-8.9-17.6-17.8C4.3 16.4 8.6 9.5 15.6 9.5c3.7 0 6.7 2 8.4 4.8 1.7-2.8 4.7-4.8 8.4-4.8 7 0 11.3 6.9 9.2 13.2C38.5 31.6 24 40.5 24 40.5z' fill='%23E2E8F0' stroke='%2364748B' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M14.5 24h4.6l2.6-5.2 3.6 10 2.6-4.8h5.2' stroke='%2364748B' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.tabbar-icon--health.is-active {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none'%3E%3Cdefs%3E%3ClinearGradient id='hl' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2338BDF8'/%3E%3Cstop offset='100%25' stop-color='%232563EB'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M26 41s-13.5-8.2-16.4-16.5C7.7 18.7 11.7 12.2 18.2 12.2c3.4 0 6.2 1.8 7.8 4.4 1.6-2.6 4.4-4.4 7.8-4.4 6.5 0 10.5 6.5 8.6 12.3C39.5 32.8 26 41 26 41z' fill='%2393C5FD' opacity='0.7'/%3E%3Cpath d='M23.5 40.5S9 31.5 5.9 22.6C3.8 16.3 8.1 9.5 15.1 9.5c3.7 0 6.7 2 8.4 4.8 1.7-2.8 4.7-4.8 8.4-4.8 7 0 11.3 6.8 9.2 13.1-3.1 8.9-17.6 17.9-17.6 17.9z' fill='url(%23hl)'/%3E%3Cpath d='M13.5 24.2h5l2.8-5.6 3.8 10.6 2.8-5h5.2' stroke='%23FFFFFF' stroke-width='3.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* ==================== 5. 我的：柔和双色人物 → 3D 蓝晶微笑头像徽章 ==================== */
+.tabbar-icon--profile {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none'%3E%3Ccircle cx='24' cy='15.5' r='7.5' fill='%23E2E8F0' stroke='%2364748B' stroke-width='3.2'/%3E%3Cpath d='M9.5 39.5c1.6-7.2 7.3-11.5 14.5-11.5s12.9 4.3 14.5 11.5' fill='%23E2E8F0'/%3E%3Cpath d='M9.5 39.5c1.6-7.2 7.3-11.5 14.5-11.5s12.9 4.3 14.5 11.5' stroke='%2364748B' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+.tabbar-icon--profile.is-active {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none'%3E%3Cdefs%3E%3ClinearGradient id='pb' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2360A5FA'/%3E%3Cstop offset='100%25' stop-color='%232563EB'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='27.5' cy='14.5' r='7.5' fill='%2393C5FD' opacity='0.75'/%3E%3Ccircle cx='23.5' cy='15' r='8.2' fill='url(%23pb)'/%3E%3Cpath d='M20.5 15.8a3.4 3.4 0 0 0 6 0' stroke='%23FFFFFF' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M8.5 38.5c0-6.8 6.4-11.8 15-11.8s15 5 15 11.8a3.2 3.2 0 0 1-3.2 3.2H11.7a3.2 3.2 0 0 1-3.2-3.2z' fill='url(%23pb)'/%3E%3Crect x='19' y='31.5' width='9' height='3' rx='1.5' fill='%23DBEAFE'/%3E%3C/svg%3E");
 }
 
 .tabbar-label {
   font-size: 20rpx;
-  color: #78716c;
-  margin-top: 4rpx;
+  color: #64748b;
+  font-weight: 500;
+  margin-top: 2rpx;
+  line-height: 1.2;
 }
 
 .tabbar-item.active .tabbar-label {
-  color: #48A888;
-  font-weight: 600;
+  color: #2563eb;
+  font-weight: 700;
 }
 
-/* 点击反馈：整块 item 都有，SOS 与其它 tab 一致（不再单独做凸起圆钮） */
-.tabbar-item--hover {
-  opacity: 0.7;
+.tabbar-item--sos .tabbar-label {
+  color: #e11d48;
+  font-weight: 600;
+  margin-top: 4rpx;
 }
+
+.tabbar-item--sos.active .tabbar-label {
+  color: #dc2626;
+  font-weight: 700;
+}
+
+/* 点击反馈 */
+.tabbar-item--hover {
+  transform: scale(0.94);
+}
+
+/* ==================== 中央凸起那颗（老人端「助手」/ 家属端「呼叫」） ====================
+   形态：占位 104rpx，圆心正好压在底栏上边缘 —— 上半截探出栏外（露半个头）。
+   老人端：只放机器人主体本身，**没有任何底色/描边/投影**（见下方 .tabbar-bot），
+           底栏蓝玻璃从身边透过去；家属端：红色圆章（白电话图标没轮廓线，必须有底）。
+   定位：绝对定位（top: -52rpx）＋等宽负 margin 居中。
+   为什么不用 transform: translateX(-50%)：Skyline 下 transform 只影响绘制、不改锚点，
+   百分比位移在不同基础库上表现不一致；负 margin 是纯布局量，最稳。
+   点击：探在栏外的那半截也能命中，事件按节点树冒泡回 .tabbar-item 的 catchtap。 */
+.tabbar-item--raised {
+  position: relative;
+  /* 文字沉到栏底，把上方空间让给探出去的身位 */
+  justify-content: flex-end;
+  padding-bottom: 10rpx;
+}
+
+.tabbar-item--raised .tabbar-icon-wrap {
+  position: absolute;
+  top: -52rpx;
+  left: 50%;
+  margin-left: -52rpx;
+  width: 104rpx;
+  height: 104rpx;
+}
+
+/* 助手这颗**不给底色**：直接把机器人主体（透明底 PNG）放到栏沿上，不套圆章。
+   所以这里刻意没有 background / border / box-shadow —— 底栏的蓝玻璃从机器人
+   身体两侧透过去，看起来就是「机器人从底栏里长出来」，而不是一枚贴纸。
+   机身是白色、底栏也是浅色，靠图片自身的深色轮廓线拉出边界（素材边缘已做过
+   color-bleed 去灰边，见 scripts/defringe-agent.cjs，缩到 100rpx 不会有灰圈）。 */
+.tabbar-bot {
+  /* 比容器略大（116rpx，上下各溢出 6rpx）：主体在 256 方图里只占 191×241，
+     按容器等比放只能得到约 78×98rpx，去掉圆章衬底后显得小；放到 116rpx 后
+     主体约 87×109rpx，与原来套圆章时的观感相当。容器不设 overflow:hidden，溢出可见 */
+  width: 116rpx;
+  height: 116rpx;
+}
+
+/* 家属端中间那颗**仍是圆章**：里面是纯白电话图标，没有轮廓线，必须有红色底才看得见。
+   形态与助手一致（104rpx、圆心压栏沿），只是换成珊瑚红立体渐变 + 白切口边 + 落影。 */
+.tabbar-item--raised.tabbar-item--sos .tabbar-icon-wrap {
+  border-radius: 52rpx;
+  background-color: #ef4444;
+  background-image: linear-gradient(145deg, #ff7875 0%, #ef4444 55%, #dc2626 100%);
+  /* Skyline 的 border-* 必须三拆写；border-width 默认不是 1rpx，不写就是一圈粗边 */
+  border-width: 4rpx;
+  border-style: solid;
+  border-color: #ffffff;
+  /* 单层投影（Skyline 不支持逗号叠多层） */
+  box-shadow: 0 10rpx 24rpx rgba(239, 68, 68, 0.32);
+}
+
+.tabbar-item--raised .tabbar-icon {
+  width: 44rpx;
+  height: 44rpx;
+}
+
+.tabbar-item--raised .tabbar-label {
+  color: #2563eb;
+  font-weight: 600;
+  margin-top: 0;
+}
+
+.tabbar-item--raised.tabbar-item--sos .tabbar-label {
+  color: #e11d48;
+  font-weight: 700;
+}
+

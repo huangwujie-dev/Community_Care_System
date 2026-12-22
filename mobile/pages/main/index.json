@@ -5,7 +5,6 @@
     "tab-pane-home": "/components/tab-pages/home/index",
     "tab-pane-orders": "/components/tab-pages/orders/index",
     "tab-pane-health": "/components/tab-pages/health/index",
-    "tab-pane-profile": "/components/tab-pages/profile/index",
-    "tab-pane-emergency": "/components/tab-pages/emergency/index"
+    "tab-pane-profile": "/components/tab-pages/profile/index"
   }
 }

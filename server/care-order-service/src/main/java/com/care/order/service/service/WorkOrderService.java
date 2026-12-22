@@ -65,8 +65,21 @@ public class WorkOrderService extends ServiceImpl<WorkOrderMapper, WorkOrder> {
      *
      * 兜底：凡是状态已推进到 1~5（说明已进入服务商流程）但派单时间为空的记录，
      * 补上派单时间，避免历史/旁路写入的数据在服务商端「凭空消失」。
+     *
+     * 更新时禁止直接改 status：这条通用更新接口不校验流转条件、也不写状态日志，
+     * 走这里改状态会让工单「状态与审计记录对不上」（曾经出现过状态=5 但最后一条日志停在 4）。
+     * 状态一律走派单 / 接单 / 开始服务 / 完成 / 取消这些专用接口。
      */
     public boolean saveOrUpdateRecord(WorkOrder record) {
+        if (record.getId() != null) {
+            WorkOrder exist = this.getById(record.getId());
+            if (exist == null) {
+                throw new BusinessException("工单不存在");
+            }
+            if (record.getStatus() != null && !record.getStatus().equals(exist.getStatus())) {
+                throw new BusinessException("工单状态请通过派单/接单/开始服务/完成/取消等流转接口变更");
+            }
+        }
         if (record.getAssignedAt() == null && WorkOrderStatus.inProviderFlow(record.getStatus())) {
             record.setAssignedAt(LocalDateTime.now());
         }

@@ -12,6 +12,7 @@
     "pages/evaluation/index",
     "pages/announcement-detail/index",
     "pages/announcements/index",
+    "pages/guide/index",
     "pages/agent/index",
     "pages/health/index",
     "pages/health-record-add/index",

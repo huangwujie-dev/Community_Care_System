@@ -2,35 +2,53 @@
 //
 // 背景：本项目用自定义 tabBar（navigationStyle: custom）。切页有两种落点：
 //   1) 容器页 pages/main/index —— 4 个 pane tab 以横向 swiper 承载，支持跟手左右滑动
-//   2) 独立 tab 页 pages/<name>/index —— 深链直达/二级页跳转时仍可用（不再有滑动）
+//   2) 独立页 —— 深链直达/二级页跳转时仍可用（不再有滑动）
 // 本模块收敛三件事，避免配置散落多处：
 //   1) TABS         底部 5 个入口的 key / 文案 / 图标 / 路径（tab-bar 组件与手势共用）
-//   2) go(key)      统一切页入口：已在容器页内 → 交给容器原地跟手切换（不重建页面）；
-//                   否则 reLaunch 到容器页并带上 tab 参数
+//   2) go(key)      统一切页入口：pane → 容器内原地切页；非 pane → 打开二级页 / 直接拨号
 //   3) onTabTouch*  独立 tab 页上的左右滑动兜底手势（容器内不使用，由 swiper 原生接管）
 
-const nav = require('./nav.js')
 const api = require('./api.js')
+const nav = require('./nav.js')
 
-// 两类入口（用 item.pane 区分）：
-//   · pane: true  —— 是容器页 swiper 的一个 pane，参与跟手左右滑动（首页/订单/健康/我的）
-//   · pane: false —— 只是底栏上的一个快捷入口（SOS）：外观与其它 tab 完全一致（图标 + 文字，
-//     用 phone.png），但视觉位置仍在底栏中间；它不占 swiper 页、不参与左右滑动
+// 底栏 5 个入口：首页 / 订单 / 助手 / 健康 / 我的
 //
-//   SOS 的落点分两种情况（go() 里判断）：
-//     · 已在容器页内 → 由容器原地展开「覆盖层」（底栏不重建，不会闪一下）
-//     · 不在容器页内（深链直达某个独立 tab 页）→ 才 push 独立页 pages/emergency/index
-//   家属端例外：点它不展开任何页，直接拨打社区电话（见 callCommunityDirect）
+// 中间那颗「助手」不是 swiper 页（pane: false）：
+//   · 它在底栏上是一枚凸出栏沿的机器人圆章（见 components/tab-bar 的 .tabbar-item--raised）
+//   · 点它打开智能助手二级页 /pages/agent/index，返回后仍停在原来那一页（容器不重建）
+//   · 它不参与左右滑动：swiper 只有 首页/订单/健康/我的 4 页，滑动链就是这 4 页的顺序
+//
+// 家属端例外：智能助手只对老人开放，家属端中间那颗沿用改造前的「呼叫」——
+//   同一位置、同样的凸起形态，只是圆章是红色电话、点一下直接拨社区服务商电话。
+//   真正的紧急求助页 /pages/emergency/index 仍在（首页左上角「呼叫」图标进入）。
+const AGENT = {
+  key: 'agent',
+  label: '助手',
+  icon: '',
+  iconActive: '',
+  path: '/pages/agent/index',
+  pane: false,
+  raised: true          // 凸出栏沿的中央圆章
+}
 
+// 家属端中间那颗（与 AGENT 同一位置、同一形态，动作换回拨号）
+const FAMILY_CALL = {
+  key: 'sos',
+  label: '呼叫',
+  icon: '/images/tab/phone.png',
+  iconActive: '/images/tab/phone_z.png',
+  path: '/pages/emergency/index',
+  pane: false,
+  raised: true
+}
 
 const TABS = [
   { key: 'home', label: '首页', icon: '/images/tab/home.png', iconActive: '/images/tab/home_z.png', path: '/pages/index/index', pane: true },
   { key: 'orders', label: '订单', icon: '/images/tab/order.png', iconActive: '/images/tab/order_z.png', path: '/pages/orders/index', pane: true },
-  { key: 'sos', label: '呼叫', icon: '/images/tab/phone.png', iconActive: '/images/tab/phone_z.png', path: '/pages/emergency/index', pane: false },
+  AGENT,
   { key: 'health', label: '健康', icon: '/images/tab/healthy.png', iconActive: '/images/tab/healthy_z.png', path: '/pages/health/index', pane: true },
   { key: 'profile', label: '我的', icon: '/images/tab/people.png', iconActive: '/images/tab/people_z.png', path: '/pages/profile/index', pane: true }
 ]
-
 
 /** 参与容器页 swiper 的 pane（按 TABS 顺序过滤出来，下标即 swiper 的 current） */
 const PANES = TABS.filter((t) => t.pane)
@@ -63,6 +81,36 @@ function paneIndexOfKey(key) {
   return -1
 }
 
+/** 当前登录账号是否为家属（role 2） */
+function isFamily() {
+  try {
+    const u = wx.getStorageSync('userInfo') || {}
+    return Number(u.role) === 2
+  } catch (e) {
+    return false
+  }
+}
+
+/** 当前登录账号是否为老人（role 1）—— 智能助手只对他开放 */
+function isElderly() {
+  try {
+    const u = wx.getStorageSync('userInfo') || {}
+    return Number(u.role) === 1
+  } catch (e) {
+    return false
+  }
+}
+
+/**
+ * 底栏入口列表（按角色）。
+ * 老人端 = 首页/订单/助手/健康/我的；家属端把中间那颗换成「呼叫」。
+ * tab-bar 组件在 attached 里取一次即可（同一会话内角色不会变）。
+ */
+function tabList() {
+  if (!isFamily()) return TABS
+  return TABS.map((t) => (t.key === AGENT.key ? Object.assign({}, FAMILY_CALL) : t))
+}
+
 /** 当前栈顶页面是否就是容器页（容器页实现了 __goTab） */
 function currentContainerPage() {
   try {
@@ -75,18 +123,8 @@ function currentContainerPage() {
   }
 }
 
-/** 当前登录账号是否为家属（role 2） */
-function isFamily() {
-  try {
-    const u = wx.getStorageSync('userInfo') || {}
-    return Number(u.role) === 2
-  } catch (e) {
-    return false
-  }
-}
-
 /**
- * 家属端底栏中间按钮：直接拨打社区服务商电话，不进 SOS 页
+ * 家属端中间按钮：直接拨打社区服务商电话，不进 SOS 页
  * （家属本人不是被照护对象，SOS 上报/紧急联系人那套对他没意义）
  */
 function callCommunityDirect() {
@@ -118,33 +156,43 @@ function callCommunityDirect() {
 
 /**
  * 切换底部 tab 页。
- * @param {string} key tab key（home/orders/sos/health/profile）
+ * @param {string} key tab key（home/orders/agent/health/profile），另支持 'sos'
  * @param {object} [params] 透传给容器页的参数（如 { elderlyUserId: 5 }）
  * @returns {boolean} 是否发起了本次切换
  */
 function go(key, params) {
+  // 紧急求助：底栏中间已换成「助手」，SOS 不再占底栏位置。
+  //   老人 → 打开紧急求助页（首页左上角「呼叫」图标、操作指南都走这里）
+  //   家属 → 直接拨社区服务商电话（与改造前底栏中间那颗的行为一致）
+  if (key === 'sos') {
+    if (isFamily()) {
+      callCommunityDirect()
+      return true
+    }
+    return nav.open('/pages/emergency/index')
+  }
+
   const item = itemOfKey(key)
   if (!item) return false
 
-  // 家属端的中间按钮：改成电话图标，点了直接拨号，不进紧急求助页
-  if (key === 'sos' && isFamily()) {
-    callCommunityDirect()
-    return true
+  // 智能助手（中央凸起圆章）：作为二级页打开，返回后仍停在原 tab
+  if (item.key === AGENT.key) {
+    if (!isElderly()) {
+      wx.showToast({ title: 'AI助手仅对老人账号开放', icon: 'none' })
+      return true
+    }
+    return nav.open(item.path)
   }
 
-  // 已在容器页内：原地切页（swiper 动画）/ 展开覆盖层（SOS），
-  // 避免整页重建、丢掉其它 tab 的状态 —— 底栏也因此不会重新创建（观感上不会「刷新一下」）
+  // 已在容器页内：原地切页（swiper 动画），避免整页重建、丢掉其它 tab 的状态
+  // —— 底栏也因此不会重新创建（观感上不会「刷新一下」）
   const container = currentContainerPage()
   if (container) {
     container.__goTab(key, params || null)
     return true
   }
 
-  // 不在容器页内：非 pane 的入口（SOS）作为独立页面打开；pane 则回容器页
-  if (!item.pane) {
-    return nav.open(item.path)
-  }
-
+  // 不在容器页内（深链直达某个独立 tab 页）：reLaunch 到容器页，按 tab 落位
   const query = ['tab=' + key]
   if (params) {
     Object.keys(params).forEach((k) => {
@@ -204,7 +252,7 @@ function onTabTouchEnd(e) {
   const dy = t.clientY - s.y
   if (Math.abs(dx) < SWIPE_MIN) return          // 位移不够，判为误触
   if (Math.abs(dx) <= Math.abs(dy) * 1.2) return // 不够横向，判为斜着滚
-  // 只在 swiper pane 之间滑动：底栏中间那颗 SOS 不是 pane，滑动时不参与
+  // 只在 4 个 pane 之间滑动：中央「助手」不占 swiper 页，滑动手势跳过它
   const i = paneIndexOfKey(s.key)
   if (i < 0) return
   const next = dx < 0 ? i + 1 : i - 1           // 左滑(dx<0)=下一页，右滑=上一页
@@ -223,10 +271,12 @@ module.exports = {
   CONTAINER,
   go,
   switchTab,
+  tabList,
   indexOfKey,
   paneIndexOfKey,
   itemOfKey,
   isFamily,
+  isElderly,
   callCommunityDirect,
   onTabTouchStart,
   onTabTouchMove,

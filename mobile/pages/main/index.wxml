@@ -1,13 +1,9 @@
 <!-- 主容器页：横向 swiper 承载 4 个底部 pane tab（原生跟手滑动切页）
-     底栏中间的 SOS 不是 pane（见 utils/tabs.js），点它走 nav.open 进独立页，不参与滑动
+     首页 / 订单 / 健康 / 我的 是 swiper 的 4 页；
+     底栏中间那颗「助手」不占页（凸出栏沿的机器人圆章），点它由 tabs.go 打开智能助手二级页。
      刻意不给 swiper 绑任何 touch 事件：拖动期间不跑 JS，位移与回弹全由原生层处理 -->
 <view class="tabs-root">
-  <!-- swiperHidden：覆盖层「稳定展开」后才隐藏 swiper（省掉 4 个 pane 的渲染）。
-       不用 sosOpen 直接控制——那样一来回快速切换就会让 swiper 反复 display 切换，
-       Skyline 下 swiper 从 display:none 恢复后会丢掉对 current 变化的响应（表现为卡住）。
-       hidden 只影响 display，不销毁 pane 组件，切回来状态仍在 -->
   <swiper
-    hidden="{{swiperHidden}}"
     class="tab-swiper"
     current="{{index}}"
     duration="{{duration}}"
@@ -38,43 +34,23 @@
       </view>
     </swiper-item>
   </swiper>
-
-  <!-- 紧急求助覆盖层：SOS 不占 swiper 页（见 utils/tabs.js），点底栏时在本容器内原地展开，
-       不跳转页面 → 底栏不重建（不会出现「底栏刷新一下」的观感）
-       两层控制：外层 view 常驻（靠 class 做滑入/滑出动画，切走时不销毁组件 → 来回切换不卡），
-       内层组件用 sosMounted 惰性创建一次，之后常驻保持状态 -->
-  <view class="sos-layer {{sosOpen ? 'sos-layer--open' : ''}}" hidden="{{!sosVisible}}">
-    <tab-pane-emergency wx:if="{{sosMounted}}" id="pane-sos" embedded="{{true}}" />
-  </view>
-
-  <!-- 智能助手悬浮球：只在老人端显示（家属不开放智能助手）。
-       挂在容器页而不是首页 pane 里 —— 四个 tab 都常驻可见，且不受 pane 内部
-       scroll-view 滚动影响（放 pane 里会跟着列表滚走）。
-       位置由 JS 算成像素写在行内（left/top）：默认右下角，但可以按住拖到任意位置，
-       松手后记住摆法（storage），换 tab / 重进小程序都还在原地。
-       之所以不用 bottom/right：拖动要同时改两个方向，left/top 一套坐标最直观，
-       而 navigationStyle:custom 下页面左上角就是屏幕左上角，与触摸坐标天然一致。
-       Skyline 真机上 env(safe-area-inset-bottom) 常返 0，所以底部安全区只能用纯像素算。
-       SOS 覆盖层展开时整颗隐藏 —— 那页每颗按钮都关乎紧急操作，不能让球压在上面。 -->
-  <view
-    wx:if="{{isElderly && !sosOpen}}"
-    class="agent-fab"
-    style="left: {{fabLeft}}px; top: {{fabTop}}px"
-    hover-class="{{fabDragging ? 'none' : 'agent-fab--hover'}}"
-    hover-stay-time="80"
-    bindtouchstart="onFabTouchStart"
-    bindtouchmove="onFabTouchMove"
-    bindtouchend="onFabTouchEnd"
-    bindtouchcancel="onFabTouchEnd"
-    bindtap="onAgentFab"
-  >
-    <!-- 圆圈里放助手形象（agent1.png 是透明底 PNG，所以玻璃底能透出来，
-         机器人像嵌在一块磨砂玻璃里；aspectFit 保证不裁头不裁肩） -->
-    <image class="agent-fab__img" src="/images/agent1.png" mode="aspectFit" />
-  </view>
 </view>
 
 <!-- 底部自定义 tabBar：与 .tabs-root 平级（不在 swiper 子树里），
      Skyline 下 z-index 只在兄弟节点间比较，这样它稳定压在 swiper 之上；
      点击走 utils/tabs.js 的 go()，容器内在原页切页 -->
 <tab-bar current="{{currentKey}}" />
+
+<!-- 「假页」返回守卫（官方 page-container）：不在首页 tab 时保持它处于 show 状态。
+     此时系统返回（安卓物理返回键 / 右滑手势 / 系统返回动作）只会关闭这个容器，不会退出小程序；
+     beforeleave 里切回首页 tab 并收起守卫，再按一次返回才会真正退出小程序。
+     容器本身零宽高、无遮罩且不接收触摸，纯占位不参与显示与交互。 -->
+<page-container
+  show="{{backGuard}}"
+  duration="{{0}}"
+  overlay="{{false}}"
+  position="bottom"
+  close-on-slide-down="{{false}}"
+  custom-style="width:0;height:0;min-height:0;padding:0;overflow:hidden;background:transparent;pointer-events:none;"
+  bind:beforeleave="onBackGuardLeave"
+/>
