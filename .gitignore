@@ -98,3 +98,7 @@ design-assets/
 
 # ===== 论文/答辩材料（任务书、图纸、安装包，不属于代码）=====
 work/
+
+# ===== 设计原型稿（仅本地参考，不入库）=====
+design-mobile-prototype/
+design-pc-prototype/
