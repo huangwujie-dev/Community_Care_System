@@ -13,7 +13,7 @@ public class TokenUtils {
     /** token 前缀 */
     private static final String TOKEN_PREFIX = "auth:token:";
 
-    /** token 有效期：2 小时 */
+    /** token 有效期：168 小时 */
     private static final long TOKEN_EXPIRE_HOURS = 168;
 
     /**

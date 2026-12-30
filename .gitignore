@@ -84,6 +84,7 @@ desktop.ini
 # 本地会话存档与编译缓存
 elder_agent/data/
 elder_agent/__pycache__/
+elder_agent/eval/reports/
 __pycache__/
 *.pyc
 

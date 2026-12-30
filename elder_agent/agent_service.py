@@ -9,9 +9,10 @@
     GET  /agent/history                     当前会话历史（用于页面回显）
 
 身份：
-    小程序把登录 token 放在 Authorization 头里带过来；本服务再原样转发给网关，
-    由网关校验并注入 X-User-Id / X-User-Role。请求体里的 userId 只用于拼接会话 ID
-    和做「只服务老人端」的判断，拿不到任何越权能力。
+    只认网关注入的 X-User-Id / X-User-Role：网关先剥离客户端伪造的同名头，
+    再按 Authorization 里的 token 校验结果覆写。请求体 / 查询串里的 userId、role
+    只做交叉校验，与网关注入身份不一致直接 403（防止「自己的 token + 别人的
+    userId」读到别人的会话记录）；会话 ID 也会校验归属当前登录用户。
 """
 
 from __future__ import annotations
@@ -37,7 +38,7 @@ import uvicorn
 from fastapi import FastAPI, Header
 from fastapi.responses import JSONResponse
 from langchain_core.messages import HumanMessage
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 import care_agent
 
@@ -157,6 +158,22 @@ graph = care_agent.build_app(checkpointer)
 
 app = FastAPI(title="Care Community Agent")
 
+
+@app.on_event("startup")
+def _warmup_asr() -> None:
+    """后台预取阿里云 Token，避免重启后第一句语音多等一次鉴权建链。"""
+    if not _nls_ready():
+        return
+
+    def run() -> None:
+        try:
+            _nls_token()
+        except Exception:  # noqa: BLE001 - 预热失败不影响服务，真正调用时还会重试
+            pass
+
+    threading.Thread(target=run, daemon=True, name="asr-warmup").start()
+
+
 _thread_locks: dict[str, threading.Lock] = {}
 _registry_lock = threading.Lock()
 
@@ -187,30 +204,31 @@ def _clear_thread(thread_id: str) -> None:
 
 
 class ChatRequest(BaseModel):
-    userId: int = Field(..., description="当前登录用户 ID（仅用于会话隔离）")
-    role: int = Field(ELDERLY_ROLE, description="1=老人，其他角色不允许使用")
+    # userId / role 可选：身份以网关注入的 X-User-* 为准，这里传了只做一致性校验
+    userId: int | None = None
+    role: int | None = None
     message: str = ""
     community: str = ""
     threadId: str = ""
 
 
 class ApproveRequest(BaseModel):
-    userId: int
-    role: int = ELDERLY_ROLE
+    userId: int | None = None
+    role: int | None = None
     approved: bool = True
     note: str = ""
     threadId: str = ""
 
 
 class ResetRequest(BaseModel):
-    userId: int
-    role: int = ELDERLY_ROLE
+    userId: int | None = None
+    role: int | None = None
     threadId: str = ""
 
 
 class VoiceRequest(BaseModel):
-    userId: int
-    role: int = ELDERLY_ROLE
+    userId: int | None = None
+    role: int | None = None
     audio: str = ""          # base64 音频（小程序 readFile 直接给）
     format: str = "mp3"
 
@@ -229,6 +247,25 @@ ASR_MODEL = os.environ.get("ASR_MODEL", "whisper-1")
 # 阿里云一句话识别的硬限制：单次音频 ≤ 60 秒、≤ 2 MB。这里按体积先挡一道，
 # 免得白传一遍再被云端拒。小程序 30 秒的 16k mp3 约 100 KB，离上限很远。
 ASR_MAX_BYTES = 2 * 1024 * 1024
+
+# 复用的 HTTP 客户端：一句话识别真实推理只要 ~0.7s，但每次 httpx.post 都会重新
+# DNS / TCP / TLS（经本机代理时单是建链就 2~8s），所以语音相关的请求统一走这个
+# 长连接客户端，第二次起直接复用 keep-alive；超时仍按每次请求单独传。
+_asr_http_lock = threading.Lock()
+_asr_http_client: httpx.Client | None = None
+
+
+def _asr_http() -> httpx.Client:
+    global _asr_http_client
+    if _asr_http_client is None:
+        with _asr_http_lock:
+            if _asr_http_client is None:
+                _asr_http_client = httpx.Client(timeout=httpx.Timeout(60.0, connect=10.0))
+    return _asr_http_client
+
+
+def _http_post(url: str, **kwargs) -> httpx.Response:
+    return _asr_http().post(url, **kwargs)
 
 
 def _asr_key() -> str:
@@ -301,7 +338,7 @@ def _nls_fetch_token() -> str:
         "Version": "2019-02-28",
     }
     params["Signature"] = _nls_sign(params, s["sk"])
-    resp = httpx.post(f"https://nls-meta.{region}.aliyuncs.com/", data=params, timeout=20)
+    resp = _http_post(f"https://nls-meta.{region}.aliyuncs.com/", data=params, timeout=20)
     try:
         payload = resp.json()
     except ValueError:
@@ -342,7 +379,7 @@ def _transcribe_aliyun(raw: bytes, fmt: str) -> str:
     data: dict = {}
     for attempt in (1, 2):
         token = _nls_token(force=attempt == 2)
-        resp = httpx.post(
+        resp = _http_post(
             f"https://nls-gateway-{region}.aliyuncs.com/stream/v1/asr",
             params=params,
             headers={"X-NLS-Token": token, "Content-Type": "application/octet-stream"},
@@ -382,7 +419,7 @@ def _strip_tail_punct(text: str) -> str:
 
 
 def _transcribe_openai(raw: bytes, fmt: str) -> str:
-    resp = httpx.post(
+    resp = _http_post(
         f"{ASR_BASE_URL}/audio/transcriptions",
         headers={"Authorization": f"Bearer {_asr_key()}"},
         data={"model": ASR_MODEL, "language": "zh", "response_format": "json"},
@@ -411,19 +448,56 @@ def _authorization(authorization: str | None) -> str:
     return value
 
 
-def _identity(body_user: int, body_role: int, authorization: str | None) -> tuple[int, str]:
+def _identity(
+    body_user: int | None,
+    body_role: int | None,
+    authorization: str | None,
+    header_user_id: str | None,
+    header_role: str | None,
+) -> tuple[int, str]:
+    """解析当前登录身份：只认网关注入的 X-User-Id / X-User-Role。
+
+    网关鉴权通过后会先剥离客户端伪造的同名头，再按 token 对应的身份覆写，
+    所以这两个头才代表 token 的真实身份；请求体 / 查询串里的 userId、role
+    只做交叉校验，与网关注入身份不一致直接拒绝 —— 不能让「自己的 token +
+    别人的 userId」读到别人的会话记录。token 仍要原样返回，后续调业务接口时转发。
+    """
     token = _authorization(authorization)
     if not token:
         raise PermissionError("缺少登录凭证")
-    if int(body_role) != ELDERLY_ROLE:
+    try:
+        user_id = int(str(header_user_id or "").strip())
+        role = int(str(header_role or "").strip())
+    except ValueError:
+        raise PermissionError("身份校验失败，请重新登录") from None
+    if user_id <= 0:
+        raise PermissionError("身份校验失败，请重新登录")
+    if role != ELDERLY_ROLE:
         raise PermissionError("智能助手目前只对老人账号开放")
-    if not body_user:
-        raise PermissionError("缺少用户信息")
-    return int(body_user), token
+    if body_user is not None and int(body_user) != user_id:
+        raise PermissionError("用户身份与登录凭证不一致")
+    if body_role is not None and int(body_role) != role:
+        raise PermissionError("用户身份与登录凭证不一致")
+    return user_id, token
 
 
 def _thread_id(user_id: int, thread_id: str = "") -> str:
-    return (thread_id or "").strip() or f"elder-{user_id}"
+    """会话 ID：客户端可自带，但必须归属当前登录用户。
+
+    小程序使用的格式：elder-<uid>、elder-<uid>-<时间戳>、agent_thread_<uid>；
+    传别人的会话 ID（例如 elder-2）直接拒绝，防止读到或清空他人聊天记录。
+    """
+    value = (thread_id or "").strip()
+    if not value:
+        return f"elder-{user_id}"
+    allowed = (
+        value == f"elder-{user_id}",
+        value == f"agent_thread_{user_id}",
+        value.startswith(f"elder-{user_id}-"),
+    )
+    if not any(allowed):
+        raise PermissionError("会话不属于当前用户")
+    return value
 
 
 def _config(thread_id: str) -> dict:
@@ -518,16 +592,18 @@ def health() -> dict:
 
 
 @app.post("/agent/chat")
-def chat(body: ChatRequest, authorization: str | None = Header(default=None)):
+def chat(body: ChatRequest, authorization: str | None = Header(default=None),
+         x_user_id: str | None = Header(default=None, alias="X-User-Id"),
+         x_user_role: str | None = Header(default=None, alias="X-User-Role")):
     try:
-        user_id, token = _identity(body.userId, body.role, authorization)
+        user_id, token = _identity(body.userId, body.role, authorization, x_user_id, x_user_role)
+        thread_id = _thread_id(user_id, body.threadId)
     except PermissionError as exc:
         return _fail(str(exc), 403)
     text = (body.message or "").strip()
     if not text:
         return _fail("请输入你想咨询或办理的事情", 400)
 
-    thread_id = _thread_id(user_id, body.threadId)
     care_agent.bind_identity(thread_id, token, user_id, body.community)
     lock = _lock_for(thread_id)
     if not lock.acquire(blocking=False):
@@ -551,17 +627,20 @@ def chat(body: ChatRequest, authorization: str | None = Header(default=None)):
             reply = f"我整理好了{action}信息，请确认："
         elif "确认" not in reply:
             reply = f"{reply}\n\n---\n\n下面是{action}单，核对没问题就点「确认下单」。"
-    return _ok({"reply": reply, "draft": draft, "threadId": thread_id})
+    return _ok({"reply": reply, "draft": draft, "threadId": thread_id,
+                "route": care_agent.route_of(fresh)})
 
 
 @app.post("/agent/approve")
-def approve(body: ApproveRequest, authorization: str | None = Header(default=None)):
+def approve(body: ApproveRequest, authorization: str | None = Header(default=None),
+            x_user_id: str | None = Header(default=None, alias="X-User-Id"),
+            x_user_role: str | None = Header(default=None, alias="X-User-Role")):
     try:
-        user_id, token = _identity(body.userId, body.role, authorization)
+        user_id, token = _identity(body.userId, body.role, authorization, x_user_id, x_user_role)
+        thread_id = _thread_id(user_id, body.threadId)
     except PermissionError as exc:
         return _fail(str(exc), 403)
 
-    thread_id = _thread_id(user_id, body.threadId)
     care_agent.bind_identity(thread_id, token, user_id)
     lock = _lock_for(thread_id)
     if not lock.acquire(blocking=False):
@@ -580,14 +659,16 @@ def approve(body: ApproveRequest, authorization: str | None = Header(default=Non
 
 
 @app.post("/agent/reset")
-def reset(body: ResetRequest, authorization: str | None = Header(default=None)):
+def reset(body: ResetRequest, authorization: str | None = Header(default=None),
+          x_user_id: str | None = Header(default=None, alias="X-User-Id"),
+          x_user_role: str | None = Header(default=None, alias="X-User-Role")):
     """清屏 / 新建会话：删除指定会话的聊天记录（不动任何业务数据）。"""
     try:
-        user_id, _token = _identity(body.userId, body.role, authorization)
+        user_id, _token = _identity(body.userId, body.role, authorization, x_user_id, x_user_role)
+        thread_id = _thread_id(user_id, body.threadId)
     except PermissionError as exc:
         return _fail(str(exc), 403)
 
-    thread_id = _thread_id(user_id, body.threadId)
     lock = _lock_for(thread_id)
     if not lock.acquire(blocking=False):
         return _fail("我还在处理上一条消息，稍等一下再清", 409)
@@ -603,10 +684,12 @@ def reset(body: ResetRequest, authorization: str | None = Header(default=None)):
 
 
 @app.post("/agent/voice")
-def voice(body: VoiceRequest, authorization: str | None = Header(default=None)):
+def voice(body: VoiceRequest, authorization: str | None = Header(default=None),
+          x_user_id: str | None = Header(default=None, alias="X-User-Id"),
+          x_user_role: str | None = Header(default=None, alias="X-User-Role")):
     """按住说话：把录音转成文字（阿里云一句话识别或 ASR_API_KEY，见顶部说明）。"""
     try:
-        _identity(body.userId, body.role, authorization)
+        _identity(body.userId, body.role, authorization, x_user_id, x_user_role)
     except PermissionError as exc:
         return _fail(str(exc), 403)
 
@@ -633,13 +716,15 @@ def voice(body: VoiceRequest, authorization: str | None = Header(default=None)):
 
 
 @app.get("/agent/history")
-def history(userId: int, role: int = ELDERLY_ROLE, threadId: str = "",
-            authorization: str | None = Header(default=None)):
+def history(userId: int | None = None, role: int | None = None, threadId: str = "",
+            authorization: str | None = Header(default=None),
+            x_user_id: str | None = Header(default=None, alias="X-User-Id"),
+            x_user_role: str | None = Header(default=None, alias="X-User-Role")):
     try:
-        user_id, _token = _identity(userId, role, authorization)
+        user_id, _token = _identity(userId, role, authorization, x_user_id, x_user_role)
+        thread_id = _thread_id(user_id, threadId)
     except PermissionError as exc:
         return _fail(str(exc), 403)
-    thread_id = _thread_id(user_id, threadId)
     config = _config(thread_id)
     try:
         messages = care_agent.history_messages(graph, config)

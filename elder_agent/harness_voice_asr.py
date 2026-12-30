@@ -1,6 +1,6 @@
 """语音识别（阿里云一句话识别）回归脚本。
 
-不需要真实网络、不需要模型、不需要后端：把 httpx.post 换成一个按 URL 返回
+不需要真实网络、不需要模型、不需要后端：把 _http_post 换成一个按 URL 返回
 固定 JSON 的假对象，验证签名、Token 缓存、重试与错误翻译这些「接线」逻辑。
 
 覆盖：
@@ -49,14 +49,14 @@ class FakeResp:
 
 
 def patch_post(handler):
-    """把 svc.httpx.post 换成 handler(url, kwargs)，返回调用记录列表。"""
+    """把 svc._http_post（复用连接的外呼入口）换成 handler(url, kwargs)，返回调用记录列表。"""
     calls = []
 
     def fake_post(url, **kwargs):
         calls.append({"url": url, **kwargs})
         return handler(url, kwargs)
 
-    svc.httpx.post = fake_post
+    svc._http_post = fake_post
     return calls
 
 
@@ -81,7 +81,7 @@ def token_ok(url, kwargs):
 
 
 def main():
-    real_post = svc.httpx.post
+    real_post = svc._http_post
 
     print("[1] 配置注入 .model_config.json 的 asr 段")
     raw = json.loads(svc.MODEL_CONFIG_FILE.read_text(encoding="utf-8"))
@@ -250,7 +250,7 @@ def main():
     ok("没有标点就原样返回", strip("明天早上帮我预约外出陪同") == "明天早上帮我预约外出陪同")
     ok("空串 / None 不炸", strip("") == "" and strip(None) == "")
 
-    svc.httpx.post = real_post
+    svc._http_post = real_post
 
     print()
     print("通过 %d / 失败 %d" % (PASS, FAIL))

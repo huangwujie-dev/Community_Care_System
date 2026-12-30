@@ -533,7 +533,9 @@ SUPERVISOR_PROMPT = """【角色：SUPERVISOR】你是社区养老服务平台�
 3. 问“现在几点/今天几号/星期几” -> service_advisor 调 get_current_time，禁止凭记忆回答
 4. 表达“帮我约/订/预约”的下单诉求 -> **直接交给 order_agent**，它自己会查服务核对名称，
    不要先转 service_advisor 查一遍再回来（那样要多跑一轮）；
-   取消订单 -> 先让 service_advisor 查订单，再由 order_agent 按「服务名 + 服务日期」取消；
+   取消订单（含“退订/不要了/帮我取消”等说法） -> **也直接交给 order_agent**，
+   不要先转 service_advisor 查一遍；它自己会按「服务名 + 服务日期」定位订单并生成取消确认卡，
+   查不到会如实说没有；
    订单表格**不显示订单号**，所以不要向老人索要订单号；老人说“取消明天那次助浴”就够了；
    不能跳过核实直接下单，也不能只回复“请自行去预约”
 5. 闲聊、追问、汇总 -> 直接回答
@@ -709,6 +711,36 @@ def final_text(messages: list[BaseMessage]) -> str:
             if str(content).strip():
                 return str(content).strip()
     return ""
+
+# 意图路由结果（评测脚本与 /agent/chat 响应共用）：Supervisor 本轮把任务交给了谁
+ROUTE_ADVISOR = "service_advisor"
+ROUTE_ORDER = "order_agent"
+ROUTE_DIRECT = "direct"
+
+
+def route_of(messages: list[Any]) -> str:
+    """从本轮消息识别实际意图路由（以真实 handoff 工具调用为准，不是模型自报）。
+
+    Supervisor 通过 transfer_to_<agent> 工具交接：
+      · 出现 transfer_to_order_agent → order_agent（下单/取消；取消即使先经 advisor 核实也算）
+      · 只有 transfer_to_service_advisor → service_advisor（查服务 / 订单 / 档案 / 时间）
+      · 两者都没有 → direct（闲聊、问候，Supervisor 直接回答）
+    """
+    advisors = False
+    for message in messages or []:
+        for call in (getattr(message, "tool_calls", None) or []):
+            name = str((call or {}).get("name") or "")
+            if name == "transfer_to_order_agent":
+                return ROUTE_ORDER
+            if name == "transfer_to_service_advisor":
+                advisors = True
+        name = str(getattr(message, "name", "") or "")
+        if name == ROUTE_ORDER:
+            return ROUTE_ORDER
+        if name == ROUTE_ADVISOR:
+            advisors = True
+    return ROUTE_ADVISOR if advisors else ROUTE_DIRECT
+
 
 #从消息中提取纯文本内容
 def _message_text(message: Any) -> str:

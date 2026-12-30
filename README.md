@@ -13,10 +13,11 @@
 - 新增 `elder_agent/`：**FastAPI 服务（9010）**，网关按 `/api/agent/**` → `127.0.0.1:9010` 转发（StripPrefix=1），与前 8 个 Java 服务并列
 - **LangGraph Supervisor 多 Agent**：`advisor`（档案/服务/订单查询）+ `order_agent`（下单与取消）+ `supervisor`（意图分派与汇总）；所有工具都走**网关既有业务接口**，Agent 不连数据库、不持写权限
 - **写操作二次确认**：`create_service_order` / `cancel_service_order` 用 `interrupt()` 产出待确认草稿，小程序点「确认下单」后调 `/agent/approve` 才真正提交，`interrupt` 前不产生任何业务数据
-- **身份透传**：小程序把登录 token 原样带给 Agent，Agent 再原样转发给网关，由网关注入 `X-User-Id` / `X-User-Role` 做归属校验；请求体里的 `userId` 只用于拼会话 ID
+- **身份透传**：Agent 只认网关注入的 `X-User-Id` / `X-User-Role`（网关已剥离客户端伪造的同名头后再按 token 覆写）；请求体/查询串里的 `userId`、`role` 仅做交叉校验，与注入身份不一致直接 403；`threadId` 也必须归属当前登录用户（`elder-<uid>` / `elder-<uid>-*` / `agent_thread_<uid>`），不能靠猜别人的会话 ID 读历史；小程序把登录 token 原样带给 Agent，Agent 再原样转发给网关做业务归属校验
 - 会话存档：langgraph `SqliteSaver` → `elder_agent/data/checkpoints.sqlite`（不进仓库）
 - 模型与语音配置都在 `elder_agent/.model_config.json`（**不进仓库**，模板见 `.model_config.example.json`）：`profiles` 是对话模型，`asr` 段是阿里云「一句话识别」（项目 AppKey + RAM 子账号 AccessKey）；也可退回 `ASR_API_KEY` / `ASR_BASE_URL` / `ASR_MODEL` 环境变量走 OpenAI 兼容接口
-- 无模型回归脚本：`python harness_order_table.py`（28 项）、`harness_service_table.py`（33 项）、`harness_final_text.py`（19 项）、`harness_voice_asr.py`（52 项，含签名/Token 缓存/重试/去尾标点的假网络测试）
+- 无模型回归脚本：`python harness_order_table.py`（28 项）、`harness_service_table.py`（33 项）、`harness_final_text.py`（19 项）、`harness_voice_asr.py`（52 项，含签名/Token 缓存/重试/去尾标点的假网络测试）、`harness_identity.py`（44 项，身份头/交叉校验/会话归属，含越权读他人历史用例）
+- 效果评测：`python eval_agent.py --dry-run` 校验自建 200 条标注会话集 `eval/sessions.jsonl`（service_advisor 100 / order_agent 65 / direct 35）；`python eval_agent.py --phone 15766739862 --password 123456 --asr-probe <真实录音>` 经网关实测意图路由准确率与端到端时延（文本链路 = LLM，传 `--asr-probe` 后叠加实测 ASR 得到含 ASR+LLM 的端到端），报告写 `eval/reports/`（不入库）。`/agent/chat` 响应中的 `route` 由本轮真实 handoff 工具调用计算（`care_agent.route_of`）
 
 ### 小程序智能助手界面与交互
 
